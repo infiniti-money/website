@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState, useRef } from "react";
-import { summarizeOrders, reportCsv } from "@/lib/admin-metrics.mjs";
+import { summarizeOrders, reportCsv, dailyPaidTrend, lowStockProducts } from "@/lib/admin-metrics.mjs";
 import { templateXlsx, exportXlsx, productRows, importXlsx } from "@/lib/product-excel";
 import {
   LayoutDashboard,
@@ -232,6 +232,10 @@ export default function Admin({
   const title = tabs.find((t) => t[0] === tab)?.[1];
   const [reportDays, setReportDays] = useState(0);
   const report = summarizeOrders(data?.orders || [], reportDays);
+  const [stockThreshold,setStockThreshold] = useState(5);
+  const trend = dailyPaidTrend(data?.orders || [], reportDays);
+  const lowStock = lowStockProducts(data?.products || [],stockThreshold);
+  const peak = Math.max(1,...trend.map(p=>p.total));
   function downloadReport() {
     const url = URL.createObjectURL(new Blob([reportCsv(report, reportDays)], {type:"text/csv;charset=utf-8"}));
     const link = document.createElement("a");
@@ -376,7 +380,7 @@ export default function Admin({
                         Package,
                         "Sản phẩm",
                         data.products.length,
-                        `${data.products.filter((p: Product) => p.stock < 5).length} sản phẩm sắp hết`,
+                        `${lowStock.length} sản phẩm dưới ngưỡng`,
                       ],
                       [
                         CalendarDays,
@@ -400,6 +404,24 @@ export default function Admin({
                         <small>{note}</small>
                       </article>
                     ))}
+                  </div>
+                  <div className="admin-analytics-grid">
+                    <section className="admin-panel">
+                      <h3>Giá trị đơn đã thanh toán theo ngày tạo</h3>
+                      <p className="analytics-note">Giờ Việt Nam · {trend.length} ngày · Không phải dòng tiền thực nhận.</p>
+                      <div className="analytics-bars" role="img" aria-label="Biểu đồ giá trị đơn đã thanh toán">
+                        {trend.map(p=><div className="analytics-bar-column" key={p.day} title={p.day+": "+money(p.total)}>
+                          <span className="analytics-bar" style={{height:(p.total/peak*100)+"%"}} />
+                        </div>)}
+                      </div>
+                      <details><summary>Xem số liệu theo ngày</summary><table className="analytics-table"><thead><tr><th>Ngày</th><th>Giá trị</th></tr></thead><tbody>{trend.map(p=><tr key={p.day}><td>{p.day}</td><td>{money(p.total)}</td></tr>)}</tbody></table></details>
+                    </section>
+                    <section className="admin-panel">
+                      <h3>Cảnh báo tồn kho ({lowStock.length})</h3>
+                      <label className="analytics-note">Ngưỡng cảnh báo <select value={stockThreshold} onChange={e=>setStockThreshold(Number(e.target.value))}><option value={1}>Hết hàng</option><option value={5}>Dưới 5</option><option value={10}>Dưới 10</option></select></label>
+                      {lowStock.length ? <ul className="analytics-stock-list">{lowStock.slice(0,8).map(p=><li key={p.id}><span>{p.name}</span><strong>{p.stock===0?"Hết hàng":p.stock+" còn lại"}</strong></li>)}</ul> : <p>Không có sản phẩm đang bán dưới ngưỡng.</p>}
+                      <button type="button" className="btn btn-outline small" onClick={()=>changeTab("products")}>Quản lý sản phẩm</button>
+                    </section>
                   </div>
                   <div className="admin-overview-grid">
                     <section className="admin-panel">
