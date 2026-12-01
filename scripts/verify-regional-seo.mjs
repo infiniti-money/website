@@ -115,7 +115,7 @@ try {
     headers,
     body: JSON.stringify({ ...original, status: "draft" }),
   });
-  assert.equal(patch.status, 200);
+  assert.equal(patch.status, 200, await patch.text());
   assert.equal(
     (await fetch(base + "/bai-viet/" + partial.slug, { headers })).status,
     404,
