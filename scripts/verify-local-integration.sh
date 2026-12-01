@@ -48,3 +48,5 @@ pnpm test:service-article
 pnpm test:seo
 
 node scripts/verify-booking-history.mjs http://127.0.0.1:5175
+
+node --input-type=module -e 'import assert from "node:assert/strict";const base="http://127.0.0.1:5175";for(const path of ["/api/admin/report","/api/orders","/api/bookings"]){const r=await fetch(base+path);assert.equal(r.status,401);assert.match(r.headers.get("cache-control"),/no-store/);}const login=await fetch(base+"/signin-with-chatgpt?return_to=/",{redirect:"manual"});const cookie=login.headers.getSetCookie().map(c=>c.split(";")[0]).join("; ");const r=await fetch(base+"/api/admin/report?days=7",{headers:{cookie}});assert.equal(r.status,200);assert.match(r.headers.get("cache-control"),/no-store/);const data=await r.json();assert.equal(data.days,7);assert.equal(data.trend.length,7);console.log("PASS full dataset admin report and private API cache guards");'
