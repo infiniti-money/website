@@ -1,0 +1,47 @@
+import assert from "node:assert/strict";
+import {mkdirSync} from "node:fs";
+import {pathToFileURL} from "node:url";
+const base=process.argv[2]||"http://127.0.0.1:5175";
+assert.equal(new URL(base).hostname,"127.0.0.1");
+assert(process.env.PLAYWRIGHT_MODULE,"Chromium test runner is required");
+const {chromium}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
+const browser=await chromium.launch({headless:true});
+mkdirSync(".sites-runtime/browser",{recursive:true});
+try{
+  for(const viewport of [{width:390,height:844},{width:1440,height:900}]){
+    const context=await browser.newContext({viewport,colorScheme:"dark",reducedMotion:"reduce",serviceWorkers:"block"});
+    await context.route("**/*",route=>{
+      const url=new URL(route.request().url());
+      return url.origin===base?route.continue():route.abort();
+    });
+    const page=await context.newPage();
+    const tag=String(viewport.width);
+    try{
+      await page.goto(base+"/",{waitUntil:"domcontentloaded"});
+      const control=page.getByRole("button",{name:/Giao diện:/});
+      await control.waitFor();
+      await page.waitForFunction(()=>document.documentElement.dataset.infinitiTheme==="dark");
+      await control.click();
+      await page.waitForFunction(()=>document.documentElement.dataset.infinitiTheme==="light");
+      await page.screenshot({path:".sites-runtime/browser/home-light-"+tag+".png",animations:"disabled"});
+      await control.click();
+      await page.waitForFunction(()=>document.documentElement.dataset.infinitiTheme==="dark"&&localStorage.getItem("infiniti-theme")==="dark");
+      await page.screenshot({path:".sites-runtime/browser/home-dark-"+tag+".png",animations:"disabled"});
+      await page.goto(base+"/dich-vu",{waitUntil:"domcontentloaded"});
+      await page.waitForFunction(()=>document.documentElement.dataset.infinitiTheme==="dark");
+      await page.locator('a[href*="service=camera"]').first().click();
+      const dialog=page.getByRole("dialog",{name:"Đặt lịch kỹ thuật"});
+      await dialog.waitFor();
+      assert.equal(await dialog.locator('select[name="service"]').inputValue(),"camera");
+      await page.screenshot({path:".sites-runtime/browser/booking-"+tag+".png",animations:"disabled"});
+      await dialog.getByRole("button",{name:"Đóng",exact:true}).click();
+      await dialog.waitFor({state:"hidden"});
+      await page.goto(base+"/lich-ky-thuat",{waitUntil:"domcontentloaded"});
+      await page.getByRole("link",{name:"Đăng nhập để xem lịch"}).waitFor();
+      console.log("PASS Chromium theme, navigation, booking modal, private history at "+tag+"px");
+    }catch(error){
+      await page.screenshot({path:".sites-runtime/browser/failure-"+tag+".png",animations:"disabled"}).catch(()=>{});
+      throw error;
+    }finally{await context.close();}
+  }
+}finally{await browser.close();}

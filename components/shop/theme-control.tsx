@@ -14,13 +14,15 @@ export default function ThemeControl(){
     sync();
     media.addEventListener("change",sync);
     window.addEventListener("storage",sync);
-    return ()=>{media.removeEventListener("change",sync);window.removeEventListener("storage",sync);};
+    window.addEventListener("infiniti-theme-change",sync);
+    return ()=>{media.removeEventListener("change",sync);window.removeEventListener("storage",sync);window.removeEventListener("infiniti-theme-change",sync);};
   },[]);
   function cycle(){
     const next:Mode=mode==="system"?"light":mode==="light"?"dark":"system";
     try {localStorage.setItem(KEY,next);} catch {}
     setMode(next);
     document.documentElement.dataset.infinitiTheme=next==="system"?(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):next;
+    window.dispatchEvent(new Event("infiniti-theme-change"));
   }
   const label=mode==="system"?"Theo hệ thống":mode==="light"?"Sáng":"Tối";
   const Icon=mode==="system"?Monitor:mode==="light"?Sun:Moon;

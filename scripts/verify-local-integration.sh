@@ -48,3 +48,5 @@ pnpm test:service-article
 pnpm test:seo
 
 node scripts/verify-booking-history.mjs http://127.0.0.1:5175
+
+node scripts/verify-browser.mjs http://127.0.0.1:5175
