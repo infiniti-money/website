@@ -17,7 +17,7 @@ concurrency:
 jobs:
   integration:
     name: HTTP commerce, D1, R2 and SEO (local)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:
       CI: "true"
@@ -35,6 +35,11 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
+      - name: Install isolated Chromium test runner
+        run: |
+          npm install --prefix "$RUNNER_TEMP/infiniti-browser" --no-save --package-lock=false --ignore-scripts playwright@1.56.1
+          node "$RUNNER_TEMP/infiniti-browser/node_modules/playwright/cli.js" install --with-deps chromium
+          echo "PLAYWRIGHT_MODULE=$RUNNER_TEMP/infiniti-browser/node_modules/playwright/index.mjs" >> "$GITHUB_ENV"
       - name: Run isolated integration tests
         run: bash scripts/verify-local-integration.sh
       - name: Upload preview logs
@@ -44,4 +49,13 @@ jobs:
           name: local-integration-preview
           path: .sites-runtime/integration-preview.log
           if-no-files-found: ignore
+          retention-days: 5
+      - name: Upload browser screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: local-browser-screenshots
+          path: .sites-runtime/browser/*.png
+          if-no-files-found: ignore
+          include-hidden-files: true
           retention-days: 5

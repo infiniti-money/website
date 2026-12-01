@@ -16,7 +16,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="vi">
+    <html lang="vi" suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{__html:'try{var v=localStorage.getItem("infiniti-theme");document.documentElement.dataset.infinitiTheme=v==="light"||v==="dark"?v:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}'}} /></head>
       <body>{children}<PwaRegistration /></body>
     </html>
   );
