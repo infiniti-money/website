@@ -63,17 +63,21 @@ import WalletPayment from "./wallet-payment";
 const categoryIcons = [Monitor, Laptop, Monitor, Phone, Headphones, Printer, Printer, Cpu, Headphones, Printer, Printer, Camera, Wifi];
 const serviceIcons = [Laptop, Printer, Camera, Wifi];
 export default function Storefront({
-  products: initial,
+  initialPage,
+  counts,
   settings: shop,
   connected,
   posts = [],
 }: {
-  products: Product[];
+  initialPage: {products:Product[];count:number;page:number;pages:number};
+  counts: Record<string,number>;
   posts?: PostSummary[];
   settings: ShopSettings;
   connected: Record<string, boolean>;
 }) {
-  const [products, setProducts] = useState(initial),
+  const [categoryCounts,setCategoryCounts]=useState(counts),
+    [favoriteProducts,setFavoriteProducts]=useState<Product[]>([]),
+    [favoriteState,setFavoriteState]=useState<{key:string;error:boolean}|null>(null),
     [search, setSearch] = useState(""),
     [category, setCategory] = useState("Tất cả"),
     [sort, setSort] = useState("featured"),
@@ -116,27 +120,63 @@ export default function Storefront({
   }, []);
   const count = ready ? items.reduce((n, i) => n + i.quantity, 0) : 0;
   const demonstration = useMemo(() => generateDemoProducts(), []);
-  const allCatalog = useMemo(() => [...products, ...demonstration], [products, demonstration]);
-  // A QR scan opens the shared product directly, including clearly labeled demos.
-  useEffect(() => {
-    const id = new URLSearchParams(window.location.search).get("product");
-    if (!id) return;
-    const found = allCatalog.find((item) => item.id === id);
-    if (found) setSelected(found);
-  }, [allCatalog]);
+  const favoriteKey = JSON.stringify(favorites);
+  useEffect(()=>{
+    if(!favoritesOnly)return;
+    const controller=new AbortController();
+    const ids=favorites.filter(id=>!id.startsWith("demo-"));
+    async function load(){
+      try{
+        const products:Product[]=[];
+        for(let i=0;i<ids.length;i+=40){
+          const params=new URLSearchParams();
+          ids.slice(i,i+40).forEach(id=>params.append("id",id));
+          const response=await fetch("/api/catalog/ids?"+params,{signal:controller.signal,cache:"no-store"});
+          if(!response.ok)throw Error("favorites");
+          const data=await response.json() as {products:Product[]};
+          if(!Array.isArray(data.products))throw Error("favorites");
+          products.push(...data.products);
+        }
+        if(!controller.signal.aborted){setFavoriteProducts(products);setFavoriteState({key:favoriteKey,error:false});}
+      }catch{
+        if(!controller.signal.aborted){setFavoriteProducts([]);setFavoriteState({key:favoriteKey,error:true});}
+      }
+    }
+    load();
+    return ()=>controller.abort();
+  },[favoritesOnly,favoriteKey,catalogRevision]);
+  // QR dùng truy vấn theo ID; không tải toàn bộ danh mục.
+  useEffect(()=>{
+    const id=new URLSearchParams(window.location.search).get("product");
+    if(!id)return;
+    const demo=demonstration.find(item=>item.id===id);
+    if(demo){setSelected(demo);return;}
+    const controller=new AbortController();
+    fetch("/api/catalog/ids?"+new URLSearchParams({id}),{signal:controller.signal,cache:"no-store"}).then(async response=>{
+      if(!response.ok)throw Error("product");
+      const data=await response.json() as {products:Product[]};
+      if(!controller.signal.aborted){
+        const found=data.products?.find(item=>item.id===id);
+        if(found)setSelected(found);else toast.info("Sản phẩm không còn mở bán.");
+      }
+    }).catch(()=>{if(!controller.signal.aborted)toast.error("Không tải được sản phẩm.");});
+    return ()=>controller.abort();
+  },[demonstration]);
   const productLink = (item: Product) =>
     `${typeof window === "undefined" ? "https://infiniti-seller.supertulip11.chatgpt.site" : window.location.origin}/?product=${encodeURIComponent(item.id)}`;
 
   const serverMode = catalogMode === "live" && !favoritesOnly;
-  const localFiltered = useMemo(() => filterCatalog(favoritesOnly ? allCatalog : demonstration, {
+  const localFiltered = useMemo(() => filterCatalog(favoritesOnly ? [...favoriteProducts,...demonstration] : demonstration, {
     search, category, sort, favoritesOnly, favorites, stockOnly,
-  }), [allCatalog, demonstration, search, category, sort, favoritesOnly, favorites, stockOnly]);
+  }), [favoriteProducts, demonstration, search, category, sort, favoritesOnly, favorites, stockOnly]);
   const query = new URLSearchParams({q:search,sort,page:String(page),stock:stockOnly?"1":"0"});
   if(category!=="Tất cả") query.set("category",category);
   const requestKey=query.toString();
-  const [serverResult,setServerResult]=useState<{key:string;revision:number;products:Product[];count:number;page:number;pages:number;error?:boolean}|null>(null);
+  const [serverResult,setServerResult]=useState<{key:string;revision:number;products:Product[];count:number;page:number;pages:number;error?:boolean}|null>({...initialPage,key:"q=&sort=featured&page=1&stock=0",revision:0});
+  const initialRequest = useRef(true);
   useEffect(()=>{
     if(!serverMode) return;
+    if(initialRequest.current){initialRequest.current=false;if(requestKey==="q=&sort=featured&page=1&stock=0"&&catalogRevision===0)return;}
     const controller=new AbortController();
     const timer=window.setTimeout(async()=>{
       try{
@@ -152,12 +192,12 @@ export default function Storefront({
     return ()=>{window.clearTimeout(timer);controller.abort();};
   },[serverMode,requestKey,catalogRevision]);
   const matched=serverResult?.key===requestKey&&serverResult.revision===catalogRevision?serverResult:null;
-  const catalogLoading=serverMode&&!matched;
-  const catalogError=serverMode&&!!matched?.error;
+  const catalogLoading=serverMode?!matched:favoritesOnly&&favoriteState?.key!==favoriteKey;
+  const catalogError=serverMode?!!matched?.error:favoritesOnly&&favoriteState?.key===favoriteKey&&favoriteState.error;
   const resultCount=serverMode?(matched?.count??0):localFiltered.length;
   const currentPage=serverMode?(matched?.page??page):clampPage(page,localFiltered.length,24);
   const pageCount=serverMode?(matched?.pages??1):Math.max(1,Math.ceil(localFiltered.length/24));
-  const visibleProducts=serverMode?(matched?.products??[]):localFiltered.slice((currentPage-1)*24,currentPage*24);
+  const visibleProducts=catalogLoading||catalogError?[]:serverMode?(matched?.products??[]):localFiltered.slice((currentPage-1)*24,currentPage*24);
   useEffect(()=>{
     if(!serverMode&&page!==currentPage)setPage(currentPage);
   },[serverMode,page,currentPage]);
@@ -174,10 +214,11 @@ export default function Storefront({
     });
   }
   async function reload() {
+    setCatalogRevision(v=>v+1);
+    setFavoriteState(null);
     try {
-      const data = await api("catalog");
-      setProducts(data.products);
-      setCatalogRevision(v=>v+1);
+      const data=await api("catalog/counts");
+      setCategoryCounts(data.counts);
     } catch {}
   }
   function choose(c: string) {
@@ -430,7 +471,7 @@ export default function Storefront({
                   </div>
                   <span>{c}</span>
                   <small>
-                    {allCatalog.filter((p) => p.category === c).length} mục
+                    {categoryCounts[c]||0} sản phẩm đang bán
                   </small>
                   <ArrowUpRight size={15} />
                 </button>
@@ -573,7 +614,7 @@ export default function Storefront({
               <button disabled={currentPage >= pageCount} onClick={() => setPage(currentPage + 1)}>Trang sau</button>
             </nav>
           )}
-          {catalogError && <div className="empty-state" role="alert"><p>Không thể tải danh mục từ máy chủ.</p><button className="btn btn-blue" onClick={()=>setCatalogRevision(v=>v+1)}>Thử lại</button></div>}
+          {catalogError && <div className="empty-state" role="alert"><p>Không thể tải danh mục từ máy chủ.</p><button className="btn btn-blue" onClick={()=>{setFavoriteState(null);setCatalogRevision(v=>v+1);}}>Thử lại</button></div>}
           {!catalogLoading && !catalogError && resultCount === 0 && (
             <div className="empty-state">
               <Search size={36} />
