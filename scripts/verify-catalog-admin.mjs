@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {filterCatalog, normalizeSearch, clampPage} from "../lib/catalog-search.mjs";
-import {summarizeOrders, reportCsv} from "../lib/admin-metrics.mjs";
+import {summarizeOrders, reportCsv, dailyPaidTrend, lowStockProducts} from "../lib/admin-metrics.mjs";
 const products = [
   {id:"one",name:"Điện thoại",specs:"128 GB",category:"Điện thoại",tag:"",stock:2,active:1,price:300},
   {id:"demo-two",name:"Điện thoại",specs:"64 GB",category:"Điện thoại",tag:"",stock:4,active:1,price:200},
@@ -23,3 +23,9 @@ assert(csv.startsWith("\uFEFF"));
 assert(csv.includes("7 ngày,3,1,1,100\r\n"));
 assert(reportCsv({count:NaN,paid:-1,pending:1,collected:Infinity},0).includes("Tất cả,0,0,1,0"));
 console.log("12 catalog and admin regression assertions passed");
+
+const trend=dailyPaidTrend(orders,7,new Date("2026-12-02T03:00:00Z"));
+assert.equal(trend.length,7);
+assert.deepEqual(trend.slice(-2),[{day:"2026-12-01",total:100},{day:"2026-12-02",total:100}]);
+assert.deepEqual(lowStockProducts([...products,{...products[0],id:"hidden",stock:0,active:0}],1).map(p=>p.id),["three"]);
+console.log("3 additional trend and stock checks passed");

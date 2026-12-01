@@ -4804,3 +4804,18 @@ img, video { max-width: 100%; height: auto; }
 .report-export { min-height:44px; }
 @media (max-width:520px) { .services-grid { grid-template-columns:minmax(0,1fr); } .services-grid > article { padding:20px; } }
 @media (prefers-reduced-transparency:reduce) { .shop-header { background:#fff; -webkit-backdrop-filter:none; backdrop-filter:none; } }
+
+/* Dashboard: bề mặt rõ ràng, biểu đồ đọc được trên màn hình hẹp. */
+.admin-analytics-grid { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); gap:16px; margin-bottom:20px; }
+.admin-analytics-grid .admin-panel { min-width:0; border-radius:18px; padding:18px; }
+.analytics-note { font-size:13px; color:#475569; margin:8px 0; display:block; }
+.analytics-bars { height:130px; display:flex; gap:4px; align-items:stretch; border-bottom:1px solid #94a3b8; margin:16px 0; }
+.analytics-bar-column { display:flex; flex:1; min-width:0; align-items:flex-end; }
+.analytics-bar { display:block; width:100%; background:#1676b8; border-radius:4px 4px 0 0; }
+.analytics-table { width:100%; font-size:13px; margin-top:8px; }
+.analytics-table td,.analytics-table th { padding:6px; text-align:left; }
+.analytics-stock-list { list-style:none; padding:0; margin:12px 0; }
+.analytics-stock-list li { display:flex; gap:8px; justify-content:space-between; padding:10px 0; border-bottom:1px solid #e2e8f0; }
+.analytics-stock-list li span { overflow-wrap:anywhere; min-width:0; }
+.analytics-stock-list strong { flex-shrink:0; color:#9a3412; font-size:12px; }
+@media(max-width:800px) { .admin-analytics-grid {grid-template-columns:minmax(0,1fr);} }
