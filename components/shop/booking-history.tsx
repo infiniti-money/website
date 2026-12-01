@@ -14,9 +14,9 @@ export default function BookingHistory(){
     fetch("/api/bookings",{signal:controller.signal,cache:"no-store"}).then(async r=>{
       if(r.status===401||r.status===403){if(!controller.signal.aborted)setSignedOut(true);return;}
       if(!r.ok)throw Error("Không tải được lịch kỹ thuật.");
-      const data=await r.json();
-      if(!Array.isArray(data.bookings))throw Error("Dữ liệu không hợp lệ.");
-      if(!controller.signal.aborted)setRows(data.bookings);
+      const data=await r.json() as {bookings?:unknown};
+      if(!data || !Array.isArray(data.bookings) || !data.bookings.every(b=>b && ["id","service","date","slot","status","created_at"].every(k=>typeof b[k]==="string"))) throw Error("Dữ liệu không hợp lệ.");
+      if(!controller.signal.aborted)setRows(data.bookings as Booking[]);
     }).catch(()=>{if(!controller.signal.aborted)setError("Không tải được lịch kỹ thuật. Vui lòng thử lại.");});
     return ()=>controller.abort();
   },[revision]);
