@@ -1,0 +1,11 @@
+import assert from "node:assert/strict";
+import {bookingCalendar} from "../lib/booking-calendar.mjs";
+const row={id:"qa-123",date:"2026-12-02",slot:"08:00–10:00",status:"confirmed"};
+const now=new Date("2026-12-01T00:00:00Z"),ics=bookingCalendar(row,now);
+assert(ics.includes("DTSTART:20261202T010000Z\r\n"));
+assert(ics.includes("DTEND:20261202T030000Z\r\n"));
+assert(ics.includes("DTSTAMP:20261201T000000Z\r\n"));
+assert(ics.endsWith("END:VCALENDAR\r\n"));
+for(const bad of [{status:"new"},{status:"cancelled"},{date:"2026-02-30"},{slot:"00:00–01:00"},{id:"a\r\nSUMMARY:injected"}])assert.equal(bookingCalendar({...row,...bad},now),null);
+assert.equal(bookingCalendar({...row,slot:"15:00–17:00"},now).includes("DTEND:20261202T100000Z"),true);
+console.log("10 service calendar export checks passed");
