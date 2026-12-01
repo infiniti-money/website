@@ -48,5 +48,8 @@ jobs:
       - name: Test catalog and admin metrics
         run: pnpm test:catalog-admin
 
+      - name: Test payment state and request limits
+        run: pnpm test:payment-security
+
       - name: Build application
         run: pnpm build

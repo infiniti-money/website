@@ -1,0 +1,34 @@
+import assert from "node:assert/strict";
+import { DatabaseSync } from "node:sqlite";
+import { readFileSync } from "node:fs";
+import { readBoundedJson } from "../lib/request-body.mjs";
+import { confirmPayosSql, cancelFailedPayosSql } from "../lib/payment-state.mjs";
+const request = (body, headers = {}) => new Request("http://localhost/api", {method:"POST",body,headers});
+assert.deepEqual(await readBoundedJson(request('{"name":"Việt Nam"}')), {name:"Việt Nam"});
+await assert.rejects(readBoundedJson(request("{broken")), {status:400});
+await assert.rejects(readBoundedJson(request("{}", {"content-length":"100001"})), {status:413});
+await assert.rejects(readBoundedJson(request('"'+ "x".repeat(100001)+'"')), {status:413});
+await assert.rejects(readBoundedJson(request('"đđ"'), 5), {status:413});
+const stream = new ReadableStream({start(c){c.enqueue(new Uint8Array(70));c.enqueue(new Uint8Array(70));c.close();}});
+await assert.rejects(readBoundedJson(new Request("http://localhost/api",{method:"POST",body:stream,duplex:"half"}),100),{status:413});
+const db = new DatabaseSync(":memory:");
+try {
+  db.exec(readFileSync(new URL("../drizzle/0000_brown_micromax.sql",import.meta.url),"utf8"));
+  db.exec("INSERT INTO products(id,name,category,price,original_price,stock,image,description,specs,tag,active) VALUES('p','Fixture','Phụ kiện',100000,100000,2,'','','','',1)");
+  const insert=db.prepare("INSERT INTO orders(id,user_id,request_key,code,customer,items,subtotal,shipping,total,method,status,payment_status,created_at) VALUES(?, 'qa', ?, ?, '{}', ?,100000,0,100000,'payos','pending','unpaid','2026-12-02T00:00:00Z')");
+  const items=JSON.stringify([{id:"p",price:100000,quantity:1}]);
+  insert.run("a","r1",1,items);
+  insert.run("b","r2",2,items);
+  const pay=db.prepare(confirmPayosSql), cancel=db.prepare(cancelFailedPayosSql);
+  assert.equal(Number(pay.run("a",999).changes),0);
+  assert.equal(Number(cancel.run("a").changes),1);
+  assert.equal(Number(pay.run("a",100000).changes),0);
+  assert.equal(Number(cancel.run("a").changes),0);
+  assert.equal(Number(pay.run("b",100000).changes),1);
+  assert.equal(Number(pay.run("b",100000).changes),0);
+  assert.equal(Number(cancel.run("b").changes),0);
+  assert.equal(db.prepare("SELECT stock FROM products WHERE id='p'").get().stock,1);
+  assert.equal(db.prepare("SELECT payment_status FROM orders WHERE id='a'").get().payment_status,"unpaid");
+  assert.equal(db.prepare("SELECT status FROM orders WHERE id='b'").get().status,"pending");
+} finally { db.close(); }
+console.log("16 request-body and payment-state assertions passed (isolated SQLite)");
