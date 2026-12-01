@@ -71,6 +71,9 @@ jobs:
       - name: Test product and customer pagination
         run: node scripts/verify-admin-customers.mjs
 
+      - name: Test service calendar export
+        run: node scripts/verify-booking-calendar.mjs
+
       - name: Rehearse D1 indexes and query plans
         run: node scripts/verify-d1-query-plans.mjs
 
