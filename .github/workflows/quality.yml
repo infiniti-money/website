@@ -62,5 +62,8 @@ jobs:
       - name: Test full dataset admin report
         run: node scripts/verify-admin-report.mjs
 
+      - name: Test admin pagination
+        run: node scripts/verify-admin-pagination.mjs
+
       - name: Build application
         run: pnpm build
