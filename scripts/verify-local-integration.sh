@@ -46,3 +46,5 @@ pnpm test:commerce
 pnpm test:content-wallets
 pnpm test:service-article
 pnpm test:seo
+
+node scripts/verify-booking-history.mjs http://127.0.0.1:5175

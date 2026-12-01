@@ -30,6 +30,7 @@ export default function ServiceHub() {
           <h1>Trung tâm <span>dịch vụ.</span></h1>
           <p>Chọn nhu cầu, tìm hiểu dịch vụ và gửi yêu cầu để cửa hàng xác nhận lịch và báo giá phù hợp.</p>
         </header>
+        <div className="catalog-filter-strip"><a className="btn btn-outline small" href="/lich-ky-thuat">Tra cứu lịch kỹ thuật của tôi</a><span>Đăng nhập để xem trạng thái yêu cầu đã gửi.</span></div>
         <section aria-label="Danh mục dịch vụ" className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {services.map((service, index) => {
             const Icon = icons[index] || Laptop;
