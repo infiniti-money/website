@@ -231,6 +231,36 @@ export default function Admin({
     }
   }
   const title = tabs.find((t) => t[0] === tab)?.[1];
+  const [listPage,setListPage]=useState(1),[listStatus,setListStatus]=useState(""),[listRetry,setListRetry]=useState(0);
+  const [list,setList]=useState<{key:string;rows:any[];count:number;page:number;pages:number}|null>(null);
+  const [listError,setListError]=useState("");
+  const listKey=tab+":"+listStatus+":"+listPage;
+  useEffect(()=>{
+    setListPage(1);setListStatus("");setList(null);
+  },[tab]);
+  useEffect(()=>{
+    if((tab!=="orders"&&tab!=="bookings")||!data)return;
+    const controller=new AbortController();
+    setList(null);setListError("");
+    const params=new URLSearchParams({page:String(listPage),status:listStatus});
+    fetch("/api/admin/"+tab+"/page?"+params,{signal:controller.signal,cache:"no-store"}).then(async response=>{
+      if(!response.ok)throw Error("Không tải được danh sách.");
+      const result=await response.json() as {rows:any[];count:number;page:number;pages:number};
+      if(!Array.isArray(result.rows)||!Number.isSafeInteger(result.count)||!Number.isSafeInteger(result.page)||!Number.isSafeInteger(result.pages))throw Error("Dữ liệu không hợp lệ.");
+      if(!controller.signal.aborted)setList({...result,key:listKey});
+    }).catch(()=>{if(!controller.signal.aborted)setListError("Không tải được danh sách. Vui lòng thử lại.");});
+    return ()=>controller.abort();
+  },[tab,data,listKey,listRetry]);
+  const currentList=list?.key===listKey?list:null;
+  function listControls(){
+    const statuses=tab==="orders"?["pending","processing","shipped","completed","cancelled"]:["new","confirmed","completed","cancelled"];
+    return <div className="catalog-filter-strip">
+      <label>Trạng thái <select value={listStatus} onChange={e=>{setListStatus(e.target.value);setListPage(1);}}><option value="">Tất cả</option>{statuses.map(s=><option key={s} value={s}>{statusLabels[s]}</option>)}</select></label>
+      <span role="status">{listError||(!currentList?"Đang tải…":currentList.count+" mục · Trang "+currentList.page+"/"+currentList.pages)}</span>
+      {listError&&<button type="button" className="btn btn-outline small" onClick={()=>setListRetry(v=>v+1)}>Thử lại</button>}
+      <div className="catalog-pagination"><button type="button" disabled={!currentList||currentList.page<=1} onClick={()=>currentList&&setListPage(currentList.page-1)}>Trang trước</button><button type="button" disabled={!currentList||currentList.page>=currentList.pages} onClick={()=>currentList&&setListPage(currentList.page+1)}>Trang sau</button></div>
+    </div>;
+  }
   const [reportDays, setReportDays] = useState(0);
   const [remoteReport,setRemoteReport]=useState<{days:number;report:ReturnType<typeof summarizeOrders>;trend:ReturnType<typeof dailyPaidTrend>}|null>(null);
   const [reportError,setReportError]=useState(false);
@@ -620,15 +650,11 @@ export default function Admin({
                 <>
                   <div className="admin-panel">
                     <div className="admin-panel-head">
-                      <h3>Đơn hàng website ({data.orders.length})</h3>
+                      <h3>Đơn hàng website</h3>
                       <span>Không tính đơn Haravan</span>
                     </div>
-                    <OrderTable
-                      orders={data.orders}
-                      onAction={action}
-                      busy={busy}
-                      onVerify={setVerifyOrder}
-                    />
+                    {listControls()}
+                    {currentList&&<OrderTable orders={currentList.rows} onAction={action} busy={busy} onVerify={setVerifyOrder}/> }
                   </div>
                   <div className="admin-panel">
                     <div className="admin-panel-head">
@@ -680,7 +706,7 @@ export default function Admin({
                 <section className="admin-panel">
                   <div className="admin-panel-head">
                     <h3>Hồ sơ khách hàng ({data.customers?.length ?? 0})</h3>
-                    <span>Tự tổng hợp từ đơn hàng và lịch đặt đã lưu</span>
+                    <span>Tổng hợp từ tối đa 200 đơn và 200 lịch gần nhất</span>
                   </div>
                   <label className="admin-search" style={{ margin: "12px 0", maxWidth: 440 }}>
                     <Search size={16} />
@@ -719,14 +745,11 @@ export default function Admin({
               {tab === "bookings" && (
                 <div className="admin-panel">
                   <div className="admin-panel-head">
-                    <h3>Lịch sửa chữa & lắp đặt ({data.bookings.length})</h3>
+                    <h3>Lịch sửa chữa & lắp đặt</h3>
                     <span>Giờ Việt Nam</span>
                   </div>
-                  <BookingTable
-                    rows={data.bookings}
-                    onAction={action}
-                    busy={busy}
-                  />
+                  {listControls()}
+                  {currentList&&<BookingTable rows={currentList.rows} onAction={action} busy={busy}/> }
                 </div>
               )}
               {tab === "media" && (
@@ -1145,8 +1168,7 @@ function BookingTable({
                       }
                     >
                       <option value="">Thao tác</option>
-                      {["confirmed", "completed", "cancelled"]
-                        .filter((s) => s !== b.status)
+                      {(b.status==="new"?["confirmed","cancelled"]:b.status==="confirmed"?["completed","cancelled"]:[])
                         .map((s) => (
                           <option key={s} value={s}>
                             {statusLabels[s]}

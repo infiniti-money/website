@@ -4850,3 +4850,11 @@ body,.article-site,.admin-main,.admin-shell { background:var(--glass-soft); colo
 :root[data-infiniti-theme="dark"] .article-prose a {color:#a5d3ff;}
 :root[data-infiniti-theme="dark"] .form-error {background:#492731;color:#fecaca;border-color:#9f4755;}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto;} .product-card,.theme-switch,.btn{transition:none;}}
+
+/* Nghiệm thu ảnh Chromium 390px: khắc phục chữ sáng trên nền sáng ở Infiniti Care. */
+:root[data-infiniti-theme="dark"] .service-teaser {background:linear-gradient(145deg,#20334d,#17263a);color:#e5edf9;border:1px solid #354760;}
+:root[data-infiniti-theme="dark"] .service-teaser h2 {color:#e5edf9;}
+:root[data-infiniti-theme="dark"] .service-teaser h2 em {color:#a5d3ff;}
+:root[data-infiniti-theme="dark"] .service-teaser p,:root[data-infiniti-theme="dark"] .teaser-note,:root[data-infiniti-theme="dark"] .teaser-label {color:#b6c6db;}
+:root[data-infiniti-theme="dark"] .service-teaser .btn-blue {background:#a5d3ff;color:#10243c;}
+.theme-switch:disabled {opacity:.65;cursor:wait;}

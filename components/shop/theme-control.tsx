@@ -8,10 +8,12 @@ function preference(): Mode {
 }
 export default function ThemeControl(){
   const [mode,setMode]=useState<Mode>("system");
+  const [hydrated,setHydrated]=useState(false);
   useEffect(()=>{
     const media=window.matchMedia("(prefers-color-scheme: dark)");
     function sync(){const next=preference();setMode(next);document.documentElement.dataset.infinitiTheme=next==="system"?(media.matches?"dark":"light"):next;}
     sync();
+    setHydrated(true);
     media.addEventListener("change",sync);
     window.addEventListener("storage",sync);
     window.addEventListener("infiniti-theme-change",sync);
@@ -26,5 +28,5 @@ export default function ThemeControl(){
   }
   const label=mode==="system"?"Theo hệ thống":mode==="light"?"Sáng":"Tối";
   const Icon=mode==="system"?Monitor:mode==="light"?Sun:Moon;
-  return <button type="button" className="theme-switch" title={"Giao diện: "+label} aria-label={"Giao diện: "+label+". Nhấn để đổi chế độ"} onClick={cycle}><Icon size={19} aria-hidden="true"/></button>;
+  return <button type="button" disabled={!hydrated} className="theme-switch" title={"Giao diện: "+label} aria-label={"Giao diện: "+label+". Nhấn để đổi chế độ"} onClick={cycle}><Icon size={19} aria-hidden="true"/></button>;
 }

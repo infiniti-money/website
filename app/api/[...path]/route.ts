@@ -24,6 +24,8 @@ import { walletSettings, walletAvailability } from "@/lib/wallet-server";
 import { isWalletId, validWalletUrl } from "@/lib/payment-links";
 import { managementApi } from "@/lib/management-api";
 import { adminReport } from "@/lib/admin-report";
+import { cancelOwnBookingSql, bookingTransition, transitionBookingSql } from "@/lib/booking-state.mjs";
+import { adminList } from "@/lib/admin-list";
 import type { Product } from "@/lib/catalog";
 export const dynamic = "force-dynamic";
 type Ctx = { params: Promise<{ path: string[] }> };
@@ -81,6 +83,13 @@ async function handler(req: Request, ctx: Ctx) {
         "SELECT id,service,date,slot,status,created_at FROM bookings WHERE user_id=? ORDER BY created_at DESC,id DESC LIMIT 100"
       ).bind(u.userId).all()).results;
       return Response.json({bookings},{headers:{"Cache-Control":"private, no-store","Vary":"Cookie, Authorization"}});
+    }
+    if(method==="PATCH"&&path[0]==="bookings"&&path.length===2){
+      const u=await user();
+      const body=z.object({status:z.literal("cancelled")}).parse(await jsonBody(req));
+      const result=await db().prepare(cancelOwnBookingSql).bind(path[1],u.userId).run();
+      if(!result.meta.changes)throw new HttpError(409,"Không thể hủy yêu cầu này. Lịch đã thay đổi hoặc không thuộc tài khoản.");
+      return Response.json({success:true,status:body.status});
     }
     if (method === "GET" && p === "orders") {
       const u = await user();
@@ -357,6 +366,7 @@ async function handler(req: Request, ctx: Ctx) {
         if(![0,1,7,30].includes(days))throw new HttpError(400,"Kỳ báo cáo không hợp lệ.");
         return Response.json(await adminReport(days));
       }
+      if(method==="GET"&&(p==="admin/orders/page"||p==="admin/bookings/page"))return Response.json(await adminList(p==="admin/orders/page"?"orders":"bookings",new URL(req.url).searchParams));
       const managed = await managementApi(req, path);
       if (managed) return managed;
       if (method === "GET" && p === "admin/data") {
@@ -550,11 +560,12 @@ async function handler(req: Request, ctx: Ctx) {
         const b = z
           .object({ status: z.enum(["confirmed", "completed", "cancelled"]) })
           .parse(await jsonBody(req));
-        await db()
-          .prepare("UPDATE bookings SET status=? WHERE id=?")
-          .bind(b.status, path[2])
-          .run();
-        return Response.json({ success: true });
+        const current=await db().prepare("SELECT status FROM bookings WHERE id=?").bind(path[2]).first<{status:string}>();
+        if(!current)throw new HttpError(404,"Không tìm thấy lịch kỹ thuật.");
+        if(!bookingTransition(current.status,b.status))throw new HttpError(409,"Chuyển trạng thái lịch không hợp lệ.");
+        const result=await db().prepare(transitionBookingSql).bind(b.status,path[2],current.status).run();
+        if(!result.meta.changes)throw new HttpError(409,"Lịch vừa thay đổi. Vui lòng tải lại.");
+        return Response.json({success:true});
       }
       if (method === "POST" && p === "admin/settings") {
         const b = z

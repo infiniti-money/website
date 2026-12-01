@@ -20,12 +20,17 @@ try{
       await page.goto(base+"/",{waitUntil:"domcontentloaded"});
       const control=page.getByRole("button",{name:/Giao diện:/});
       await control.waitFor();
+      await page.waitForFunction(()=>{const b=document.querySelector("button.theme-switch");return b&&!b.disabled;});
       await page.waitForFunction(()=>document.documentElement.dataset.infinitiTheme==="dark");
       await control.click();
       await page.waitForFunction(()=>document.documentElement.dataset.infinitiTheme==="light");
+      assert.equal(await page.evaluate(()=>localStorage.getItem("infiniti-theme")),"light");
       await page.screenshot({path:".sites-runtime/browser/home-light-"+tag+".png",animations:"disabled"});
       await control.click();
       await page.waitForFunction(()=>document.documentElement.dataset.infinitiTheme==="dark"&&localStorage.getItem("infiniti-theme")==="dark");
+      const colors=await page.locator(".service-teaser").evaluate(el=>({bg:getComputedStyle(el).backgroundImage,fg:getComputedStyle(el.querySelector("h2")).color}));
+      assert(colors.bg.includes("32, 51, 77"),"dark service teaser background");
+      assert.equal(colors.fg,"rgb(229, 237, 249)");
       await page.screenshot({path:".sites-runtime/browser/home-dark-"+tag+".png",animations:"disabled"});
       await page.goto(base+"/dich-vu",{waitUntil:"domcontentloaded"});
       await page.waitForFunction(()=>document.documentElement.dataset.infinitiTheme==="dark");
