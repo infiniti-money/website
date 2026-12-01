@@ -1,5 +1,5 @@
 /* Chỉ fallback ngoại tuyến tĩnh; không cache nội dung cá nhân hoặc dữ liệu động. */
-const CACHE = "infiniti-offline-v1";
+const CACHE = "infiniti-offline-v2";
 const PREFIX = "infiniti-offline-";
 const OFFLINE = "/offline.html";
 self.addEventListener("install", event => {
@@ -28,7 +28,8 @@ self.addEventListener("fetch", event => {
     try { return await fetch(request); }
     catch {
       const offline = await caches.match(OFFLINE, {cacheName:CACHE});
-      return offline || new Response("Mất kết nối. Vui lòng thử lại khi có mạng.", {status:503,headers:{"Content-Type":"text/plain; charset=utf-8","Cache-Control":"no-store"}});
+      if(offline)return new Response(offline.body,{status:503,headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","X-Robots-Tag":"noindex"}});
+      return new Response("Mất kết nối. Vui lòng thử lại khi có mạng.", {status:503,headers:{"Content-Type":"text/plain; charset=utf-8","Cache-Control":"no-store","X-Robots-Tag":"noindex"}});
     }
   })());
 });
