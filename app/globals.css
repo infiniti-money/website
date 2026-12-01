@@ -4790,3 +4790,17 @@ img, video { max-width: 100%; height: auto; }
 @media (prefers-reduced-motion:reduce) {
   .catalog-filter-strip, .admin-report-filter { backdrop-filter:none; }
 }
+
+/* Kính mờ giới hạn ở vùng điều hướng; màu nền đặc là fallback. */
+.shop-header { background:#fff; border-bottom:1px solid #e2e8f0; }
+@supports ((backdrop-filter: blur(16px)) or (-webkit-backdrop-filter: blur(16px))) {
+  .shop-header { background:rgba(255,255,255,.92); -webkit-backdrop-filter:blur(16px) saturate(135%); backdrop-filter:blur(16px) saturate(135%); }
+}
+.services-grid > article { min-width:0; border-radius:18px; box-shadow:0 8px 24px rgba(30,64,110,.06); }
+.services-grid p { color:#475569; font-size:14px; line-height:1.6; }
+.services-grid h3 { font-size:16px; }
+.services-grid small { color:#475569; font-size:12px; }
+.services-grid button { width:44px; height:44px; flex-shrink:0; }
+.report-export { min-height:44px; }
+@media (max-width:520px) { .services-grid { grid-template-columns:minmax(0,1fr); } .services-grid > article { padding:20px; } }
+@media (prefers-reduced-transparency:reduce) { .shop-header { background:#fff; -webkit-backdrop-filter:none; backdrop-filter:none; } }

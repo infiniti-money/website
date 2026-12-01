@@ -39,7 +39,7 @@ export default function ServiceHub() {
                 <h2 className="mt-3 text-lg font-semibold">{service.name}</h2>
                 <p className="mt-2 text-sm leading-relaxed text-slate-600">{service.detail}</p>
                 <p className="my-3 text-sm font-medium">{service.price}</p>
-                <a className="btn btn-blue" href="/#dich-vu">Gửi yêu cầu kỹ thuật <ArrowUpRight size={15}/></a>
+                <a className="btn btn-blue" href={`/?service=${encodeURIComponent(service.id)}#dich-vu`}>Gửi yêu cầu kỹ thuật <ArrowUpRight size={15}/></a>
               </article>
             );
           })}

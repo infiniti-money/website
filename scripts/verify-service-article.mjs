@@ -31,6 +31,8 @@ const hubHtml = await hub.text();
 for (const name of ["Sửa máy tính", "Sửa chữa máy in", "Lắp đặt camera", "Lắp đặt mạng"])
   assert(hubHtml.includes(name), name);
 assert.match(hubHtml, /href="\/#dich-vu"/);
+for (const id of ["computer","printer","camera","network"])
+  assert(hubHtml.includes("/?service=" + id + "#dich-vu"), id);
 assert.match(hubHtml, /href="\/bai-viet"/);
 assert.match(hubHtml, /rel="canonical" href="https:\/\/infiniti-seller\.supertulip11\.chatgpt\.site\/dich-vu"/);
 const sitemapResponse = await fetch(base + "/sitemap.xml", { headers });

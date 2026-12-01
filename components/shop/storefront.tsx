@@ -105,6 +105,10 @@ export default function Storefront({
           : "Đang chờ xác nhận thanh toán từ cổng thanh toán.",
       );
     }
+    const service = q.get("service");
+    if (!q.has("order") && !q.has("product") && service && services.some(s => s.id === service)) {
+      setBooking(service);
+    }
     return () => document.removeEventListener("keydown", shortcut);
   }, []);
   const count = ready ? items.reduce((n, i) => n + i.quantity, 0) : 0;
@@ -244,7 +248,7 @@ export default function Storefront({
               <a className="active" href="#san-pham">
                 Sản phẩm
               </a>
-              <a href="#dich-vu">Dịch vụ kỹ thuật</a>
+              <a href="/dich-vu">Dịch vụ kỹ thuật</a>
               <button onClick={() => setBooking("computer")}>
                 Sửa chữa tại nhà
               </button>
@@ -842,7 +846,14 @@ export default function Storefront({
         />
       )}
       {booking && (
-        <BookingDialog selected={booking} close={() => setBooking(null)} />
+        <BookingDialog selected={booking} close={() => {
+          setBooking(null);
+          const url = new URL(window.location.href);
+          if (url.searchParams.has("service")) {
+            url.searchParams.delete("service");
+            window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+          }
+        }} />
       )}
       {ordersOpen && <OrdersDialog close={() => setOrdersOpen(false)} />}
     </>
