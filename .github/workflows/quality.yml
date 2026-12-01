@@ -51,5 +51,10 @@ jobs:
       - name: Test payment state and request limits
         run: pnpm test:payment-security
 
+      - name: Test offline safety and backup rehearsal
+        run: |
+          node scripts/verify-pwa.mjs
+          node scripts/verify-backup-restore.mjs
+
       - name: Build application
         run: pnpm build

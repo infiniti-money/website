@@ -1,0 +1,34 @@
+/* Chỉ fallback ngoại tuyến tĩnh; không cache nội dung cá nhân hoặc dữ liệu động. */
+const CACHE = "infiniti-offline-v1";
+const PREFIX = "infiniti-offline-";
+const OFFLINE = "/offline.html";
+self.addEventListener("install", event => {
+  event.waitUntil((async () => {
+    try {
+      const response = await fetch(OFFLINE, {cache:"reload",credentials:"omit",redirect:"error"});
+      if (response.ok && response.headers.get("content-type")?.includes("text/html")) {
+        const text = await response.text();
+        if (text.includes("INFINITI_OFFLINE_V1")) await (await caches.open(CACHE)).put(OFFLINE,new Response(text,{headers:{"Content-Type":"text/html; charset=utf-8"}}));
+      }
+    } catch {}
+  })());
+});
+self.addEventListener("activate", event => {
+  event.waitUntil((async () => {
+    for (const key of await caches.keys()) if (key.startsWith(PREFIX) && key !== CACHE) await caches.delete(key);
+    await self.clients.claim();
+  })());
+});
+self.addEventListener("fetch", event => {
+  const request = event.request;
+  if (request.method !== "GET" || request.mode !== "navigate") return;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin || url.search || !(/^\/$|^\/dich-vu\/?$|^\/san-pham\/?$|^\/bai-viet(?:\/[a-z0-9-]+)?\/?$/.test(url.pathname))) return;
+  event.respondWith((async () => {
+    try { return await fetch(request); }
+    catch {
+      const offline = await caches.match(OFFLINE, {cacheName:CACHE});
+      return offline || new Response("Mất kết nối. Vui lòng thử lại khi có mạng.", {status:503,headers:{"Content-Type":"text/plain; charset=utf-8","Cache-Control":"no-store"}});
+    }
+  })());
+});
