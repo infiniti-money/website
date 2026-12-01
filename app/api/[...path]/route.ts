@@ -74,6 +74,13 @@ async function handler(req: Request, ctx: Ctx) {
         wallets: await walletAvailability(),
         integrations: integrations(),
       });
+    if (method === "GET" && p === "bookings") {
+      const u = await user();
+      const bookings = (await db().prepare(
+        "SELECT id,service,date,slot,status,created_at FROM bookings WHERE user_id=? ORDER BY created_at DESC,id DESC LIMIT 100"
+      ).bind(u.userId).all()).results;
+      return Response.json({bookings},{headers:{"Cache-Control":"private, no-store","Vary":"Cookie, Authorization"}});
+    }
     if (method === "GET" && p === "orders") {
       const u = await user();
       return Response.json({
@@ -278,10 +285,12 @@ async function handler(req: Request, ctx: Ctx) {
         today = ["year", "month", "day"]
           .map((t) => parts.find((p) => p.type === t)?.value)
           .join("-");
+      const latestDate = new Date(Date.parse(today + "T00:00:00Z") + 90 * 86400000).toISOString().slice(0,10);
       if (
         !Number.isFinite(Date.parse(b.date)) ||
+        new Date(b.date + "T00:00:00Z").toISOString().slice(0,10) !== b.date ||
         b.date < today ||
-        b.date > new Date(Date.now() + 90 * 86400000).toISOString().slice(0, 10)
+        b.date > latestDate
       )
         throw new HttpError(400, "Chọn ngày hợp lệ trong 90 ngày tới.");
       const id = crypto.randomUUID();
