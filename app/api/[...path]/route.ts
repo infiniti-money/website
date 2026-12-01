@@ -6,6 +6,7 @@ import {
   user,
   db,
   catalog,
+  catalogPage,
   shopSettings,
   integrations,
   jsonBody,
@@ -55,6 +56,8 @@ async function handler(req: Request, ctx: Ctx) {
     if (method !== "GET" && p !== "webhooks/payos") sameOrigin(req);
     if (method === "GET" && p === "posts")
       return Response.json({ posts: await publicPosts() });
+    if (method === "GET" && p === "catalog/page")
+      return Response.json(await catalogPage(new URL(req.url).searchParams), {headers:{"Cache-Control":"no-store"}});
     if (method === "GET" && p === "catalog")
       return Response.json({
         products: await catalog(),
