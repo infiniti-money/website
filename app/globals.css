@@ -4838,3 +4838,31 @@ body,.article-site,.admin-main,.admin-shell { background:var(--glass-soft); colo
 :root[data-infiniti-theme="dark"] .btn-outline { border-color:var(--glass-border); color:var(--glass-text); }
 @media(max-width:520px){ .theme-switch {width:40px;height:44px;} .catalog-mode-label {justify-content:space-between;} .article-header {flex-wrap:wrap;} }
 @media(prefers-reduced-transparency:reduce){.shop-header,.admin-header,.article-header {background:var(--glass-panel);backdrop-filter:none;-webkit-backdrop-filter:none;}}
+
+/* Bổ sung token bề mặt cho màn hình phụ, biểu mẫu và bảng quản trị. */
+.order-card,.cart-item,.wallet-config-card,.wallet-payment-instructions,.article-reading-layout>article,.article-toc>div,.article-end-cta,.chat-pop,.quick-panel {background:var(--glass-panel);color:var(--glass-text);border-color:var(--glass-border);}
+:root[data-infiniti-theme="dark"] :is(.order-card>div>b,.order-card>p,.order-card>footer strong,.order-card>small,.orders-top p,.cart-item b,.cart-item strong,.form-intro,.form-note,.article-title-block h1,.article-title-block>p,.article-meta,.article-toc a,.article-end-cta h3,.article-end-cta p,.article-prose figcaption,.wallet-config-card h3,.wallet-payment-instructions dd,.wallet-payment-instructions dt,.wallet-payment-instructions p,.wallet-receipt-title b,.quick-panel h3,.quick-panel>p,.table-empty b,.table-empty span,.table-product small) {color:var(--glass-text);}
+:root[data-infiniti-theme="dark"] :is(.wallet-config-card input,.wallet-config-card textarea,.article-table-scroll th,.article-table-scroll td,.admin-panel table th,.admin-panel table td,.article-prose blockquote,.article-table-scroll tbody tr:nth-child(even)) {background:var(--glass-panel);color:var(--glass-text);border-color:var(--glass-border);}
+:root[data-infiniti-theme="dark"] :is(.status.completed,.status.confirmed) {background:#163b31;color:#a7f3d0;}
+:root[data-infiniti-theme="dark"] :is(.status.pending,.status.new) {background:#49361c;color:#fde68a;}
+:root[data-infiniti-theme="dark"] .status.cancelled {background:#492731;color:#fecaca;}
+:root[data-infiniti-theme="dark"] :is(.status.processing,.status.shipped) {background:#263c5c;color:#bfdbfe;}
+:root[data-infiniti-theme="dark"] .article-prose a {color:#a5d3ff;}
+:root[data-infiniti-theme="dark"] .form-error {background:#492731;color:#fecaca;border-color:#9f4755;}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto;} .product-card,.theme-switch,.btn{transition:none;}}
+
+/* Nghiệm thu ảnh Chromium 390px: khắc phục chữ sáng trên nền sáng ở Infiniti Care. */
+:root[data-infiniti-theme="dark"] .service-teaser {background:linear-gradient(145deg,#20334d,#17263a);color:#e5edf9;border:1px solid #354760;}
+:root[data-infiniti-theme="dark"] .service-teaser h2 {color:#e5edf9;}
+:root[data-infiniti-theme="dark"] .service-teaser h2 em {color:#a5d3ff;}
+:root[data-infiniti-theme="dark"] .service-teaser p,:root[data-infiniti-theme="dark"] .teaser-note,:root[data-infiniti-theme="dark"] .teaser-label {color:#b6c6db;}
+:root[data-infiniti-theme="dark"] .service-teaser .btn-blue {background:#a5d3ff;color:#10243c;}
+.theme-switch:disabled {opacity:.65;cursor:wait;}
+
+/* Ảnh desktop 1440px: khôi phục tương phản hành động và tôn trọng giảm chuyển động. */
+:root[data-infiniti-theme="dark"] .header-order span{color:#b6c6db;}
+:root[data-infiniti-theme="dark"] .header-order b{color:#e5edf9;}
+:root[data-infiniti-theme="dark"] .chat-fab{background:#a5d3ff;color:#10243c;}
+:root[data-infiniti-theme="dark"] .cart-button b{background:#263c5c;color:#dbeafe;}
+:root[data-infiniti-theme="dark"] .icon-button:hover{background:#263c5c;}
+@media(prefers-reduced-motion:reduce){.service-teaser,.service-teaser h2,.service-teaser h2 em,.header-order b,.header-order span,.chat-fab{transition:none!important;}}
