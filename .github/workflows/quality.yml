@@ -68,5 +68,8 @@ jobs:
       - name: Test booking state and ownership
         run: node scripts/verify-booking-state.mjs
 
+      - name: Test service calendar export
+        run: node scripts/verify-booking-calendar.mjs
+
       - name: Build application
         run: pnpm build
