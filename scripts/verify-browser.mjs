@@ -45,6 +45,27 @@ try{
       await page.goto(base+"/lich-ky-thuat",{waitUntil:"domcontentloaded"});
       await page.getByRole("link",{name:"Đăng nhập để xem lịch"}).waitFor();
       console.log("PASS Chromium theme, navigation, booking modal, private history at "+tag+"px");
+      // Local fixture sign-in; never use a production cookie.
+      const adminView=page.waitForResponse(r=>r.url()===base+"/api/admin/view?tab=overview"&&r.status()===200);
+      await page.goto(base+"/signin-with-chatgpt?return_to=%2Fadmin",{waitUntil:"domcontentloaded"});
+      const summary=await (await adminView).json();
+      assert(summary.orders.length<=5&&summary.bookings.length<=4&&!Object.hasOwn(summary,"customers"));
+      await page.getByRole("heading",{name:"Cảnh báo tồn kho",exact:false}).waitFor();
+      await page.getByRole("button",{name:"Xuất báo cáo CSV"}).waitFor();
+      await page.waitForFunction(()=>{const btn=document.querySelector(".report-export");return btn&&!btn.disabled;});
+      await page.waitForFunction(()=>{const sidebar=document.querySelector(".admin-sidebar");const button=document.querySelector(".admin-header .btn-outline");return sidebar&&button&&getComputedStyle(sidebar).backgroundColor==="rgb(23, 38, 58)"&&getComputedStyle(button).backgroundColor==="rgb(23, 38, 58)"&&getComputedStyle(button).color==="rgb(229, 237, 249)";});
+      await page.screenshot({path:".sites-runtime/browser/admin-overview-"+tag+".png",animations:"disabled"});
+      const products=page.waitForResponse(r=>r.url().startsWith(base+"/api/admin/products/page?")&&r.status()===200);
+      if(await page.getByRole("button",{name:"Menu quản trị"}).isVisible())await page.getByRole("button",{name:"Menu quản trị"}).click();
+      await page.getByRole("button",{name:"Sản phẩm",exact:true}).click();
+      assert((await (await products).json()).rows.length<=25);
+      await page.getByRole("textbox",{name:"Tìm sản phẩm trong quản trị"}).waitFor();
+      const customers=page.waitForResponse(r=>r.url().startsWith(base+"/api/admin/customers/page?")&&r.status()===200);
+      if(await page.getByRole("button",{name:"Menu quản trị"}).isVisible())await page.getByRole("button",{name:"Menu quản trị"}).click();
+      await page.getByRole("button",{name:"Khách hàng",exact:true}).click();
+      assert((await (await customers).json()).rows.length<=25);
+      await page.getByRole("textbox",{name:"Tìm khách hàng"}).waitFor();
+      console.log("PASS Chromium scoped dashboard, product and customer pagination at "+tag+"px");
     }catch(error){
       await page.screenshot({path:".sites-runtime/browser/failure-"+tag+".png",animations:"disabled"}).catch(()=>{});
       throw error;
