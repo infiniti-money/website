@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState, useRef } from "react";
+import { summarizeOrders } from "@/lib/admin-metrics.mjs";
 import { templateXlsx, exportXlsx, productRows, importXlsx } from "@/lib/product-excel";
 import {
   LayoutDashboard,
@@ -229,9 +230,8 @@ export default function Admin({
     }
   }
   const title = tabs.find((t) => t[0] === tab)?.[1];
-  const paid =
-    data?.orders.filter((o: any) => o.payment_status === "paid") || [];
-  const revenue = paid.reduce((n: number, o: any) => n + o.total, 0);
+  const [reportDays, setReportDays] = useState(0);
+  const report = summarizeOrders(data?.orders || [], reportDays);
   function changeTab(t: string) {
     const path =
       t === "posts"
@@ -343,13 +343,23 @@ export default function Admin({
             <>
               {tab === "overview" && (
                 <>
+                  <div className="admin-report-filter">
+                    <label htmlFor="report-period">Thống kê theo ngày tạo đơn (giờ Việt Nam)</label>
+                    <select id="report-period" value={reportDays} onChange={e => setReportDays(Number(e.target.value))}>
+                      <option value={0}>Tất cả thời gian</option>
+                      <option value={1}>Hôm nay</option>
+                      <option value={7}>7 ngày gần nhất</option>
+                      <option value={30}>30 ngày gần nhất</option>
+                    </select>
+                    <span>{report.pending} đơn chờ xử lý · {report.paid} đơn đã thanh toán</span>
+                  </div>
                   <div className="metric-grid">
                     {[
                       [
                         ShoppingBag,
                         "Đơn hàng",
-                        data.orders.length,
-                        "Đơn từ website",
+                        report.count,
+                        "Đơn theo kỳ đã chọn",
                       ],
                       [
                         Package,
@@ -365,9 +375,9 @@ export default function Admin({
                       ],
                       [
                         CheckCircle2,
-                        "Đã thu",
-                        money(revenue),
-                        "Từ các đơn đã thanh toán",
+                        "Giá trị đơn đã thanh toán",
+                        money(report.collected),
+                        "Theo ngày tạo đơn, không phải báo cáo dòng tiền",
                       ],
                     ].map(([Icon, label, value, note]: any) => (
                       <article key={label}>
