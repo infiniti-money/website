@@ -23,6 +23,7 @@ import { allPosts, publicPosts } from "@/lib/articles";
 import { walletSettings, walletAvailability } from "@/lib/wallet-server";
 import { isWalletId, validWalletUrl } from "@/lib/payment-links";
 import { managementApi } from "@/lib/management-api";
+import { adminReport } from "@/lib/admin-report";
 import type { Product } from "@/lib/catalog";
 export const dynamic = "force-dynamic";
 type Ctx = { params: Promise<{ path: string[] }> };
@@ -351,6 +352,11 @@ async function handler(req: Request, ctx: Ctx) {
     }
     if (p.startsWith("admin/")) {
       await admin();
+      if(method==="GET"&&p==="admin/report"){
+        const days=Number(new URL(req.url).searchParams.get("days")||0);
+        if(![0,1,7,30].includes(days))throw new HttpError(400,"Kỳ báo cáo không hợp lệ.");
+        return Response.json(await adminReport(days));
+      }
       const managed = await managementApi(req, path);
       if (managed) return managed;
       if (method === "GET" && p === "admin/data") {
@@ -720,6 +726,13 @@ async function handler(req: Request, ctx: Ctx) {
     );
   }
 }
-export const GET = handler,
-  POST = handler,
-  PATCH = handler;
+async function privateAwareHandler(req:Request,ctx:Ctx){
+  const response=await handler(req,ctx);
+  const {path}=await ctx.params;
+  if(path[0]==="admin"||path[0]==="orders"||path[0]==="bookings"||path[0]==="checkout"){
+    response.headers.set("Cache-Control","private, no-store");
+    response.headers.append("Vary","Cookie, Authorization");
+  }
+  return response;
+}
+export const GET=privateAwareHandler, POST=privateAwareHandler, PATCH=privateAwareHandler;

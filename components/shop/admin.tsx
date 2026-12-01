@@ -232,9 +232,25 @@ export default function Admin({
   }
   const title = tabs.find((t) => t[0] === tab)?.[1];
   const [reportDays, setReportDays] = useState(0);
-  const report = summarizeOrders(data?.orders || [], reportDays);
+  const [remoteReport,setRemoteReport]=useState<{days:number;report:ReturnType<typeof summarizeOrders>;trend:ReturnType<typeof dailyPaidTrend>}|null>(null);
+  const [reportError,setReportError]=useState(false);
+  const [reportRetry,setReportRetry]=useState(0);
+  useEffect(()=>{
+    if(tab!=="overview"||!data)return;
+    const controller=new AbortController();
+    setRemoteReport(null);setReportError(false);
+    fetch("/api/admin/report?days="+reportDays,{signal:controller.signal,cache:"no-store"}).then(async r=>{
+      if(!r.ok)throw Error("report");
+      const value=await r.json() as NonNullable<typeof remoteReport>;
+      if(value.days!==reportDays||!value.report||!Array.isArray(value.trend))throw Error("report");
+      if(!controller.signal.aborted)setRemoteReport(value);
+    }).catch(()=>{if(!controller.signal.aborted)setReportError(true);});
+    return ()=>controller.abort();
+  },[tab,data,reportDays,reportRetry]);
+  const reportReady=remoteReport?.days===reportDays;
+  const report=reportReady?remoteReport.report:{count:0,paid:0,pending:0,collected:0};
   const [stockThreshold,setStockThreshold] = useState(5);
-  const trend = dailyPaidTrend(data?.orders || [], reportDays);
+  const trend = reportReady?remoteReport.trend:[];
   const lowStock = lowStockProducts(data?.products || [],stockThreshold);
   const peak = Math.max(1,...trend.map(p=>p.total));
   function downloadReport() {
@@ -367,15 +383,16 @@ export default function Admin({
                       <option value={7}>7 ngày gần nhất</option>
                       <option value={30}>30 ngày gần nhất</option>
                     </select>
-                    <span>{report.pending} đơn chờ xử lý · {report.paid} đơn đã thanh toán</span>
-                    <button type="button" className="btn btn-outline small report-export" onClick={downloadReport}><Download size={16} /> Xuất báo cáo CSV</button>
+                    <span role="status">{reportError?"Không tải được báo cáo":reportReady?report.pending+" đơn chờ xử lý · "+report.paid+" đơn đã thanh toán":"Đang tải số liệu toàn bộ đơn hàng…"}</span>
+                    {reportError&&<button type="button" onClick={()=>setReportRetry(v=>v+1)}>Thử lại báo cáo</button>}
+                    <button type="button" className="btn btn-outline small report-export" disabled={!reportReady} onClick={downloadReport}><Download size={16} /> Xuất báo cáo CSV</button>
                   </div>
                   <div className="metric-grid">
                     {[
                       [
                         ShoppingBag,
                         "Đơn hàng",
-                        report.count,
+                        reportReady?report.count:"—",
                         "Đơn theo kỳ đã chọn",
                       ],
                       [
@@ -393,7 +410,7 @@ export default function Admin({
                       [
                         CheckCircle2,
                         "Giá trị đơn đã thanh toán",
-                        money(report.collected),
+                        reportReady?money(report.collected):"—",
                         "Theo ngày tạo đơn, không phải báo cáo dòng tiền",
                       ],
                     ].map(([Icon, label, value, note]: any) => (
@@ -411,6 +428,7 @@ export default function Admin({
                     <section className="admin-panel">
                       <h3>Giá trị đơn đã thanh toán theo ngày tạo</h3>
                       <p className="analytics-note">Giờ Việt Nam · {trend.length} ngày · Không phải dòng tiền thực nhận.</p>
+                      {!reportReady&&<p role="status">Chưa có số liệu biểu đồ.</p>}
                       <div className="analytics-bars" role="img" aria-label="Biểu đồ giá trị đơn đã thanh toán">
                         {trend.map(p=><div className="analytics-bar-column" key={p.day} title={p.day+": "+money(p.total)}>
                           <span className="analytics-bar" style={{height:(p.total/peak*100)+"%"}} />
