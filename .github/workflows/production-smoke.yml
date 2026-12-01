@@ -1,6 +1,11 @@
 name: Production smoke (read-only)
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/production-smoke.yml'
+      - 'scripts/smoke-production.mjs'
 permissions:
   contents: read
 concurrency:
@@ -13,7 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -21,7 +26,8 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          node scripts/smoke-production.mjs https://infiniti-seller.supertulip11.chatgpt.site/ | tee production-smoke.log
+          echo "Smoke script commit: $GITHUB_SHA" | tee production-smoke.log
+          node scripts/smoke-production.mjs https://infiniti-seller.supertulip11.chatgpt.site/ | tee -a production-smoke.log
       - name: Store evidence
         if: always()
         uses: actions/upload-artifact@v4
