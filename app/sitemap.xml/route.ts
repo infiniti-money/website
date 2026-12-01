@@ -18,6 +18,7 @@ export async function GET() {
   const urls = [
     { url: siteOrigin + "/", date: "" },
     { url: siteOrigin + "/dich-vu", date: "" },
+    { url: siteOrigin + "/san-pham", date: "" },
     { url: siteOrigin + "/bai-viet", date: posts[0]?.updated_at || "" },
     ...posts.map((p) => ({
       url: siteOrigin + "/bai-viet/" + p.slug,
