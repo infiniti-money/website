@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState, useRef } from "react";
-import { summarizeOrders } from "@/lib/admin-metrics.mjs";
+import { summarizeOrders, reportCsv } from "@/lib/admin-metrics.mjs";
 import { templateXlsx, exportXlsx, productRows, importXlsx } from "@/lib/product-excel";
 import {
   LayoutDashboard,
@@ -232,6 +232,16 @@ export default function Admin({
   const title = tabs.find((t) => t[0] === tab)?.[1];
   const [reportDays, setReportDays] = useState(0);
   const report = summarizeOrders(data?.orders || [], reportDays);
+  function downloadReport() {
+    const url = URL.createObjectURL(new Blob([reportCsv(report, reportDays)], {type:"text/csv;charset=utf-8"}));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "infiniti-bao-cao-don-hang.csv";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
   function changeTab(t: string) {
     const path =
       t === "posts"
@@ -352,6 +362,7 @@ export default function Admin({
                       <option value={30}>30 ngày gần nhất</option>
                     </select>
                     <span>{report.pending} đơn chờ xử lý · {report.paid} đơn đã thanh toán</span>
+                    <button type="button" className="btn btn-outline small report-export" onClick={downloadReport}><Download size={16} /> Xuất báo cáo CSV</button>
                   </div>
                   <div className="metric-grid">
                     {[
