@@ -1,6 +1,6 @@
 import {db,HttpError} from "./server";
 import {adminListQuery} from "./admin-list-query.mjs";
-export async function adminList(resource:"orders"|"bookings",params:URLSearchParams){
+export async function adminList(resource:"orders"|"bookings"|"products"|"customers",params:URLSearchParams){
   const q=adminListQuery(resource,params);
   if(!q)throw new HttpError(400,"Trạng thái không hợp lệ.");
   const count=(await db().prepare(q.countSql).bind(...q.args).first<{n:number}>())?.n||0;
