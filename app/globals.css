@@ -4858,3 +4858,11 @@ body,.article-site,.admin-main,.admin-shell { background:var(--glass-soft); colo
 :root[data-infiniti-theme="dark"] .service-teaser p,:root[data-infiniti-theme="dark"] .teaser-note,:root[data-infiniti-theme="dark"] .teaser-label {color:#b6c6db;}
 :root[data-infiniti-theme="dark"] .service-teaser .btn-blue {background:#a5d3ff;color:#10243c;}
 .theme-switch:disabled {opacity:.65;cursor:wait;}
+
+/* Ảnh desktop 1440px: khôi phục tương phản hành động và tôn trọng giảm chuyển động. */
+:root[data-infiniti-theme="dark"] .header-order span{color:#b6c6db;}
+:root[data-infiniti-theme="dark"] .header-order b{color:#e5edf9;}
+:root[data-infiniti-theme="dark"] .chat-fab{background:#a5d3ff;color:#10243c;}
+:root[data-infiniti-theme="dark"] .cart-button b{background:#263c5c;color:#dbeafe;}
+:root[data-infiniti-theme="dark"] .icon-button:hover{background:#263c5c;}
+@media(prefers-reduced-motion:reduce){.service-teaser,.service-teaser h2,.service-teaser h2 em,.header-order b,.header-order span,.chat-fab{transition:none!important;}}

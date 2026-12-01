@@ -28,6 +28,7 @@ try{
       await page.screenshot({path:".sites-runtime/browser/home-light-"+tag+".png",animations:"disabled"});
       await control.click();
       await page.waitForFunction(()=>document.documentElement.dataset.infinitiTheme==="dark"&&localStorage.getItem("infiniti-theme")==="dark");
+      await page.waitForFunction(()=>{const h=document.querySelector(".service-teaser h2");return h&&getComputedStyle(h).color==="rgb(229, 237, 249)";});
       const colors=await page.locator(".service-teaser").evaluate(el=>({bg:getComputedStyle(el).backgroundImage,fg:getComputedStyle(el.querySelector("h2")).color}));
       assert(colors.bg.includes("32, 51, 77"),"dark service teaser background");
       assert.equal(colors.fg,"rgb(229, 237, 249)");
