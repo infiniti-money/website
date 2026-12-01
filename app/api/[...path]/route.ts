@@ -15,6 +15,7 @@ import {
   HttpError,
 } from "@/lib/server";
 import { createPayment, verify } from "@/lib/payos";
+import { confirmPayosSql, cancelFailedPayosSql } from "@/lib/payment-state.mjs";
 import { allPosts, publicPosts } from "@/lib/articles";
 import { walletSettings, walletAvailability } from "@/lib/wallet-server";
 import { isWalletId, validWalletUrl } from "@/lib/payment-links";
@@ -120,7 +121,7 @@ async function handler(req: Request, ctx: Ctx) {
             409,
             "Đơn trước đã hủy. Hãy mở lại giỏ hàng để thử lại.",
           );
-        if (existing.method === "payos" && !existing.payment_url)
+        if (existing.method === "payos" && !existing.payment_url && existing.payment_status !== "paid")
           throw new HttpError(
             409,
             "Đơn đang tạo thanh toán. Vui lòng đợi rồi thử lại.",
@@ -222,9 +223,12 @@ async function handler(req: Request, ctx: Ctx) {
             .run();
         } catch (e) {
           await db()
-            .prepare("UPDATE orders SET status='cancelled' WHERE id=?")
+            .prepare(cancelFailedPayosSql)
             .bind(id)
             .run();
+          const latest = await db().prepare("SELECT * FROM orders WHERE id=?").bind(id).first();
+          if (latest?.payment_status === "paid")
+            return Response.json({ order: latest }, { status: 201 });
           throw e;
         }
       return Response.json(
@@ -298,9 +302,9 @@ async function handler(req: Request, ctx: Ctx) {
       if (!integrations().payos)
         throw new HttpError(503, "Chưa cấu hình payOS.");
       const b = await jsonBody(req);
-      if (!b.data || !verify(b.data, b.signature || ""))
+      if (!b || typeof b.data !== "object" || !b.data || Array.isArray(b.data) || typeof b.signature !== "string" || !verify(b.data, b.signature))
         throw new HttpError(401, "Chữ ký không hợp lệ.");
-      if (b.success && b.data.code === "00") {
+      if (b.success === true && b.data.code === "00" && Number.isSafeInteger(b.data.orderCode) && Number.isSafeInteger(b.data.amount) && b.data.amount > 0) {
         const order = await db()
           .prepare("SELECT * FROM orders WHERE code=?")
           .bind(b.data.orderCode)
@@ -318,10 +322,8 @@ async function handler(req: Request, ctx: Ctx) {
           order.status !== "cancelled"
         )
           await db()
-            .prepare(
-              "UPDATE orders SET payment_status='paid' WHERE id=? AND payment_status!='paid'",
-            )
-            .bind(order.id)
+            .prepare(confirmPayosSql)
+            .bind(order.id, b.data.amount)
             .run();
       }
       return Response.json({ success: true });
