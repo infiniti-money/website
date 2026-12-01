@@ -39,6 +39,7 @@ import {
 } from "lucide-react";
 import { Toaster, toast } from "sonner";
 import { useCart } from "@/lib/cart";
+import { filterCatalog, clampPage } from "@/lib/catalog-search.mjs";
 import {
   categories,
   services,
@@ -76,6 +77,7 @@ export default function Storefront({
     [category, setCategory] = useState("Tất cả"),
     [sort, setSort] = useState("featured"),
     [favoritesOnly, setFavoritesOnly] = useState(false),
+    [stockOnly, setStockOnly] = useState(false),
     [selected, setSelected] = useState<Product | null>(null),
     [cartOpen, setCartOpen] = useState(false),
     [booking, setBooking] = useState<string | null>(null),
@@ -118,22 +120,13 @@ export default function Storefront({
   const productLink = (item: Product) =>
     `${typeof window === "undefined" ? "https://infiniti-seller.supertulip11.chatgpt.site" : window.location.origin}/?product=${encodeURIComponent(item.id)}`;
 
-  const filtered = allCatalog
-    .filter(
-      (p) =>
-        (category === "Tất cả" || p.category === category) &&
-        `${p.name} ${p.specs}`
-          .toLocaleLowerCase("vi")
-          .includes(search.toLocaleLowerCase("vi")) &&
-        (!favoritesOnly || favorites.includes(p.id)),
-    )
-    .sort((a, b) =>
-      sort === "low"
-        ? a.price - b.price
-        : sort === "high"
-          ? b.price - a.price
-          : 0,
-    );
+  const filtered = useMemo(() => filterCatalog(allCatalog, {
+    search, category, sort, favoritesOnly, favorites, stockOnly,
+  }), [allCatalog, search, category, sort, favoritesOnly, favorites, stockOnly]);
+  const currentPage = clampPage(page, filtered.length, 24);
+  useEffect(() => {
+    if (page !== currentPage) setPage(currentPage);
+  }, [page, currentPage]);
   function addProduct(p: Product) {
     if (!add(p)) {
       toast.info("Không thể thêm sản phẩm", {
@@ -215,6 +208,7 @@ export default function Storefront({
               aria-label="Xem sản phẩm yêu thích"
               onClick={() => {
                 setFavoritesOnly(!favoritesOnly);
+                setPage(1);
                 setCategory("Tất cả");
                 document
                   .querySelector("#san-pham")
@@ -427,6 +421,7 @@ export default function Storefront({
                 <button
                   key={c}
                   className={category === c && !favoritesOnly ? "active" : ""}
+                  aria-pressed={category === c && !favoritesOnly}
                   onClick={() => {
                     setPage(1);
                     setCategory(c);
@@ -450,8 +445,15 @@ export default function Storefront({
               </select>
             </label>
           </div>
+          <div className="catalog-filter-strip">
+            <label className="catalog-stock-filter">
+              <input type="checkbox" checked={stockOnly} onChange={e => { setStockOnly(e.target.checked); setPage(1); }} />
+              Chỉ hàng đang bán, còn tồn kho
+            </label>
+            <span role="status" aria-live="polite">{filtered.length.toLocaleString("vi-VN")} kết quả</span>
+          </div>
           <div className="product-grid">
-            {filtered.slice((page - 1) * 24, page * 24).map((p, i) => (
+            {filtered.slice((currentPage - 1) * 24, currentPage * 24).map((p, i) => (
               <motion.article
                 className="product-card"
                 key={p.id}
@@ -528,9 +530,9 @@ export default function Storefront({
           </div>
           {filtered.length > 24 && (
             <nav className="catalog-pagination" aria-label="Phân trang sản phẩm">
-              <button disabled={page === 1} onClick={() => setPage(p => Math.max(1, p - 1))}>Trang trước</button>
-              <span>Trang {page} / {Math.ceil(filtered.length / 24)} · {filtered.length.toLocaleString("vi-VN")} mục</span>
-              <button disabled={page >= Math.ceil(filtered.length / 24)} onClick={() => setPage(p => Math.min(Math.ceil(filtered.length / 24), p + 1))}>Trang sau</button>
+              <button disabled={currentPage === 1} onClick={() => setPage(Math.max(1, currentPage - 1))}>Trang trước</button>
+              <span>Trang {currentPage} / {Math.ceil(filtered.length / 24)} · {filtered.length.toLocaleString("vi-VN")} mục</span>
+              <button disabled={currentPage >= Math.ceil(filtered.length / 24)} onClick={() => setPage(currentPage + 1)}>Trang sau</button>
             </nav>
           )}
           {filtered.length === 0 && (
@@ -544,6 +546,9 @@ export default function Storefront({
                   setSearch("");
                   setCategory("Tất cả");
                   setFavoritesOnly(false);
+                  setStockOnly(false);
+                  setSort("featured");
+                  setPage(1);
                 }}
               >
                 Xem tất cả
