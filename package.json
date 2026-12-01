@@ -12,6 +12,7 @@
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
     "db:generate": "drizzle-kit generate",
     "check:types": "tsc --noEmit",
+    "test:cart": "node scripts/verify-cart.mjs",
     "test:commerce": "node scripts/verify-commerce.mjs http://127.0.0.1:5175",
     "test:seo": "node scripts/verify-regional-seo.mjs http://127.0.0.1:5175",
     "test:content-wallets": "node scripts/verify-content-wallets.mjs http://127.0.0.1:5175",

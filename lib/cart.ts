@@ -2,45 +2,27 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { Product } from "./catalog";
+import { addCartItem, setCartQuantity } from "./cart-state.mjs";
 type Item = { product: Product; quantity: number };
 export const useCart = create<{
   items: Item[];
   favorites: string[];
-  add: (p: Product) => void;
+  add: (p: Product) => boolean;
   quantity: (id: string, n: number) => void;
   clear: () => void;
   favorite: (id: string) => void;
 }>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       items: [],
       favorites: [],
-      add: (p) =>
-        set((s) => {
-          const found = s.items.find((i) => i.product.id === p.id);
-          return {
-            items: found
-              ? s.items.map((i) =>
-                  i.product.id === p.id
-                    ? {
-                        product: p,
-                        quantity: Math.min(p.stock, i.quantity + 1),
-                      }
-                    : i,
-                )
-              : [...s.items, { product: p, quantity: 1 }],
-          };
-        }),
+      add: (p) => {
+        const result = addCartItem(get().items, p);
+        set({ items: result.items });
+        return result.added;
+      },
       quantity: (id, n) =>
-        set((s) => ({
-          items: s.items
-            .map((i) =>
-              i.product.id === id
-                ? { ...i, quantity: Math.min(i.product.stock, Math.max(0, n)) }
-                : i,
-            )
-            .filter((i) => i.quantity > 0),
-        })),
+        set((s) => ({ items: setCartQuantity(s.items, id, n) })),
       clear: () => set({ items: [] }),
       favorite: (id) =>
         set((s) => ({
