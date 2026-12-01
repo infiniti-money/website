@@ -1,4 +1,5 @@
 import { env } from "cloudflare:workers";
+import { readBoundedJson, RequestBodyError } from "./request-body.mjs";
 import { getChatGPTUser } from "@/app/chatgpt-auth";
 import {
   defaults,
@@ -104,9 +105,12 @@ export function integrations() {
   };
 }
 export async function jsonBody(req: Request) {
-  if (Number(req.headers.get("content-length") || 0) > 100000)
-    throw new HttpError(413, "Dữ liệu quá lớn.");
-  return req.json() as Promise<any>;
+  try {
+    return await readBoundedJson(req);
+  } catch (error) {
+    if (error instanceof RequestBodyError) throw new HttpError(error.status, error.message);
+    throw error;
+  }
 }
 export function sameOrigin(req: Request) {
   const origin = req.headers.get("origin");
