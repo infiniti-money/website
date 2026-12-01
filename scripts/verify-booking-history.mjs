@@ -22,7 +22,16 @@ try{
   const page=await fetch(base+"/lich-ky-thuat",{headers:{cookie}});
   assert.equal(page.status,200);
   assert((await page.text()).includes("Lịch kỹ thuật"));
-  console.log("PASS authenticated booking history, privacy, no-store and tracking page");
+  const cancelPath=base+"/api/bookings/"+id;
+  const patch=(url,headers)=>fetch(url,{method:"PATCH",headers,body:JSON.stringify({status:"cancelled"})});
+  assert.equal((await patch(cancelPath,{"Content-Type":"application/json"})).status,401);
+  assert.equal((await patch(base+"/api/bookings/nonexistent",headers)).status,409);
+  assert.equal((await patch(cancelPath,headers)).status,200);
+  assert.equal((await patch(cancelPath,headers)).status,409);
+  const latest=await (await fetch(base+"/api/bookings",{headers:{cookie}})).json();
+  assert.equal(latest.bookings.find(b=>b.id===id).status,"cancelled");
+  assert.equal((await fetch(base+"/api/admin/bookings/"+id,{method:"PATCH",headers,body:JSON.stringify({status:"confirmed"})})).status,409);
+  console.log("PASS authenticated booking history, privacy, no-store, cancellation and closed-state guards");
 }finally{
   await fetch(base+"/api/admin/bookings/"+id,{method:"PATCH",headers,body:JSON.stringify({status:"cancelled"})});
 }
