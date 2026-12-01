@@ -62,6 +62,13 @@ const payload = () => ({
   total: 1,
 });
 try {
+  const listing = await fetch(base + "/api/catalog/page?q=QA%20fixture&stock=1");
+  assert.equal(listing.status,200);
+  assert.equal(listing.headers.get("cache-control"),"no-store");
+  const listed=await listing.json();
+  assert(listed.products.some(p=>p.id===id));
+  assert(listed.products.length<=24);
+  pass("server catalog returns active in-stock fixture and no-store");
   const body = payload(),
     a = await call("checkout", body);
   assert.equal(a.status, 201, JSON.stringify(a));

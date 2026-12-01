@@ -29,6 +29,7 @@ import { Toaster, toast } from "sonner";
 import { money, categories, services, type Product } from "@/lib/catalog";
 import { api, statusLabels } from "@/lib/client";
 import Dialog from "./dialog";
+import ThemeControl from "./theme-control";
 import MediaUploader from "./media-uploader";
 import PostsManager from "./posts-manager";
 import PaymentSettings from "./payment-settings";
@@ -318,6 +319,7 @@ export default function Admin({
           <span>
             Quản trị <span>/</span> <b>{title}</b>
           </span>
+          <ThemeControl />
           <a className="btn btn-outline small" href="/">
             Xem cửa hàng <ArrowUpRight size={14} />
           </a>
