@@ -45,5 +45,8 @@ jobs:
       - name: Test cart quantity guards
         run: pnpm test:cart
 
+      - name: Test catalog and admin metrics
+        run: pnpm test:catalog-admin
+
       - name: Build application
         run: pnpm build
