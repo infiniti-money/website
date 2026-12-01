@@ -1,0 +1,47 @@
+name: Local integration checks
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: local-integration-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  integration:
+    name: HTTP commerce, D1, R2 and SEO (local)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      CI: "true"
+      WRANGLER_SEND_METRICS: "false"
+      CLOUDFLARE_CF_FETCH_ENABLED: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.25.0
+          run_install: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Run isolated integration tests
+        run: bash scripts/verify-local-integration.sh
+      - name: Upload preview logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: local-integration-preview
+          path: .sites-runtime/integration-preview.log
+          if-no-files-found: ignore
+          retention-days: 5

@@ -9,6 +9,7 @@ const image = z
       !s ||
       s.startsWith("/api/media/") ||
       s.startsWith("/images/") ||
+      /^\/api\/article-cover\?[^#\\\r\n]+$/.test(s) ||
       /^https:\/\//.test(s),
     "Ảnh cần URL HTTPS hoặc ảnh thư viện.",
   );
