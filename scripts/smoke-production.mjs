@@ -11,8 +11,9 @@ const checks=[
   ["/api/orders",[401,403],/json/],["/api/bookings",[401,403],/json/],
   ["/api/admin/report",[401,403],/json/],["/api/admin/orders/page",[401,403],/json/],
   ["/api/admin/bookings/page",[401,403],/json/],
+  ["/api/admin/products/page",[401,403],/json/],["/api/admin/customers/page",[401,403],/json/],
 ];
-let failures=0;
+let failures=0,redirects=0;
 for(const [path,status,type] of checks){
   try{
     const r=await fetch(new URL(path,origin),{redirect:"manual",signal:AbortSignal.timeout(12000)});
@@ -23,8 +24,11 @@ for(const [path,status,type] of checks){
       const body=await r.json();ok=Array.isArray(body.products)&&body.products.length<=24&&body.products.every(p=>p.active===1)&&/no-store/i.test(r.headers.get("cache-control")||"");
     }else await r.body?.cancel();
     if(!ok)failures++;
-    console.log(ok?"PASS":"FAIL",path,r.status);
+    const redirect=r.status>=300&&r.status<400;
+    if(redirect)redirects++;
+    console.log(ok?"PASS":redirect?"BLOCKED_REDIRECT":"FAIL",path,r.status);
   }catch(error){failures++;console.log("FAIL",path,error instanceof Error?error.name:"request error");}
 }
-console.log("Smoke: "+(checks.length-failures)+"/"+checks.length);
+console.log("Smoke: "+(checks.length-failures)+"/"+checks.length+"; redirects not followed: "+redirects);
+console.log("Read-only HTTP evidence; not proof of deployed SHA, backup or authenticated access.");
 if(failures)process.exitCode=1;
