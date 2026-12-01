@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {filterCatalog, normalizeSearch, clampPage} from "../lib/catalog-search.mjs";
-import {summarizeOrders} from "../lib/admin-metrics.mjs";
+import {summarizeOrders, reportCsv} from "../lib/admin-metrics.mjs";
 const products = [
   {id:"one",name:"Điện thoại",specs:"128 GB",category:"Điện thoại",tag:"",stock:2,active:1,price:300},
   {id:"demo-two",name:"Điện thoại",specs:"64 GB",category:"Điện thoại",tag:"",stock:4,active:1,price:200},
@@ -18,4 +18,8 @@ const order = {id:"a",created_at:"2026-12-01T17:00:00Z",status:"completed",payme
 const orders = [order,order,{...order,id:"b",created_at:"2026-12-01T16:59:59Z"},{...order,id:"c",status:"cancelled"},{...order,id:"d",status:"pending",payment_status:"unpaid"},{...order,id:"e",created_at:"not-a-date"},{...order,id:"f",created_at:"2026-12-02T00:00:00",total:500}];
 assert.deepEqual(summarizeOrders(orders,1,new Date("2026-12-02T03:00:00Z")),{count:3,paid:1,pending:1,collected:100});
 assert.deepEqual(summarizeOrders([order,{...order,id:"bad",total:-5}],0),{count:2,paid:2,pending:0,collected:100});
-console.log("9 catalog and admin regression assertions passed");
+const csv = reportCsv({count:3,paid:1,pending:1,collected:100},7);
+assert(csv.startsWith("\uFEFF"));
+assert(csv.includes("7 ngày,3,1,1,100\r\n"));
+assert(reportCsv({count:NaN,paid:-1,pending:1,collected:Infinity},0).includes("Tất cả,0,0,1,0"));
+console.log("12 catalog and admin regression assertions passed");
