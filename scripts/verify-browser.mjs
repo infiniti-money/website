@@ -53,10 +53,12 @@ try{
       await page.getByRole("heading",{name:"Cảnh báo tồn kho",exact:false}).waitFor();
       await page.screenshot({path:".sites-runtime/browser/admin-overview-"+tag+".png",animations:"disabled"});
       const products=page.waitForResponse(r=>r.url().startsWith(base+"/api/admin/products/page?")&&r.status()===200);
+      if(await page.getByRole("button",{name:"Menu quản trị"}).isVisible())await page.getByRole("button",{name:"Menu quản trị"}).click();
       await page.getByRole("button",{name:"Sản phẩm",exact:true}).click();
       assert((await (await products).json()).rows.length<=25);
       await page.getByRole("textbox",{name:"Tìm sản phẩm trong quản trị"}).waitFor();
       const customers=page.waitForResponse(r=>r.url().startsWith(base+"/api/admin/customers/page?")&&r.status()===200);
+      if(await page.getByRole("button",{name:"Menu quản trị"}).isVisible())await page.getByRole("button",{name:"Menu quản trị"}).click();
       await page.getByRole("button",{name:"Khách hàng",exact:true}).click();
       assert((await (await customers).json()).rows.length<=25);
       await page.getByRole("textbox",{name:"Tìm khách hàng"}).waitFor();
