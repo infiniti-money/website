@@ -26,6 +26,7 @@ export function ArticleShell({ children }: { children: React.ReactNode }) {
         </a>
         <nav>
           <a href="/">Cửa hàng</a>
+          <a href="/dich-vu">Dịch vụ</a>
           <a href="/bai-viet">Bài viết</a>
           <a href="/gioi-thieu">Giới thiệu</a>
         </nav>
