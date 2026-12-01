@@ -51,6 +51,9 @@ jobs:
       - name: Test payment state and request limits
         run: pnpm test:payment-security
 
+      - name: Test server catalog query
+        run: node scripts/verify-server-catalog.mjs
+
       - name: Test offline safety and backup rehearsal
         run: |
           node scripts/verify-pwa.mjs
