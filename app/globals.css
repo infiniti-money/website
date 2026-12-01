@@ -4866,3 +4866,14 @@ body,.article-site,.admin-main,.admin-shell { background:var(--glass-soft); colo
 :root[data-infiniti-theme="dark"] .cart-button b{background:#263c5c;color:#dbeafe;}
 :root[data-infiniti-theme="dark"] .icon-button:hover{background:#263c5c;}
 @media(prefers-reduced-motion:reduce){.service-teaser,.service-teaser h2,.service-teaser h2 em,.header-order b,.header-order span,.chat-fab{transition:none!important;}}
+
+/* Nghiệm thu Dashboard 390/1440px: tương phản sidebar và hành động. */
+:root[data-infiniti-theme="dark"] .admin-sidebar{background:var(--glass-panel);color:var(--glass-text);border-color:var(--glass-border);}
+:root[data-infiniti-theme="dark"] :is(.admin-workspace,.sidebar-bottom small,.sidebar-bottom>a,.admin-sidebar nav button){color:var(--glass-muted);}
+:root[data-infiniti-theme="dark"] .admin-sidebar nav button.active{background:#263c5c;color:#dbeafe;}
+:root[data-infiniti-theme="dark"] .admin-sidebar nav button:hover{background:#22344b;color:#e5edf9;}
+:root[data-infiniti-theme="dark"] .admin-avatar{background:#263c5c;color:#dbeafe;}
+:root[data-infiniti-theme="dark"] .admin-shell .btn-outline{background:#17263a;color:#e5edf9;border-color:#526882;}
+:root[data-infiniti-theme="dark"] .admin-shell .btn-outline:hover{background:#263c5c;}
+:root[data-infiniti-theme="dark"] .admin-shell .btn-outline:disabled{opacity:.6;}
+@media(prefers-reduced-motion:reduce){.admin-sidebar,.admin-sidebar nav button,.admin-shell .btn-outline{transition:none!important;}}

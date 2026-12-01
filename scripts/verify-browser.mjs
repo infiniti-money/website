@@ -51,6 +51,9 @@ try{
       const summary=await (await adminView).json();
       assert(summary.orders.length<=5&&summary.bookings.length<=4&&!Object.hasOwn(summary,"customers"));
       await page.getByRole("heading",{name:"Cảnh báo tồn kho",exact:false}).waitFor();
+      await page.getByRole("button",{name:"Xuất báo cáo CSV"}).waitFor();
+      await page.waitForFunction(()=>{const btn=document.querySelector(".report-export");return btn&&!btn.disabled;});
+      await page.waitForFunction(()=>{const sidebar=document.querySelector(".admin-sidebar");const button=document.querySelector(".admin-header .btn-outline");return sidebar&&button&&getComputedStyle(sidebar).backgroundColor==="rgb(23, 38, 58)"&&getComputedStyle(button).backgroundColor==="rgb(23, 38, 58)"&&getComputedStyle(button).color==="rgb(229, 237, 249)";});
       await page.screenshot({path:".sites-runtime/browser/admin-overview-"+tag+".png",animations:"disabled"});
       const products=page.waitForResponse(r=>r.url().startsWith(base+"/api/admin/products/page?")&&r.status()===200);
       if(await page.getByRole("button",{name:"Menu quản trị"}).isVisible())await page.getByRole("button",{name:"Menu quản trị"}).click();
