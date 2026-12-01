@@ -1168,8 +1168,7 @@ function BookingTable({
                       }
                     >
                       <option value="">Thao tác</option>
-                      {["confirmed", "completed", "cancelled"]
-                        .filter((s) => s !== b.status)
+                      {(b.status==="new"?["confirmed","cancelled"]:b.status==="confirmed"?["completed","cancelled"]:[])
                         .map((s) => (
                           <option key={s} value={s}>
                             {statusLabels[s]}

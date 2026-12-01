@@ -65,5 +65,8 @@ jobs:
       - name: Test admin pagination
         run: node scripts/verify-admin-pagination.mjs
 
+      - name: Test booking state and ownership
+        run: node scripts/verify-booking-state.mjs
+
       - name: Build application
         run: pnpm build
