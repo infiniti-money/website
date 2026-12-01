@@ -39,6 +39,7 @@ import {
 } from "lucide-react";
 import { Toaster, toast } from "sonner";
 import { useCart } from "@/lib/cart";
+import ThemeControl from "./theme-control";
 import { filterCatalog, clampPage } from "@/lib/catalog-search.mjs";
 import {
   categories,
@@ -78,6 +79,8 @@ export default function Storefront({
     [sort, setSort] = useState("featured"),
     [favoritesOnly, setFavoritesOnly] = useState(false),
     [stockOnly, setStockOnly] = useState(false),
+    [catalogMode,setCatalogMode]=useState<"live"|"demo">("live"),
+    [catalogRevision,setCatalogRevision]=useState(0),
     [selected, setSelected] = useState<Product | null>(null),
     [cartOpen, setCartOpen] = useState(false),
     [booking, setBooking] = useState<string | null>(null),
@@ -124,13 +127,40 @@ export default function Storefront({
   const productLink = (item: Product) =>
     `${typeof window === "undefined" ? "https://infiniti-seller.supertulip11.chatgpt.site" : window.location.origin}/?product=${encodeURIComponent(item.id)}`;
 
-  const filtered = useMemo(() => filterCatalog(allCatalog, {
+  const serverMode = catalogMode === "live" && !favoritesOnly;
+  const localFiltered = useMemo(() => filterCatalog(favoritesOnly ? allCatalog : demonstration, {
     search, category, sort, favoritesOnly, favorites, stockOnly,
-  }), [allCatalog, search, category, sort, favoritesOnly, favorites, stockOnly]);
-  const currentPage = clampPage(page, filtered.length, 24);
-  useEffect(() => {
-    if (page !== currentPage) setPage(currentPage);
-  }, [page, currentPage]);
+  }), [allCatalog, demonstration, search, category, sort, favoritesOnly, favorites, stockOnly]);
+  const query = new URLSearchParams({q:search,sort,page:String(page),stock:stockOnly?"1":"0"});
+  if(category!=="Tất cả") query.set("category",category);
+  const requestKey=query.toString();
+  const [serverResult,setServerResult]=useState<{key:string;revision:number;products:Product[];count:number;page:number;pages:number;error?:boolean}|null>(null);
+  useEffect(()=>{
+    if(!serverMode) return;
+    const controller=new AbortController();
+    const timer=window.setTimeout(async()=>{
+      try{
+        const response=await fetch("/api/catalog/page?"+requestKey,{signal:controller.signal,cache:"no-store"});
+        if(!response.ok) throw Error("catalog");
+        const data=await response.json() as {products:Product[];count:number;page:number;pages:number};
+        if(!Array.isArray(data.products)||!Number.isSafeInteger(data.count)||!Number.isSafeInteger(data.page)||!Number.isSafeInteger(data.pages)) throw Error("catalog");
+        if(!controller.signal.aborted) setServerResult({...data,key:requestKey,revision:catalogRevision});
+      }catch{
+        if(!controller.signal.aborted) setServerResult({key:requestKey,revision:catalogRevision,products:[],count:0,page:1,pages:1,error:true});
+      }
+    },180);
+    return ()=>{window.clearTimeout(timer);controller.abort();};
+  },[serverMode,requestKey,catalogRevision]);
+  const matched=serverResult?.key===requestKey&&serverResult.revision===catalogRevision?serverResult:null;
+  const catalogLoading=serverMode&&!matched;
+  const catalogError=serverMode&&!!matched?.error;
+  const resultCount=serverMode?(matched?.count??0):localFiltered.length;
+  const currentPage=serverMode?(matched?.page??page):clampPage(page,localFiltered.length,24);
+  const pageCount=serverMode?(matched?.pages??1):Math.max(1,Math.ceil(localFiltered.length/24));
+  const visibleProducts=serverMode?(matched?.products??[]):localFiltered.slice((currentPage-1)*24,currentPage*24);
+  useEffect(()=>{
+    if(!serverMode&&page!==currentPage)setPage(currentPage);
+  },[serverMode,page,currentPage]);
   function addProduct(p: Product) {
     if (!add(p)) {
       toast.info("Không thể thêm sản phẩm", {
@@ -147,6 +177,7 @@ export default function Storefront({
     try {
       const data = await api("catalog");
       setProducts(data.products);
+      setCatalogRevision(v=>v+1);
     } catch {}
   }
   function choose(c: string) {
@@ -196,6 +227,7 @@ export default function Storefront({
             <kbd>⌘ K</kbd>
           </form>
           <div className="header-actions">
+            <ThemeControl />
             <button
               onClick={() => setOrdersOpen(true)}
               className="header-order"
@@ -454,10 +486,12 @@ export default function Storefront({
               <input type="checkbox" checked={stockOnly} onChange={e => { setStockOnly(e.target.checked); setPage(1); }} />
               Chỉ hàng đang bán, còn tồn kho
             </label>
-            <span role="status" aria-live="polite">{filtered.length.toLocaleString("vi-VN")} kết quả</span>
+            <label className="catalog-mode-label">Danh mục <select value={catalogMode} onChange={e=>{setCatalogMode(e.target.value==="demo"?"demo":"live");setFavoritesOnly(false);setStockOnly(false);setPage(1);}}><option value="live">Hàng đang bán</option><option value="demo">Hàng minh họa</option></select></label>
+            <span role="status" aria-live="polite">{catalogLoading?"Đang tải danh mục…":catalogError?"Không tải được danh mục":resultCount.toLocaleString("vi-VN")+" kết quả"}</span>
+            <a href="/san-pham">Danh mục đầy đủ</a>
           </div>
           <div className="product-grid">
-            {filtered.slice((currentPage - 1) * 24, currentPage * 24).map((p, i) => (
+            {visibleProducts.map((p, i) => (
               <motion.article
                 className="product-card"
                 key={p.id}
@@ -532,14 +566,15 @@ export default function Storefront({
               </motion.article>
             ))}
           </div>
-          {filtered.length > 24 && (
+          {!catalogLoading && !catalogError && pageCount > 1 && (
             <nav className="catalog-pagination" aria-label="Phân trang sản phẩm">
               <button disabled={currentPage === 1} onClick={() => setPage(Math.max(1, currentPage - 1))}>Trang trước</button>
-              <span>Trang {currentPage} / {Math.ceil(filtered.length / 24)} · {filtered.length.toLocaleString("vi-VN")} mục</span>
-              <button disabled={currentPage >= Math.ceil(filtered.length / 24)} onClick={() => setPage(currentPage + 1)}>Trang sau</button>
+              <span>Trang {currentPage} / {pageCount} · {resultCount.toLocaleString("vi-VN")} mục</span>
+              <button disabled={currentPage >= pageCount} onClick={() => setPage(currentPage + 1)}>Trang sau</button>
             </nav>
           )}
-          {filtered.length === 0 && (
+          {catalogError && <div className="empty-state" role="alert"><p>Không thể tải danh mục từ máy chủ.</p><button className="btn btn-blue" onClick={()=>setCatalogRevision(v=>v+1)}>Thử lại</button></div>}
+          {!catalogLoading && !catalogError && resultCount === 0 && (
             <div className="empty-state">
               <Search size={36} />
               <h3>Chưa tìm thấy sản phẩm</h3>

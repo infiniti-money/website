@@ -6,6 +6,7 @@ import {
   BookOpen,
 } from "lucide-react";
 import BrandText from "./brand";
+import ThemeControl from "./theme-control";
 import type { Post } from "@/lib/articles";
 import { postTags } from "@/lib/post-meta";
 export type PostSummary = Omit<Post, "body">;
@@ -31,6 +32,7 @@ export function ArticleShell({ children }: { children: React.ReactNode }) {
           <a href="/bai-viet">Bài viết</a>
           <a href="/gioi-thieu">Giới thiệu</a>
         </nav>
+        <ThemeControl />
         <a className="btn btn-outline small" href="/#dich-vu">
           Liên hệ tư vấn <ArrowUpRight size={14} />
         </a>
