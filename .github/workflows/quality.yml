@@ -68,6 +68,9 @@ jobs:
       - name: Test booking state and ownership
         run: node scripts/verify-booking-state.mjs
 
+      - name: Test product and customer pagination
+        run: node scripts/verify-admin-customers.mjs
+
       - name: Test service calendar export
         run: node scripts/verify-booking-calendar.mjs
 

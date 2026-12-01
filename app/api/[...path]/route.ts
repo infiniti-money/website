@@ -366,7 +366,7 @@ async function handler(req: Request, ctx: Ctx) {
         if(![0,1,7,30].includes(days))throw new HttpError(400,"Kỳ báo cáo không hợp lệ.");
         return Response.json(await adminReport(days));
       }
-      if(method==="GET"&&(p==="admin/orders/page"||p==="admin/bookings/page"))return Response.json(await adminList(p==="admin/orders/page"?"orders":"bookings",new URL(req.url).searchParams));
+      if(method==="GET"&&path.length===3&&path[2]==="page"&&(path[1]==="orders"||path[1]==="bookings"||path[1]==="products"||path[1]==="customers"))return Response.json(await adminList(path[1],new URL(req.url).searchParams));
       const managed = await managementApi(req, path);
       if (managed) return managed;
       if (method === "GET" && p === "admin/data") {
