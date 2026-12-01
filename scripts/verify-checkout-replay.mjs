@@ -1,0 +1,12 @@
+import assert from "node:assert/strict";
+import {matchesCheckout} from "../lib/checkout-replay.mjs";
+const request={method:"cod",customer:{name:"QA",phone:"0900000000",address:"Fixture"},items:[{id:"a",quantity:2},{id:"b",quantity:1}]};
+const order={method:"cod",customer:JSON.stringify(request.customer),items:JSON.stringify([{id:"b",quantity:1,price:100},{id:"a",quantity:2,price:200}])};
+assert(matchesCheckout(order,request));
+assert(matchesCheckout(order,{...request,items:[{id:"a",quantity:1},{id:"b",quantity:1},{id:"a",quantity:1}]}));
+assert(!matchesCheckout(order,{...request,method:"payos"}));
+assert(!matchesCheckout(order,{...request,customer:{...request.customer,address:"Elsewhere"}}));
+assert(!matchesCheckout(order,{...request,items:[{id:"a",quantity:1}]}));
+assert(!matchesCheckout({...order,items:"broken"},request));
+assert(!matchesCheckout({...order,customer:"null"},request));
+console.log("7 checkout replay identity checks passed");

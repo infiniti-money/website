@@ -71,5 +71,8 @@ jobs:
       - name: Test product and customer pagination
         run: node scripts/verify-admin-customers.mjs
 
+      - name: Test checkout replay identity
+        run: node scripts/verify-checkout-replay.mjs
+
       - name: Build application
         run: pnpm build
