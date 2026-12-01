@@ -1,4 +1,5 @@
 import { env } from "cloudflare:workers";
+import { catalogQuery } from "./catalog-query.mjs";
 import { readBoundedJson, RequestBodyError } from "./request-body.mjs";
 import { getChatGPTUser } from "@/app/chatgpt-auth";
 import {
@@ -118,3 +119,13 @@ export function sameOrigin(req: Request) {
     throw new HttpError(403, "Nguồn yêu cầu không hợp lệ.");
 }
 export const now = () => new Date().toISOString();
+
+export async function catalogPage(params: URLSearchParams) {
+  await seedCatalog();
+  const query = catalogQuery(params), size = 24;
+  const count = (await db().prepare("SELECT COUNT(*) AS n FROM products WHERE " + query.where).bind(...query.args).first<{n:number}>())?.n || 0;
+  const pages = Math.max(1, Math.ceil(count / size));
+  const page = Math.min(query.page,pages);
+  const products = (await db().prepare("SELECT * FROM products WHERE " + query.where + " ORDER BY " + query.order + " LIMIT ? OFFSET ?").bind(...query.args,size,(page-1)*size).all<Product>()).results;
+  return {products,count,page,pages};
+}
