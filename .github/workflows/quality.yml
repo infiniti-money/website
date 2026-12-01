@@ -59,5 +59,8 @@ jobs:
           node scripts/verify-pwa.mjs
           node scripts/verify-backup-restore.mjs
 
+      - name: Test full dataset admin report
+        run: node scripts/verify-admin-report.mjs
+
       - name: Build application
         run: pnpm build
