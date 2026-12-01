@@ -25,6 +25,18 @@ async function call(path, body, method = "POST") {
   });
   return { status: response.status, data: await response.json() };
 }
+const hub = await fetch(base + "/dich-vu", { headers });
+assert.equal(hub.status, 200);
+const hubHtml = await hub.text();
+for (const name of ["Sửa máy tính", "Sửa chữa máy in", "Lắp đặt camera", "Lắp đặt mạng"])
+  assert(hubHtml.includes(name), name);
+assert.match(hubHtml, /href="\/#dich-vu"/);
+assert.match(hubHtml, /href="\/bai-viet"/);
+assert.match(hubHtml, /rel="canonical" href="https:\/\/infiniti-seller\.supertulip11\.chatgpt\.site\/dich-vu"/);
+const sitemapResponse = await fetch(base + "/sitemap.xml", { headers });
+assert.equal(sitemapResponse.status, 200);
+assert((await sitemapResponse.text()).includes("https://infiniti-seller.supertulip11.chatgpt.site/dich-vu"));
+pass("service hub, canonical, existing service workflow and sitemap");
 const slug = "sua-may-tinh-laptop-may-in-lap-mang-camera-tai-nha";
 const html = await (
   await fetch(base + "/bai-viet/" + slug, { headers })
