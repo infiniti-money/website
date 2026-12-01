@@ -25,6 +25,7 @@ import { isWalletId, validWalletUrl } from "@/lib/payment-links";
 import { managementApi } from "@/lib/management-api";
 import { adminReport } from "@/lib/admin-report";
 import { cancelOwnBookingSql, bookingTransition, transitionBookingSql } from "@/lib/booking-state.mjs";
+import { adminList } from "@/lib/admin-list";
 import type { Product } from "@/lib/catalog";
 export const dynamic = "force-dynamic";
 type Ctx = { params: Promise<{ path: string[] }> };
@@ -365,6 +366,7 @@ async function handler(req: Request, ctx: Ctx) {
         if(![0,1,7,30].includes(days))throw new HttpError(400,"Kỳ báo cáo không hợp lệ.");
         return Response.json(await adminReport(days));
       }
+      if(method==="GET"&&(p==="admin/orders/page"||p==="admin/bookings/page"))return Response.json(await adminList(p==="admin/orders/page"?"orders":"bookings",new URL(req.url).searchParams));
       const managed = await managementApi(req, path);
       if (managed) return managed;
       if (method === "GET" && p === "admin/data") {
