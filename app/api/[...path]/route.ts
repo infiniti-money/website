@@ -370,6 +370,36 @@ async function handler(req: Request, ctx: Ctx) {
         return Response.json(await adminReport(days));
       }
       if(method==="GET"&&path.length===3&&path[2]==="page"&&(path[1]==="orders"||path[1]==="bookings"||path[1]==="products"||path[1]==="customers"))return Response.json(await adminList(path[1],new URL(req.url).searchParams));
+      if(method==="GET"&&p==="admin/view"){
+        const tab=new URL(req.url).searchParams.get("tab")||"overview";
+        const allowed=["overview","products","orders","customers","bookings","media","integrations","posts","payments","settings"];
+        if(!allowed.includes(tab))throw new HttpError(400,"Phân hệ không hợp lệ.");
+        const dbi=db();
+        const bookingSummary=await dbi.prepare("SELECT COUNT(*) AS count,COALESCE(SUM(CASE WHEN status='new' THEN 1 ELSE 0 END),0) AS pending FROM bookings").first<{count:number;pending:number}>();
+        const result:Record<string,unknown>={tab,bookingSummary};
+        if(tab==="overview"){
+          const [products,stock,orders,bookings]=await dbi.batch([
+            dbi.prepare("SELECT COUNT(*) AS count,COALESCE(SUM(CASE WHEN active=1 AND stock<1 AND stock>=0 THEN 1 ELSE 0 END),0) AS low1,COALESCE(SUM(CASE WHEN active=1 AND stock<5 AND stock>=0 THEN 1 ELSE 0 END),0) AS low5,COALESCE(SUM(CASE WHEN active=1 AND stock<10 AND stock>=0 THEN 1 ELSE 0 END),0) AS low10 FROM products"),
+            dbi.prepare("SELECT id,name,stock,active FROM products WHERE active=1 AND stock>=0 AND stock<10 ORDER BY stock ASC,id ASC LIMIT 8"),
+            dbi.prepare("SELECT * FROM orders ORDER BY created_at DESC,id DESC LIMIT 5"),
+            dbi.prepare("SELECT * FROM bookings ORDER BY created_at DESC,id DESC LIMIT 4"),
+          ]);
+          Object.assign(result,{productSummary:products.results[0],products:stock.results,orders:orders.results,bookings:bookings.results});
+        }
+        if(["products","media","posts"].includes(tab))result.assets=(await dbi.prepare("SELECT * FROM assets ORDER BY created_at DESC,id DESC LIMIT 300").all()).results;
+        if(tab==="orders")result.externalOrders=(await dbi.prepare("SELECT * FROM external_orders ORDER BY synced_at DESC LIMIT 100").all()).results;
+        if(tab==="posts")result.posts=await allPosts();
+        if(tab==="payments")result.payments=await walletSettings();
+        if(tab==="settings")result.settings=await shopSettings();
+        if(tab==="integrations")result.integrations=integrations();
+        return Response.json(result);
+      }
+      if(method==="GET"&&p==="admin/products/export"){
+        // One read snapshot; never silently truncate an export.
+        const rows=(await db().prepare("SELECT * FROM products ORDER BY rowid DESC LIMIT 5001").all()).results;
+        if(rows.length>5000)throw new HttpError(409,"Danh mục vượt 5.000 sản phẩm; cần xuất dữ liệu theo lô.");
+        return Response.json({products:rows});
+      }
       const managed = await managementApi(req, path);
       if (managed) return managed;
       if (method === "GET" && p === "admin/data") {

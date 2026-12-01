@@ -157,7 +157,7 @@ export default function Admin({
   const [tab, setTab] = useState(
       tabs.some((t) => t[0] === initialTab) ? initialTab : "overview",
     ),
-    [data, setData] = useState<any>(null),
+    [loaded, setLoaded] = useState<{tab:string;value:any}|null>(null),
     [error, setError] = useState(""),
     [query, setQuery] = useState(""),
     [edit, setEdit] = useState<Partial<Product> | null>(null),
@@ -165,6 +165,9 @@ export default function Admin({
     [busy, setBusy] = useState(false),
     [importReport, setImportReport] = useState(""),
     [sidebar, setSidebar] = useState(false);
+  const data=loaded?.tab===tab?loaded.value:null;
+  const activeTab=useRef(tab);activeTab.current=tab;
+  const loadController=useRef<AbortController|null>(null);
   const [verifyOrder, setVerifyOrder] = useState<any>(null);
   const excelInput = useRef<HTMLInputElement>(null);
   async function handleExcel(file: File) {
@@ -196,15 +199,28 @@ export default function Admin({
     finally{setBusy(false);if(excelInput.current)excelInput.current.value="";}
   }
   async function load() {
+    const requested=activeTab.current;
+    loadController.current?.abort();
+    const controller=new AbortController();loadController.current=controller;
     try {
-      setData(await api("admin/data"));
-      setError("");
-    } catch (e) {
-      setError((e as Error).message);
-    }
+      const response=await fetch("/api/admin/view?"+new URLSearchParams({tab:requested}),{signal:controller.signal,cache:"no-store"});
+      if(!response.ok)throw Error("Không tải được dữ liệu quản trị.");
+      const value=await response.json() as {tab?:string};
+      if(value.tab!==requested)throw Error("Dữ liệu không hợp lệ.");
+      if(!controller.signal.aborted&&activeTab.current===requested){setLoaded({tab:requested,value});setError("");}
+    }catch(e){if(!controller.signal.aborted&&activeTab.current===requested)setError((e as Error).message);}
+  }
+  useEffect(()=>{setError("");void load();return ()=>loadController.current?.abort();},[tab]);
+  async function exportProducts(){
+    setBusy(true);
+    try{
+      const result=await api("admin/products/export");
+      if(!Array.isArray(result.products))throw Error("Không tải được danh mục.");
+      exportXlsx(productRows(result.products),"san-pham-infiniti-seller.xlsx");
+    }catch(e){toast.error((e as Error).message);}
+    finally{setBusy(false);}
   }
   useEffect(() => {
-    load();
     function restoreTab() {
       const selected =
         window.location.pathname === "/admin/bai-viet"
@@ -282,6 +298,7 @@ export default function Admin({
   const [stockThreshold,setStockThreshold] = useState(5);
   const trend = reportReady?remoteReport.trend:[];
   const lowStock = lowStockProducts(data?.products || [],stockThreshold);
+  const lowStockCount=Number(data?.productSummary?.["low"+stockThreshold]||0);
   const peak = Math.max(1,...trend.map(p=>p.total));
   function downloadReport() {
     const url = URL.createObjectURL(new Blob([reportCsv(report, reportDays)], {type:"text/csv;charset=utf-8"}));
@@ -330,12 +347,11 @@ export default function Admin({
               <Icon size={18} />
               {name}
               {id === "bookings" &&
-                data?.bookings.filter((b: any) => b.status === "new").length >
+                (data?.bookingSummary?.pending||0) >
                   0 && (
                   <i>
                     {
-                      data.bookings.filter((b: any) => b.status === "new")
-                        .length
+                      data.bookingSummary.pending
                     }
                   </i>
                 )}
@@ -428,14 +444,14 @@ export default function Admin({
                       [
                         Package,
                         "Sản phẩm",
-                        data.products.length,
-                        `${lowStock.length} sản phẩm dưới ngưỡng`,
+                        data.productSummary.count,
+                        `${lowStockCount} sản phẩm dưới ngưỡng`,
                       ],
                       [
                         CalendarDays,
                         "Lịch kỹ thuật",
-                        data.bookings.length,
-                        `${data.bookings.filter((b: any) => b.status === "new").length} yêu cầu chờ xác nhận`,
+                        data.bookingSummary.count,
+                        `${data.bookingSummary.pending} yêu cầu chờ xác nhận`,
                       ],
                       [
                         CheckCircle2,
@@ -467,7 +483,7 @@ export default function Admin({
                       <details><summary>Xem số liệu theo ngày</summary><table className="analytics-table"><thead><tr><th>Ngày</th><th>Giá trị</th></tr></thead><tbody>{trend.map(p=><tr key={p.day}><td>{p.day}</td><td>{money(p.total)}</td></tr>)}</tbody></table></details>
                     </section>
                     <section className="admin-panel">
-                      <h3>Cảnh báo tồn kho ({lowStock.length})</h3>
+                      <h3>Cảnh báo tồn kho ({lowStockCount})</h3>
                       <label className="analytics-note">Ngưỡng cảnh báo <select value={stockThreshold} onChange={e=>setStockThreshold(Number(e.target.value))}><option value={1}>Hết hàng</option><option value={5}>Dưới 5</option><option value={10}>Dưới 10</option></select></label>
                       {lowStock.length ? <ul className="analytics-stock-list">{lowStock.slice(0,8).map(p=><li key={p.id}><span>{p.name}</span><strong>{p.stock===0?"Hết hàng":p.stock+" còn lại"}</strong></li>)}</ul> : <p>Không có sản phẩm đang bán dưới ngưỡng.</p>}
                       <button type="button" className="btn btn-outline small" onClick={()=>changeTab("products")}>Quản lý sản phẩm</button>
@@ -556,7 +572,7 @@ export default function Admin({
                     </div>
                     <input type="file" ref={excelInput} accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden onChange={e=>{const file=e.target.files?.[0];if(file)void handleExcel(file);}} />
                     <button type="button" className="btn btn-outline small" onClick={templateXlsx}><Download size={16}/> Excel mẫu</button>
-                    <button type="button" className="btn btn-outline small" onClick={()=>exportXlsx(productRows(data.products),"san-pham-infiniti-seller.xlsx")}><Download size={16}/> Xuất Excel</button>
+                    <button type="button" className="btn btn-outline small" disabled={busy} onClick={()=>void exportProducts()}><Download size={16}/> Xuất Excel</button>
                     <button type="button" className="btn btn-outline small" disabled={busy} onClick={()=>excelInput.current?.click()}><Plus size={16}/> Nhập Excel</button>
                     <button
                       className="btn btn-blue small"
