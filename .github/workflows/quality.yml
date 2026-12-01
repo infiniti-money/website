@@ -42,5 +42,8 @@ jobs:
       - name: Check TypeScript types
         run: pnpm exec tsc --noEmit
 
+      - name: Test cart quantity guards
+        run: pnpm test:cart
+
       - name: Build application
         run: pnpm build

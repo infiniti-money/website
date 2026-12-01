@@ -135,8 +135,12 @@ export default function Storefront({
           : 0,
     );
   function addProduct(p: Product) {
-    if (p.stock < 1) return;
-    add(p);
+    if (!add(p)) {
+      toast.info("Không thể thêm sản phẩm", {
+        description: "Sản phẩm đã hết hàng, chưa mở bán hoặc giỏ hàng đã đạt giới hạn tồn kho.",
+      });
+      return;
+    }
     toast.success("Đã thêm vào giỏ hàng", {
       description: p.name,
       action: { label: "Xem giỏ", onClick: () => setCartOpen(true) },
