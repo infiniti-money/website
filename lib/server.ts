@@ -129,3 +129,14 @@ export async function catalogPage(params: URLSearchParams) {
   const products = (await db().prepare("SELECT * FROM products WHERE " + query.where + " ORDER BY " + query.order + " LIMIT ? OFFSET ?").bind(...query.args,size,(page-1)*size).all<Product>()).results;
   return {products,count,page,pages};
 }
+
+export async function catalogCounts() {
+  await seedCatalog();
+  const rows=(await db().prepare("SELECT category,COUNT(*) AS n FROM products WHERE active=1 GROUP BY category").all<{category:string;n:number}>()).results;
+  return Object.fromEntries(rows.map(row=>[row.category,row.n]));
+}
+export async function catalogByIds(ids:string[]) {
+  const unique=[...new Set(ids)].filter(id=>id.length>0&&id.length<=160).slice(0,40);
+  if(!unique.length)return [];
+  return (await db().prepare("SELECT * FROM products WHERE active=1 AND id IN ("+unique.map(()=>"?").join(",")+")").bind(...unique).all<Product>()).results;
+}

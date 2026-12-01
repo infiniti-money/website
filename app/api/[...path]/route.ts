@@ -7,6 +7,8 @@ import {
   db,
   catalog,
   catalogPage,
+  catalogByIds,
+  catalogCounts,
   shopSettings,
   integrations,
   jsonBody,
@@ -57,6 +59,13 @@ async function handler(req: Request, ctx: Ctx) {
     if (method !== "GET" && p !== "webhooks/payos") sameOrigin(req);
     if (method === "GET" && p === "posts")
       return Response.json({ posts: await publicPosts() });
+    if (method === "GET" && p === "catalog/ids") {
+      const ids=new URL(req.url).searchParams.getAll("id");
+      if(ids.length>40||ids.some(id=>id.length>160))throw new HttpError(400,"Tối đa 40 mã sản phẩm mỗi yêu cầu.");
+      return Response.json({products:await catalogByIds(ids)},{headers:{"Cache-Control":"no-store"}});
+    }
+    if (method === "GET" && p === "catalog/counts")
+      return Response.json({counts:await catalogCounts()},{headers:{"Cache-Control":"no-store"}});
     if (method === "GET" && p === "catalog/page")
       return Response.json(await catalogPage(new URL(req.url).searchParams), {headers:{"Cache-Control":"no-store"}});
     if (method === "GET" && p === "catalog")
