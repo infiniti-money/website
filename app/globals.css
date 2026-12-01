@@ -4819,3 +4819,22 @@ img, video { max-width: 100%; height: auto; }
 .analytics-stock-list li span { overflow-wrap:anywhere; min-width:0; }
 .analytics-stock-list strong { flex-shrink:0; color:#9a3412; font-size:12px; }
 @media(max-width:800px) { .admin-analytics-grid {grid-template-columns:minmax(0,1fr);} }
+
+/* Liquid Glass: token dùng chung cho cửa hàng, bài viết và quản trị. */
+:root { --glass-panel:#fff; --glass-soft:#f6f8fc; --glass-text:#172a43; --glass-muted:#475569; --glass-border:#dbe4ef; --glass-header:rgba(255,255,255,.92); --glass-shadow:0 8px 28px rgba(25,60,99,.08); }
+:root[data-infiniti-theme="dark"] { color-scheme:dark; --blue:#83b8ff; --ink:#e5edf9; --muted:#a8bad2; --line:#354760; --bg:#101b2b; --glass-panel:#17263a; --glass-soft:#101b2b; --glass-text:#e5edf9; --glass-muted:#b6c6db; --glass-border:#354760; --glass-header:rgba(23,38,58,.94); --glass-shadow:0 8px 28px rgba(0,0,0,.24); }
+body,.article-site,.admin-main,.admin-shell { background:var(--glass-soft); color:var(--glass-text); }
+.shop-header,.admin-header,.article-header { background:var(--glass-panel); border-color:var(--glass-border); }
+@supports (backdrop-filter:blur(16px)) { .shop-header,.admin-header,.article-header { background:var(--glass-header); backdrop-filter:blur(16px) saturate(130%); -webkit-backdrop-filter:blur(16px) saturate(130%); } }
+.product-card,.category-grid>button,.services-grid>article,.post-card,.admin-panel,.metric-grid article,.dialog,.catalog-filter-strip,.admin-report-filter,.article-search-form,.product-qr-panel,.category-popover { background:var(--glass-panel); color:var(--glass-text); border-color:var(--glass-border); border-radius:18px; box-shadow:var(--glass-shadow); }
+.theme-switch { display:inline-grid; place-items:center; flex-shrink:0; width:44px; height:44px; border:1px solid var(--glass-border); border-radius:14px; background:var(--glass-panel); color:var(--glass-text); }
+.catalog-mode-label { display:flex; align-items:center; gap:8px; font-size:13px; }
+.catalog-mode-label select { min-height:44px; border:1px solid var(--glass-border); border-radius:10px; padding:8px; background:var(--glass-panel); color:var(--glass-text); }
+:root[data-infiniti-theme="dark"] :is(.brand,.nav-inner nav,.admin-header>span,.admin-header>span>b,.product-name,.product-specs,.services-grid p,.services-grid small,.analytics-note,.article-prose,.article-prose h2,.article-prose h3,.article-prose strong,.article-list-hero h1,.article-list-hero p,.post-card-content h2,.post-card-content>p,.dialog-head h2,.shop-form label,.metric-grid article>strong,.metric-grid article>small,.admin-title h1,.admin-title p,.admin-panel h3,.empty-state h3,.empty-state p) { color:var(--glass-text); }
+:root[data-infiniti-theme="dark"] :is(.search-box,.shop-form input,.shop-form select,.shop-form textarea,.admin-search input,.catalog-pagination button,.admin-report-filter select,.article-search-form input,.article-search-form select,.bg-white,.bg-slate-50) { background:var(--glass-panel); color:var(--glass-text); border-color:var(--glass-border); }
+:root[data-infiniti-theme="dark"] :is(.text-slate-900,.text-slate-600) { color:var(--glass-text); }
+:root[data-infiniti-theme="dark"] :is(.announcement,.services-section,.nav-line,.product-info,.article-list-hero) { background:var(--glass-soft); color:var(--glass-text); border-color:var(--glass-border); }
+:root[data-infiniti-theme="dark"] .analytics-stock-list strong { color:#fdba74; }
+:root[data-infiniti-theme="dark"] .btn-outline { border-color:var(--glass-border); color:var(--glass-text); }
+@media(max-width:520px){ .theme-switch {width:40px;height:44px;} .catalog-mode-label {justify-content:space-between;} .article-header {flex-wrap:wrap;} }
+@media(prefers-reduced-transparency:reduce){.shop-header,.admin-header,.article-header {background:var(--glass-panel);backdrop-filter:none;-webkit-backdrop-filter:none;}}

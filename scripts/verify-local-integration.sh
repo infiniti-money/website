@@ -23,7 +23,7 @@ done
 
 pnpm exec vite dev --host 127.0.0.1 --port 5175 --strictPort > .sites-runtime/integration-preview.log 2>&1 &
 preview_pid=$!
-cleanup() { kill "$preview_pid" 2>/dev/null || true; wait "$preview_pid" 2>/dev/null || true; }
+cleanup() { code=$?; kill "$preview_pid" 2>/dev/null || true; wait "$preview_pid" 2>/dev/null || true; if [[ "$code" != 0 ]]; then tail -n 100 .sites-runtime/integration-preview.log; fi; }
 trap cleanup EXIT
 ready=0
 for attempt in {1..90}; do
