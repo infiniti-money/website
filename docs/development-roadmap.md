@@ -47,3 +47,7 @@ Cập nhật: 29/10/2026. Tài liệu này mô tả các hạng mục còn phả
 2. Chạy kiểm tra kiểu, build và các bài kiểm thử phù hợp trước khi merge.
 3. Không dùng dữ liệu khách hàng, token thanh toán hay khóa production trong CI.
 4. Đánh dấu hoàn thành theo chứng cứ CI, màn hình kiểm thử và commit, không theo tiến độ ước lượng.
+
+## Kiểm thử tích hợp cô lập
+
+Workflow `Local integration checks` sử dụng runner GitHub-hosted, D1/R2 cục bộ mới, migration theo thứ tự, preview loopback và bốn bộ kiểm thử hiện có. Không nạp secrets production. Chỉ đánh dấu nghiệm thu khi workflow thực sự xanh; nếu thất bại xem artifact log preview. Không chạy script trên máy chứa dữ liệu thật.
