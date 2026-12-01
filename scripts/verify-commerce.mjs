@@ -69,6 +69,17 @@ try {
   assert(listed.products.some(p=>p.id===id));
   assert(listed.products.length<=24);
   pass("server catalog returns active in-stock fixture and no-store");
+  const selected=await fetch(base+"/api/catalog/ids?"+new URLSearchParams({id}));
+  assert.equal(selected.status,200);
+  assert.equal(selected.headers.get("cache-control"),"no-store");
+  assert.deepEqual((await selected.json()).products.map(p=>p.id),[id]);
+  const tooMany=new URLSearchParams();
+  for(let i=0;i<41;i++)tooMany.append("id",String(i));
+  assert.equal((await fetch(base+"/api/catalog/ids?"+tooMany)).status,400);
+  const summary=await fetch(base+"/api/catalog/counts");
+  assert.equal(summary.status,200);
+  assert((await summary.json()).counts["Phụ kiện"]>=1);
+  pass("bounded product IDs and category counts");
   const body = payload(),
     a = await call("checkout", body);
   assert.equal(a.status, 201, JSON.stringify(a));
