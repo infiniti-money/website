@@ -1,0 +1,32 @@
+name: Production smoke (read-only)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: production-smoke
+  cancel-in-progress: true
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check production without credentials
+        shell: bash
+        run: |
+          set -o pipefail
+          node scripts/smoke-production.mjs https://infiniti-seller.supertulip11.chatgpt.site/ | tee production-smoke.log
+      - name: Store evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-smoke
+          path: production-smoke.log
+          if-no-files-found: warn
+          retention-days: 7
