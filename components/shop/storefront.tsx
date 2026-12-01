@@ -1210,9 +1210,8 @@ function BookingDialog({
             Cửa hàng sẽ gọi để xác nhận lịch, khu vực phục vụ và báo giá trước
             khi thực hiện.
           </p>
-          <button className="btn btn-blue" onClick={close}>
-            Hoàn tất
-          </button>
+          <a href="/lich-ky-thuat" className="btn btn-blue">Theo dõi lịch kỹ thuật</a>
+          <button className="btn btn-outline" onClick={close}>Hoàn tất</button>
         </div>
       ) : (
         <form className="shop-form" onSubmit={submit}>
