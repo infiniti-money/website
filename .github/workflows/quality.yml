@@ -74,6 +74,9 @@ jobs:
       - name: Test service calendar export
         run: node scripts/verify-booking-calendar.mjs
 
+      - name: Rehearse D1 indexes and query plans
+        run: node scripts/verify-d1-query-plans.mjs
+
       - name: Test checkout replay identity
         run: node scripts/verify-checkout-replay.mjs
 
