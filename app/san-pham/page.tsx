@@ -4,8 +4,12 @@ import { catalogPage } from "@/lib/server";
 import { categories } from "@/lib/catalog";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = {title:"Danh mục sản phẩm | Infiniti Seller",description:"Tra cứu sản phẩm đang mở bán và tình trạng tồn kho.",alternates:{canonical:"/san-pham"},robots:{index:false,follow:true}};
 type Filters = Record<string,string|string[]|undefined>;
+export async function generateMetadata({searchParams}:{searchParams:Promise<Filters>}):Promise<Metadata>{
+  const input=await searchParams;
+  const filtered=Object.keys(input).length>0;
+  return {title:"Danh mục sản phẩm | Infiniti Seller",description:"Tra cứu sản phẩm đang mở bán và tình trạng tồn kho.",alternates:{canonical:"/san-pham"},robots:{index:!filtered,follow:true}};
+}
 export default async function CatalogPage({searchParams}:{searchParams:Promise<Filters>}) {
   const input=await searchParams, params=new URLSearchParams();
   for (const key of ["q","category","sort","stock","page"]) {
