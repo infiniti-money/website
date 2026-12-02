@@ -55,6 +55,14 @@ try{
       await page.waitForFunction(()=>{const btn=document.querySelector(".report-export");return btn&&!btn.disabled;});
       await page.waitForFunction(()=>{const sidebar=document.querySelector(".admin-sidebar");const button=document.querySelector(".admin-header .btn-outline");return sidebar&&button&&getComputedStyle(sidebar).backgroundColor==="rgb(23, 38, 58)"&&getComputedStyle(button).backgroundColor==="rgb(23, 38, 58)"&&getComputedStyle(button).color==="rgb(229, 237, 249)";});
       await page.screenshot({path:".sites-runtime/browser/admin-overview-"+tag+".png",animations:"disabled"});
+      // Dashboard sáng và tối đều phải có ảnh sau khi dữ liệu sẵn sàng.
+      const adminTheme=page.getByRole("button",{name:/Giao diện:/});
+      await adminTheme.click();
+      await page.waitForFunction(()=>localStorage.getItem("infiniti-theme")==="system");
+      await adminTheme.click();
+      await page.waitForFunction(()=>document.documentElement.dataset.infinitiTheme==="light");
+      await page.waitForFunction(()=>getComputedStyle(document.querySelector(".admin-sidebar")).backgroundColor==="rgb(255, 255, 255)");
+      await page.screenshot({path:".sites-runtime/browser/admin-light-"+tag+".png",animations:"disabled"});
       const products=page.waitForResponse(r=>r.url().startsWith(base+"/api/admin/products/page?")&&r.status()===200);
       if(await page.getByRole("button",{name:"Menu quản trị"}).isVisible())await page.getByRole("button",{name:"Menu quản trị"}).click();
       await page.getByRole("button",{name:"Sản phẩm",exact:true}).click();
@@ -66,6 +74,42 @@ try{
       assert((await (await customers).json()).rows.length<=25);
       await page.getByRole("textbox",{name:"Tìm khách hàng"}).waitFor();
       console.log("PASS Chromium scoped dashboard, product and customer pagination at "+tag+"px");
+      // Dữ liệu hoàn toàn giả, API chỉ gọi loopback.
+      const fixture={name:"QA Chromium "+tag,category:"Phụ kiện",price:100000,original_price:100000,stock:1,image:"/product-placeholder.svg",description:"Local fixture",specs:"QA",tag:"QA",active:1};
+      const made=await context.request.post(base+"/api/admin/products",{data:fixture,headers:{origin:base}});
+      assert.equal(made.status(),200);
+      const {id}=await made.json();
+      let orderId;
+      try{
+        await page.goto(base+"/?product="+encodeURIComponent(id),{waitUntil:"domcontentloaded"});
+        const product=page.getByRole("dialog");
+        await product.getByRole("button",{name:"Thêm vào giỏ hàng",exact:true}).click();
+        await page.getByRole("button",{name:"Giỏ hàng 1",exact:true}).waitFor();
+        // Mở giỏ bằng header nếu cửa sổ chi tiết vẫn còn mở.
+        if(await product.getByRole("button",{name:"Thêm vào giỏ hàng",exact:true}).isVisible())await product.getByRole("button",{name:"Đóng",exact:true}).click();
+        if(!await page.getByRole("dialog",{name:"Giỏ hàng của bạn"}).isVisible())await page.getByRole("button",{name:"Giỏ hàng 1",exact:true}).click();
+        const cart=page.getByRole("dialog",{name:"Giỏ hàng của bạn"});
+        await cart.getByRole("button",{name:"Tăng "+fixture.name,exact:true}).waitFor();
+        assert(await cart.getByRole("button",{name:"Tăng "+fixture.name,exact:true}).isDisabled());
+        await cart.getByRole("button",{name:/Tiến hành đặt hàng/}).click();
+        const checkout=page.getByRole("dialog",{name:"Thông tin đặt hàng"});
+        await checkout.locator('[name="name"]').fill("Khách kiểm thử");
+        await checkout.locator('[name="phone"]').fill("0900000000");
+        await checkout.locator('[name="address"]').fill("Địa chỉ kiểm thử cục bộ");
+        assert(await checkout.locator('[value="cod"]').isChecked());
+        assert(await checkout.locator('[value="payos"]').isDisabled());
+        await page.screenshot({path:".sites-runtime/browser/checkout-"+tag+".png",animations:"disabled"});
+        const response=page.waitForResponse(r=>r.url()===base+"/api/checkout"&&r.request().method()==="POST");
+        await checkout.getByRole("button",{name:"Xác nhận đặt hàng"}).click();
+        const placed=await response;assert.equal(placed.status(),201);
+        const {order}=await placed.json();orderId=order.id;
+        assert.equal(order.total,130000);assert.equal(order.payment_status,"unpaid");
+        await page.getByRole("button",{name:"Giỏ hàng 0",exact:true}).waitFor();
+        console.log("PASS Chromium checkout COD, stock guard and disabled payOS at "+tag+"px");
+      }finally{
+        if(orderId){const cancelled=await context.request.patch(base+"/api/admin/orders/"+orderId,{data:{status:"cancelled"},headers:{origin:base}});assert.equal(cancelled.status(),200);}
+        await context.request.patch(base+"/api/admin/products/"+id,{data:{...fixture,active:0},headers:{origin:base}});
+      }
     }catch(error){
       await page.screenshot({path:".sites-runtime/browser/failure-"+tag+".png",animations:"disabled"}).catch(()=>{});
       throw error;

@@ -88,6 +88,11 @@ pass(
   "clean locality copy and Article/Breadcrumb structured data are present",
 );
 const xml = await (await get("/sitemap.xml")).text();
+assert(xml.includes("<loc>https://infiniti-seller.supertulip11.chatgpt.site/san-pham</loc>"));
+const catalog=await (await get("/san-pham")).text();
+assert(!/<meta name="robots" content="noindex/.test(catalog));
+assert.match(await (await get("/san-pham?q=may+in")).text(),/<meta name="robots" content="noindex, follow"/);
+console.log("PASS catalog canonical and filtered noindex");
 for (const p of regional) assert(xml.includes("/bai-viet/" + p.slug));
 assert(!xml.includes("/admin"));
 const robots = await (await get("/robots.txt")).text();
