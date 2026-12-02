@@ -89,6 +89,10 @@ try {
   const again = await call("checkout", body);
   assert.equal(again.data.order.id, a.data.order.id);
   pass("idempotent checkout reserves stock once");
+  assert.equal((await call("checkout",{...body,customer:{...customer,name:"Different fixture"}})).status,409);
+  assert.equal((await call("checkout",{...body,items:[{id,quantity:2}]})).status,409);
+  assert.equal((await call("checkout",{...body,method:"payos"})).status,409);
+  pass("same request ID cannot change customer, quantity or payment method");
   assert.equal((await call("checkout", payload())).status, 409);
   pass("insufficient stock rejected");
   assert.equal(
@@ -130,6 +134,14 @@ try {
     "PATCH",
   );
   pass("concurrent orders cannot oversell the last unit");
+  const duplicate=payload();
+  const repeated=await Promise.all([call("checkout",duplicate),call("checkout",duplicate)]);
+  assert.deepEqual(repeated.map(r=>r.status).sort(),[200,201]);
+  assert.equal(repeated[0].data.order.id,repeated[1].data.order.id);
+  assert.equal((await call("admin/data")).data.products.find(p=>p.id===id).stock,0);
+  assert.equal((await call("admin/orders/"+repeated[0].data.order.id,{status:"cancelled"},"PATCH")).status,200);
+  assert.equal((await call("admin/data")).data.products.find(p=>p.id===id).stock,1);
+  pass("concurrent same-key checkout creates exactly one order and restores stock once");
   assert.equal(
     (await call("checkout", { ...payload(), method: "payos" })).status,
     503,

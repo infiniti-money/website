@@ -26,6 +26,7 @@ import { managementApi } from "@/lib/management-api";
 import { adminReport } from "@/lib/admin-report";
 import { cancelOwnBookingSql, bookingTransition, transitionBookingSql } from "@/lib/booking-state.mjs";
 import { adminList } from "@/lib/admin-list";
+import { matchesCheckout } from "@/lib/checkout-replay.mjs";
 import type { Product } from "@/lib/catalog";
 export const dynamic = "force-dynamic";
 type Ctx = { params: Promise<{ path: string[] }> };
@@ -139,24 +140,20 @@ async function handler(req: Request, ctx: Ctx) {
           requestId: z.string().uuid(),
         })
         .parse(await jsonBody(req));
-      const requestKey = `${u.userId}:${b.requestId}`,
-        existing = await db()
-          .prepare("SELECT * FROM orders WHERE request_key=?")
-          .bind(requestKey)
-          .first();
-      if (existing) {
-        if (existing.status === "cancelled")
-          throw new HttpError(
-            409,
-            "Đơn trước đã hủy. Hãy mở lại giỏ hàng để thử lại.",
-          );
-        if (existing.method === "payos" && !existing.payment_url && existing.payment_status !== "paid")
-          throw new HttpError(
-            409,
-            "Đơn đang tạo thanh toán. Vui lòng đợi rồi thử lại.",
-          );
-        return Response.json({ order: existing });
+      const requestKey = `${u.userId}:${b.requestId}`;
+      async function replay(){
+        const existing=await db().prepare("SELECT * FROM orders WHERE request_key=?").bind(requestKey).first();
+        if(!existing)return null;
+        if(!matchesCheckout(existing as {method:unknown;customer:unknown;items:unknown},b))throw new HttpError(409,"Mã yêu cầu đã dùng cho giỏ hàng hoặc thông tin khác.");
+        if(existing.status==="cancelled")throw new HttpError(409,"Đơn trước đã hủy. Hãy mở lại giỏ hàng để thử lại.");
+        if(existing.method==="payos"&&!existing.payment_url&&existing.payment_status!=="paid")throw new HttpError(409,"Đơn đang tạo thanh toán. Vui lòng thử lại.");
+        return Response.json({order:existing});
       }
+      const prior=await replay();
+      if(prior)return prior;
+      // Only the insert winner may initiate a payment.
+      let id:string,code:number,total:number;
+      try {
       if (b.method === "payos" && !integrations().payos)
         throw new HttpError(
           503,
@@ -203,11 +200,10 @@ async function handler(req: Request, ctx: Ctx) {
       });
       const subtotal = items.reduce((n, i) => n + i.price * i.quantity, 0),
         s = await shopSettings(),
-        shipping = subtotal >= s.freeShipping ? 0 : s.shipping,
-        total = subtotal + shipping,
-        id = crypto.randomUUID(),
-        code =
-          Date.now() * 1000 +
+        shipping = subtotal >= s.freeShipping ? 0 : s.shipping;
+      total = subtotal + shipping;
+      id = crypto.randomUUID();
+      code = Date.now() * 1000 +
           (crypto.getRandomValues(new Uint16Array(1))[0] % 1000);
       await db()
         .prepare(
@@ -239,6 +235,13 @@ async function handler(req: Request, ctx: Ctx) {
           ),
         )
         .run();
+      } catch(error){
+        // A second request can observe exhausted stock or hit a unique-key constraint
+        // after the first request committed. Resolve against the stored request first.
+        const concurrent=await replay();
+        if(concurrent)return concurrent;
+        throw error;
+      }
       if (b.method === "payos")
         try {
           const paymentUrl = await createPayment(
