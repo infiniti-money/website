@@ -77,5 +77,8 @@ jobs:
       - name: Rehearse D1 indexes and query plans
         run: node scripts/verify-d1-query-plans.mjs
 
+      - name: Test checkout replay identity
+        run: node scripts/verify-checkout-replay.mjs
+
       - name: Build application
         run: pnpm build
