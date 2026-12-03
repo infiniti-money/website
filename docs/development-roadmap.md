@@ -51,3 +51,7 @@ Cập nhật: 29/10/2026. Tài liệu này mô tả các hạng mục còn phả
 ## Kiểm thử tích hợp cô lập
 
 Workflow `Local integration checks` sử dụng runner GitHub-hosted, D1/R2 cục bộ mới, migration theo thứ tự, preview loopback và bốn bộ kiểm thử hiện có. Không nạp secrets production. Chỉ đánh dấu nghiệm thu khi workflow thực sự xanh; nếu thất bại xem artifact log preview. Không chạy script trên máy chứa dữ liệu thật.
+
+## 03/12/2026 — P0 Diagnostics
+
+Main c255088d17b02a8a5a43854054f1d1a3a463b700: Quality và Local integration đạt. PR mới bổ sung phân loại lỗi route/MIME/cache/catalog và kiểm thử hợp đồng; chờ CI. Không thay đổi production, chưa xác minh SHA triển khai.

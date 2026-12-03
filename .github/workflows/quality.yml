@@ -80,5 +80,8 @@ jobs:
       - name: Test checkout replay identity
         run: node scripts/verify-checkout-replay.mjs
 
+      - name: Test production diagnostics contract
+        run: node scripts/verify-production-diagnostics.mjs
+
       - name: Build application
         run: pnpm build
