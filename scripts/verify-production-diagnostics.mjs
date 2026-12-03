@@ -1,0 +1,14 @@
+import assert from "node:assert/strict";
+import {diagnose,hasNoStore} from "./production-diagnostics.mjs";
+for (const [args,want] of [
+ [[302,[200],false,false],"BLOCKED_REDIRECT"],
+ [[404,[200],false,false],"ROUTE_NOT_FOUND"],
+ [[500,[200],true,true],"STATUS_MISMATCH"],
+ [[401,[401,403],false,true],"MIME_MISMATCH"],
+ [[403,[401,403],true,false],"CACHE_POLICY"],
+ [[200,[200],true,true,false],"CATALOG_CONTRACT"],
+ [[200,[200],true,true],"PASS"],
+ [[401,[401,403],true,true],"PASS"]
+]) assert.equal(diagnose(...args),want);
+for(const [value,want] of [["private, no-store",true],["NO-STORE",true],["x-no-store",false],["no-store=1",false],["",false]]) assert.equal(hasNoStore(value),want);
+console.log("13 kiểm tra hợp đồng Diagnostics đạt");
