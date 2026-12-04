@@ -8,5 +8,6 @@ export function diagnose(status, expected, mimeOk, cacheOk, catalogOk=true) {
   return "PASS";
 }
 export function hasNoStore(value) {
-  return value.split(",").some(v=>v.trim().toLowerCase()==="no-store");
+  const directives = (value || "").split(",").map(v => v.trim().toLowerCase());
+  return directives.includes("no-store") && !directives.some(v => /^(public|s-maxage)\s*(?:=|$)/.test(v));
 }
