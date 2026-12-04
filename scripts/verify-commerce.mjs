@@ -27,6 +27,7 @@ function assertPrivateCache(response, path) {
   assert(directives.includes("no-store"), path + ": thiếu no-store");
   assert(directives.includes("private"), path + ": thiếu private");
   assert(!directives.includes("public"), path + ": không được cache công khai");
+  assert(!directives.some(v => /^s-maxage\s*(?:=|$)/.test(v)), path + ": không được chỉ định TTL cache dùng chung");
   const vary = (response.headers.get("vary") || "").toLowerCase().split(",").map(v => v.trim());
   assert(vary.includes("cookie") && vary.includes("authorization"), path + ": thiếu Vary xác thực");
 }
