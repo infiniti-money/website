@@ -11,4 +11,5 @@ for (const [args,want] of [
  [[401,[401,403],true,true],"PASS"]
 ]) assert.equal(diagnose(...args),want);
 for(const [value,want] of [["private, no-store",true],["NO-STORE",true],["x-no-store",false],["no-store=1",false],["",false]]) assert.equal(hasNoStore(value),want);
-console.log("13 kiểm tra hợp đồng Diagnostics đạt");
+for (const [value,want] of [["no-store",true],["private, NO-STORE",true],["no-store, public",false],["no-store, s-maxage=0",false],["no-store, S-MAXAGE = 60",false],[null,false],["private",false]]) assert.equal(hasNoStore(value),want);
+console.log("20 kiểm tra hợp đồng Diagnostics đạt");
