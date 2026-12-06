@@ -29,3 +29,10 @@ assert.equal(trend.length,7);
 assert.deepEqual(trend.slice(-2),[{day:"2026-12-01",total:100},{day:"2026-12-02",total:100}]);
 assert.deepEqual(lowStockProducts([...products,{...products[0],id:"hidden",stock:0,active:0}],1).map(p=>p.id),["three"]);
 console.log("3 additional trend and stock checks passed");
+
+// Biểu đồ và tổng hợp phải chọn cùng bản ghi đầu tiên hợp lệ theo kỳ.
+const duplicateOrders = [{...order,status:"cancelled"},order,{...order,id:"b",payment_status:"unpaid"},{...order,id:"b"},{...order,id:"c",total:-1},{...order,id:"c"},{...order,id:"d"}];
+const reportNow = new Date("2026-12-02T03:00:00Z");
+assert.equal(dailyPaidTrend(duplicateOrders,7,reportNow).reduce((sum,p)=>sum+p.total,0),100);
+assert.equal(dailyPaidTrend(duplicateOrders,7,reportNow).reduce((sum,p)=>sum+p.total,0),summarizeOrders(duplicateOrders,7,reportNow).collected);
+console.log("2 admin trend consistency assertions passed");
