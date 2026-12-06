@@ -8,6 +8,20 @@ export function diagnose(status, expected, mimeOk, cacheOk, catalogOk=true) {
   return "PASS";
 }
 export function hasNoStore(value) {
-  const directives = (value || "").split(",").map(v => v.trim().toLowerCase());
+  if (typeof value !== "string") return false;
+  const directives = [];
+  let start = 0, quoted = false, escaped = false;
+  for (let i = 0; i < value.length; i++) {
+    const ch = value[i];
+    if (escaped) { escaped = false; continue; }
+    if (quoted && ch === "\\") { escaped = true; continue; }
+    if (ch === '"') { quoted = !quoted; continue; }
+    if (ch === "," && !quoted) {
+      directives.push(value.slice(start, i).trim().toLowerCase());
+      start = i + 1;
+    }
+  }
+  if (quoted || escaped) return false;
+  directives.push(value.slice(start).trim().toLowerCase());
   return directives.includes("no-store") && !directives.some(v => /^(public|s-maxage)\s*(?:=|$)/.test(v));
 }
