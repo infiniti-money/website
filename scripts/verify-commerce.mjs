@@ -21,8 +21,24 @@ function pass(name) {
   checks++;
   console.log("PASS " + name);
 }
-assert.equal((await call("orders", undefined, "GET", false)).status, 401);
-pass("anonymous order access rejected");
+// Kiểm tra hợp đồng cache trên cả phản hồi từ chối và phản hồi có dữ liệu riêng tư.
+function assertPrivateCache(response, path) {
+  const directives = (response.headers.get("cache-control") || "").toLowerCase().split(",").map(v => v.trim());
+  assert(directives.includes("no-store"), path + ": thiếu no-store");
+  assert(directives.includes("private"), path + ": thiếu private");
+  assert(!directives.includes("public"), path + ": không được cache công khai");
+  assert(!directives.some(v => /^s-maxage\s*(?:=|$)/.test(v)), path + ": không được chỉ định TTL cache dùng chung");
+  const vary = (response.headers.get("vary") || "").toLowerCase().split(",").map(v => v.trim());
+  assert(vary.includes("cookie") && vary.includes("authorization"), path + ": thiếu Vary xác thực");
+}
+const privatePaths = ["orders", "bookings", "admin/report", "admin/orders/page", "admin/bookings/page", "admin/products/page", "admin/customers/page"];
+for (const path of privatePaths) {
+  const response = await fetch(base + "/api/" + path, { redirect: "manual" });
+  assert.equal(response.status, 401, path);
+  assertPrivateCache(response, path);
+  await response.arrayBuffer();
+}
+pass("anonymous private APIs reject access and prevent caching");
 const login = await fetch(base + "/signin-with-chatgpt?return_to=/", {
   redirect: "manual",
 });
@@ -33,6 +49,13 @@ cookie = login.headers
 assert(cookie);
 assert.equal((await call("admin/data")).status, 200);
 pass("local owner authorization");
+for (const path of ["orders", "bookings", "admin/data"]) {
+  const response = await fetch(base + "/api/" + path, { headers: { cookie }, redirect: "manual" });
+  assert.equal(response.status, 200, path);
+  assertPrivateCache(response, path);
+  await response.arrayBuffer();
+}
+pass("authenticated private API responses prevent caching");
 const p = {
   name: "QA fixture - not for sale",
   category: "Phụ kiện",

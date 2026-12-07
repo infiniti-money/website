@@ -1,6 +1,6 @@
 // Phân loại lỗi HTTP; không lưu URL redirect, header thô hoặc dữ liệu khách hàng.
 export function diagnose(status, expected, mimeOk, cacheOk, catalogOk=true) {
-  if (status>=300 && status<400) return "BLOCKED_REDIRECT";
+  if (status>=300 && status<400 && status!==304) return "BLOCKED_REDIRECT";
   if (!expected.includes(status)) return status===404?"ROUTE_NOT_FOUND":"STATUS_MISMATCH";
   if (!mimeOk) return "MIME_MISMATCH";
   if (!cacheOk) return "CACHE_POLICY";
@@ -8,5 +8,20 @@ export function diagnose(status, expected, mimeOk, cacheOk, catalogOk=true) {
   return "PASS";
 }
 export function hasNoStore(value) {
-  return value.split(",").some(v=>v.trim().toLowerCase()==="no-store");
+  if (typeof value !== "string") return false;
+  const directives = [];
+  let start = 0, quoted = false, escaped = false;
+  for (let i = 0; i < value.length; i++) {
+    const ch = value[i];
+    if (escaped) { escaped = false; continue; }
+    if (quoted && ch === "\\") { escaped = true; continue; }
+    if (ch === '"') { quoted = !quoted; continue; }
+    if (ch === "," && !quoted) {
+      directives.push(value.slice(start, i).trim().toLowerCase());
+      start = i + 1;
+    }
+  }
+  if (quoted || escaped) return false;
+  directives.push(value.slice(start).trim().toLowerCase());
+  return directives.includes("no-store") && !directives.some(v => /^(public|s-maxage)\s*(?:=|$)/.test(v));
 }
