@@ -4836,7 +4836,7 @@ body,.article-site,.admin-main,.admin-shell { background:var(--glass-soft); colo
 :root[data-infiniti-theme="dark"] :is(.announcement,.services-section,.nav-line,.product-info,.article-list-hero) { background:var(--glass-soft); color:var(--glass-text); border-color:var(--glass-border); }
 :root[data-infiniti-theme="dark"] .analytics-stock-list strong { color:#fdba74; }
 :root[data-infiniti-theme="dark"] .btn-outline { border-color:var(--glass-border); color:var(--glass-text); }
-@media(max-width:520px){ .theme-switch {width:40px;height:44px;} .catalog-mode-label {justify-content:space-between;} .article-header {flex-wrap:wrap;} }
+@media(max-width:520px){ .catalog-mode-label {justify-content:space-between;} .article-header {flex-wrap:wrap;} }
 @media(prefers-reduced-transparency:reduce){.shop-header,.admin-header,.article-header {background:var(--glass-panel);backdrop-filter:none;-webkit-backdrop-filter:none;}}
 
 /* Bổ sung token bề mặt cho màn hình phụ, biểu mẫu và bảng quản trị. */
@@ -4877,3 +4877,18 @@ body,.article-site,.admin-main,.admin-shell { background:var(--glass-soft); colo
 :root[data-infiniti-theme="dark"] .admin-shell .btn-outline:hover{background:#263c5c;}
 :root[data-infiniti-theme="dark"] .admin-shell .btn-outline:disabled{opacity:.6;}
 @media(prefers-reduced-motion:reduce){.admin-sidebar,.admin-sidebar nav button,.admin-shell .btn-outline{transition:none!important;}}
+
+/* P2: focus bàn phím rõ ràng và tương phản cao theo hệ điều hành. */
+:root { --glass-focus: #075985; }
+:root[data-infiniti-theme="dark"] { --glass-focus: #a5d3ff; }
+:is(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid var(--glass-focus);
+  outline-offset: 3px;
+}
+@media (forced-colors: active) {
+  :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 3px solid Highlight;
+  }
+  .theme-switch { border: 1px solid ButtonText; }
+  .shop-header, .admin-header, .article-header { backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
