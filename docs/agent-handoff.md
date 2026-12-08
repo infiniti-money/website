@@ -56,3 +56,10 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - Kiểm tra 6/6 ca bằng hàm JS tương đương trong môi trường thực thi; chưa chạy trực tiếp bộ Node 28 ca hoặc CI SHA mới. Không coi đây là nghiệm thu production.
 - Cấu hình wrangler.jsonc tại nhánh trả 404; chưa xác định SHA production, nguyên nhân gốc 404/401, review, backup/rollback. Chưa làm P3. Giữ draft.
 - Tiếp theo: chạy bộ Node, kiểm CI đúng head, tìm cấu hình deploy thực tế và phát triển P3 độc lập. Rollback: revert hai commit mã/test; không tác động D1/R2.
+
+## 08/12/2026 — 10:59, P3
+
+- Main 10c86b256e2f28ad98be77a15981dc419a3b0ff9; #35 phân kỳ 3 commit trước, 18 commit sau main, hai CI cũ đạt, chưa có review. Giữ #35 để đối chiếu, không force push.
+- Nhánh fix/p3-admin-trend-main-sync, PR #36 draft: lib/admin-metrics.mjs commit 3550b7fccf964496d1fb5f34a3b54942a17efce4; scripts/verify-catalog-admin.mjs commit 3c50bfbb6a1f3e79f9b793f00c87b2e1d4cd15f4, chuyển bản vá #35 và thêm hai assertion biên kỳ.
+- Đã mở PR kích hoạt CI; chưa xác minh kết quả trên head mới. P0 chưa xác định SHA production; wrangler.toml và wrangler.json tại main trả 404. Chưa nghiệm thu deploy, backup/rollback hoặc review.
+- Tiếp theo: kiểm CI đúng head #36, chạy bộ catalog-admin, đối chiếu #35 và chỉ giữ một ứng viên merge; tìm cấu hình deploy thực tế. Rollback: đóng #36 hoặc revert commit mã/test; không thay đổi D1/R2.
