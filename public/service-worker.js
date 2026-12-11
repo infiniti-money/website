@@ -15,7 +15,13 @@ self.addEventListener("install", event => {
 });
 self.addEventListener("activate", event => {
   event.waitUntil((async () => {
-    for (const key of await caches.keys()) if (key.startsWith(PREFIX) && key !== CACHE) await caches.delete(key);
+    // Dọn cache là best-effort; lỗi lưu trữ không được chặn kích hoạt.
+    let keys = [];
+    try { keys = await caches.keys(); } catch {}
+    for (const key of keys) {
+      if (!key.startsWith(PREFIX) || key === CACHE) continue;
+      try { await caches.delete(key); } catch {}
+    }
     await self.clients.claim();
   })());
 });
