@@ -54,10 +54,11 @@ jobs:
       - name: Test server catalog query
         run: node scripts/verify-server-catalog.mjs
 
-      - name: Test offline safety and backup rehearsal
-        run: |
-          node scripts/verify-pwa.mjs
-          node scripts/verify-backup-restore.mjs
+      - name: Test PWA offline safety
+        run: pnpm test:pwa
+
+      - name: Test backup rehearsal
+        run: node scripts/verify-backup-restore.mjs
 
       - name: Test full dataset admin report
         run: node scripts/verify-admin-report.mjs
