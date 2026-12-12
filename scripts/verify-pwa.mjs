@@ -37,3 +37,43 @@ await activate();
 assert.equal(claimed,2);
 assert.deepEqual(deleted,["infiniti-offline-v1","infiniti-offline-v0"]);
 console.log("PWA manifest, private route and offline response checks passed");
+
+ // Kiểm thử install độc lập: chỉ lưu HTML tĩnh hợp lệ, không gửi thông tin xác thực.
+const workerSource=readFileSync(new URL("../public/service-worker.js",import.meta.url),"utf8");
+async function checkInstall(response,{failPut=false,failOpen=false,expected=0}={}){
+  let install, pending, writes=0, attempts=0;
+  vm.runInNewContext(workerSource,{
+    self:{addEventListener:(name,fn)=>{if(name==="install")install=fn;}},
+    Response,
+    fetch:async(url,options)=>{
+      assert.equal(url,"/offline.html");
+      assert.equal(options.credentials,"omit");
+      assert.equal(options.redirect,"error");
+      return response;
+    },
+    caches:{open:async name=>{
+      assert.equal(name,"infiniti-offline-v2");
+      if(failOpen)throw Error("open unavailable");
+      return {put:async(key,value)=>{
+        attempts++;
+        assert.equal(key,"/offline.html");
+        assert.match(await value.text(),/INFINITI_OFFLINE_V1/);
+        if(failPut)throw Error("put unavailable");
+        writes++;
+      }};
+    }}
+  });
+  install({waitUntil:p=>{pending=p;}});
+  await pending;
+  assert.equal(writes,expected);
+  assert.equal(attempts,failPut?1:expected);
+}
+const marker="<!-- INFINITI_OFFLINE_V1 -->";
+const html={"Content-Type":"text/html"};
+await checkInstall(new Response(marker,{headers:html}),{expected:1});
+await checkInstall(new Response(marker,{status:503,headers:html}));
+await checkInstall(new Response(marker,{headers:{"Content-Type":"text/plain"}}));
+await checkInstall(new Response("<p>invalid</p>",{headers:html}));
+await checkInstall(new Response(marker,{headers:html}),{failPut:true});
+await checkInstall(new Response(marker,{headers:html}),{failOpen:true});
+console.log("PWA install: six regression scenarios passed");
