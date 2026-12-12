@@ -70,3 +70,11 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - Thực thi trực tiếp mã worker đã sửa với mock: 2 tình huống activate đạt, kiểm tra tiếp tục xóa cache sau lỗi và giữ cache hiện tại/cache ngoài phạm vi. Chưa chạy toàn bộ Node suite. Hai CI success trên head cũ 292b5f14105de043a9132310133a4a9cd581e0a5 không áp dụng cho head mới.
 - Đã đọc AGENTS, roadmap, bàn giao, PR mở và cấu hình Vite/Sites. Chọn P6 độc lập, tránh PR P3. Chưa xác minh issue mới, SHA production, review, backup/rollback hoặc smoke mới; giữ draft.
 - Tiếp theo: kiểm CI head cuối, chạy Node/Chromium, xác minh gate production. Rollback: revert hai commit mã/test trên nhánh PR, không tác động D1/R2.
+
+## 12/12/2026 — 19:00, P6/P7
+
+- PR #37, nhánh `fix/p6-offline-cache-failure-20261211`, base `10c86b256e2f28ad98be77a15981dc419a3b0ff9`, head trước sửa `7bf670ad4c78e3cf4c6a6e486d51de60fd794437`, draft, không xung đột. Không có issue mở theo truy vấn.
+- Commit `8c1b1876cd73bbab2abf35a37d24a80e822cbfdf` thêm sáu tình huống install; `7bf670ad4c78e3cf4c6a6e486d51de60fd794437` thêm test:pwa. Quality #168 và Local integration #106 success trên head trước sửa. Workflow Quality đã gọi script PWA trực tiếp; chưa đọc log từng ca.
+- Commit `a9b2eea8cc0649021edda089fdd3687c8b81b841`: `.github/workflows/quality.yml` dùng `pnpm test:pwa` và tách bước backup để truy vết riêng, không bỏ kiểm thử. Chưa xác minh CI mới hoặc chạy Node trực tiếp. SHA bàn giao xem lịch sử Git.
+- Đã đọc AGENTS, roadmap, worker, manifest, package, ba workflow và cấu hình hosting. Phân nhiệm logic PWA/QA/CI; chưa hoàn tất các vai trò còn lại. Chưa xác minh lịch chung, SHA production, smoke mới, review, backup/rollback production; giữ draft, không merge/deploy.
+- Tiếp theo: kiểm CI đúng head cuối và log PWA, xác minh gate production; chuyển P3 độc lập nếu bị chặn. Rollback: revert commit CI và bàn giao trên nhánh PR, không tác động D1/R2.
