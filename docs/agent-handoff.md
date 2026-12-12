@@ -56,3 +56,17 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - Kiểm tra 6/6 ca bằng hàm JS tương đương trong môi trường thực thi; chưa chạy trực tiếp bộ Node 28 ca hoặc CI SHA mới. Không coi đây là nghiệm thu production.
 - Cấu hình wrangler.jsonc tại nhánh trả 404; chưa xác định SHA production, nguyên nhân gốc 404/401, review, backup/rollback. Chưa làm P3. Giữ draft.
 - Tiếp theo: chạy bộ Node, kiểm CI đúng head, tìm cấu hình deploy thực tế và phát triển P3 độc lập. Rollback: revert hai commit mã/test; không tác động D1/R2.
+
+## 11/12/2026 — P6
+
+- Main `10c86b256e2f28ad98be77a15981dc419a3b0ff9`; PR #35/#36 mở; #36 có Quality và Local integration success trên head `0ef3e13a616b8b7498295343f4367121717efe40`. Không sửa tệp nghiệp vụ P3 đang mở.
+- P6 nhánh `fix/p6-offline-cache-failure-20261211`, [PR #37](https://github.com/infiniti-money/website/pull/37), commit mã/test `286b82c4e4e481bd6f3397adb4c2569909a215ff`: public/service-worker.js xử lý Cache Storage reject, scripts/verify-pwa.mjs thêm 4 assertion. Chạy trực tiếp nội dung worker từ commit với mock URL/Response/fetch/cache: 4/4 đạt; chưa chạy Node suite đầy đủ, chưa thấy CI cho commit mã tại thời điểm ghi. SHA bàn giao xem lịch sử Git.
+- Đã xác định cấu hình Vite, .openai/hosting.json và workflow production-smoke chỉ đọc. Chưa xác minh SHA production, smoke mới, review/branch protection và backup/rollback. Chưa merge/deploy. Không có issue mở theo truy vấn.
+- Tiếp theo: kiểm CI head cuối PR #37, chạy bộ PWA Node/Chromium; xác minh gate PR #36, phối hợp bàn giao tránh xung đột tệp docs; điều tra SHA production. Rollback: revert commit mã/test hoặc đóng PR draft; không tác động D1/R2.
+
+## 11/12/2026 — 17:00, P6
+
+- PR #37, nhánh `fix/p6-offline-cache-failure-20261211`: commit `980455f739427ea6a5d48ec4e6d1bb51b4fdf419` sửa public/service-worker.js để lỗi liệt kê/xóa cache không chặn clients.claim; chỉ xóa cache cũ thuộc prefix. Commit `c081722ad5f284c545696f5506fa907437ccc574` bổ sung hồi quy scripts/verify-pwa.mjs.
+- Thực thi trực tiếp mã worker đã sửa với mock: 2 tình huống activate đạt, kiểm tra tiếp tục xóa cache sau lỗi và giữ cache hiện tại/cache ngoài phạm vi. Chưa chạy toàn bộ Node suite. Hai CI success trên head cũ 292b5f14105de043a9132310133a4a9cd581e0a5 không áp dụng cho head mới.
+- Đã đọc AGENTS, roadmap, bàn giao, PR mở và cấu hình Vite/Sites. Chọn P6 độc lập, tránh PR P3. Chưa xác minh issue mới, SHA production, review, backup/rollback hoặc smoke mới; giữ draft.
+- Tiếp theo: kiểm CI head cuối, chạy Node/Chromium, xác minh gate production. Rollback: revert hai commit mã/test trên nhánh PR, không tác động D1/R2.

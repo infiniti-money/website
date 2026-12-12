@@ -15,7 +15,13 @@ self.addEventListener("install", event => {
 });
 self.addEventListener("activate", event => {
   event.waitUntil((async () => {
-    for (const key of await caches.keys()) if (key.startsWith(PREFIX) && key !== CACHE) await caches.delete(key);
+    // Dọn cache là best-effort; lỗi lưu trữ không được chặn kích hoạt.
+    let keys = [];
+    try { keys = await caches.keys(); } catch {}
+    for (const key of keys) {
+      if (!key.startsWith(PREFIX) || key === CACHE) continue;
+      try { await caches.delete(key); } catch {}
+    }
     await self.clients.claim();
   })());
 });
@@ -27,7 +33,9 @@ self.addEventListener("fetch", event => {
   event.respondWith((async () => {
     try { return await fetch(request); }
     catch {
-      const offline = await caches.match(OFFLINE, {cacheName:CACHE});
+      let offline;
+      try { offline = await caches.match(OFFLINE, {cacheName:CACHE}); }
+      catch { /* Cache Storage có thể bị chặn hoặc không khả dụng. */ }
       if(offline)return new Response(offline.body,{status:503,headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","X-Robots-Tag":"noindex"}});
       return new Response("Mất kết nối. Vui lòng thử lại khi có mạng.", {status:503,headers:{"Content-Type":"text/plain; charset=utf-8","Cache-Control":"no-store","X-Robots-Tag":"noindex"}});
     }
