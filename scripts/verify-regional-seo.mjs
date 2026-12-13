@@ -19,6 +19,7 @@ const cookie = login.headers
   .getSetCookie()
   .map((c) => c.split(";")[0])
   .join("; ");
+assert(cookie.trim(), "Preview login did not return a session cookie");
 const headers = { cookie, "Content-Type": "application/json", origin: base };
 let checks = 0;
 function pass(name) {
@@ -129,7 +130,7 @@ try {
     headers,
     body: JSON.stringify({ ...original, status: "draft" }),
   });
-  assert.equal(patch.status, 200, await patch.text());
+  assert.equal(patch.status, 200, "Không thể chuyển bài viết preview sang bản nháp");
   assert.equal(
     (await request("/bai-viet/" + partial.slug, { headers, redirect: "error" })).status,
     404,
