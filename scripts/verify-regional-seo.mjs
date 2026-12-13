@@ -126,6 +126,7 @@ const detail = (await (await get("/api/admin/posts/" + partial.id)).json())
 assert(detail.body && detail.area_key);
 pass("full article body loads separately behind owner authentication");
 const original = { ...detail, tags: JSON.parse(detail.tags) };
+let testFailure;
 try {
   const patch = await request("/api/admin/posts/" + partial.id, {
     method: "PATCH",
@@ -150,7 +151,11 @@ try {
   pass(
     "owner edits survive seeded reads and drafts disappear from sitemap and public routes",
   );
+} catch (error) {
+  testFailure = error;
+  throw error;
 } finally {
+  try {
   const restored = await request("/api/admin/posts/" + partial.id, {
     method: "PATCH",
     redirect: "error",
@@ -161,7 +166,13 @@ try {
   const verified = (await (await get("/api/admin/posts/" + partial.id)).json()).post;
   assert.equal(verified.status, detail.status, "Trạng thái sau phục hồi");
   assert.equal(verified.tags, detail.tags, "Tags sau phục hồi");
-  assert.equal(verified.body, detail.body, "Nội dung sau phục hồi");
+  assert(verified.body === detail.body, "Nội dung sau phục hồi không khớp");
+  } catch (restoreError) {
+    if (testFailure) {
+      throw new AggregateError([testFailure, restoreError], "Kiểm thử và phục hồi preview đều thất bại");
+    }
+    throw restoreError;
+  }
 }
 assert.equal(
   (await request("/gioi-thieu", { headers, redirect: "manual" })).status,
