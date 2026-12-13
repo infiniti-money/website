@@ -62,3 +62,10 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - Nhánh fix/p6-seo-preview-origin, PR #38, commit mã 3ff3db640da82e879c11c532ca9db5934f57ed39. Sửa scripts/verify-regional-seo.mjs: giới hạn origin loopback, chặn redirect GET/PATCH quản trị.
 - Đã đọc AGENTS.md, roadmap, bàn giao, package.json và PR mở #35–37; chọn việc độc lập với doanh thu/PWA. Chưa chạy Node/E2E/CI mới, chưa xác minh SHA production, cấu hình deploy, backup/rollback. Không merge/deploy.
 - Tiếp theo: kiểm thử URL không hợp lệ và redirect, chạy SEO local, xác minh CI đúng head và production smoke. Rollback: revert commit mã hoặc đóng PR chưa merge; không tác động D1/R2.
+
+## 13/12/2026 — 23:00, P6/P7
+
+- PR #38, nhánh fix/p6-seo-preview-origin: commit 7a0c66a4eb1041bbd1cd8aaf260341234cd20f1e, scripts/verify-regional-seo.mjs. Kiểm tra HTTP 200 khi phục hồi bài viết preview, đọc lại trạng thái/tags/body; chặn redirect ở hai GET còn lại; sửa bộ đếm PASS.
+- CI Quality và Local integration đều success trên head cũ 9fc45f012e494d99ba35912a777f0ed1d9f33cda (49124829197, 49124829227). Chưa chạy Node/E2E hoặc xác minh CI head mới. Không dùng CI cũ làm gate mới.
+- Đã đọc AGENTS.md, roadmap, main package.json, vite.config.ts: binding D1/R2 local placeholder; chưa xác minh cấu hình deploy production, SHA production, backup/rollback. PR #35–38 đang mở; chọn tiếp tục #38 để tránh trùng phạm vi. Không merge/deploy.
+- Tiếp theo: kiểm CI head mới, kiểm thử lỗi phục hồi và redirect trên preview cô lập; xác minh smoke production chỉ đọc. Rollback: revert commit mã trên nhánh PR; không thay đổi dữ liệu production.
