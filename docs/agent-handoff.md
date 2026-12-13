@@ -81,3 +81,11 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - PR #38, nhánh fix/p6-seo-preview-origin, commit mã `b1ac3ceee349f26ef4edae34a3762a89cd06ff90`: kiểm tra cookie phiên preview không rỗng; không đưa body phản hồi PATCH vào thông báo lỗi.
 - Đã đọc AGENTS.md, bàn giao và PR #38 (draft, mergeable, head trước sửa e6d363c). Chưa chạy Node/E2E hoặc xác minh CI mới; chưa xác minh production, backup/rollback. Không merge/deploy.
 - Tiếp theo: kiểm thử đăng nhập preview thiếu cookie và PATCH lỗi, xác minh CI đúng head. Rollback: revert commit mã trên nhánh PR; không tác động D1/R2.
+
+
+## 14/12/2026 — P6/P7: xác minh đăng nhập preview
+- Nhánh `fix/p6-seo-preview-origin`, PR #38, commit mã `418db79833a0cc672c7afe171ffe1b10550b172b`.
+- `scripts/verify-regional-seo.mjs`: kiểm tra HTTP đăng nhập và cấu trúc từng cookie, không in giá trị cookie.
+- Test: chưa chạy Node/E2E; cần xác minh mã HTTP thực tế của endpoint và CI head mới. Chưa nghiệm thu production.
+- Tiếp theo: kiểm thử đăng nhập, phân biệt lỗi chính và lỗi phục hồi; rà PR còn mở.
+- Rollback: revert commit mã trên nhánh phát triển, không force push. Không deploy.
