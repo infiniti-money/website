@@ -69,3 +69,9 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - CI Quality và Local integration đều success trên head cũ 9fc45f012e494d99ba35912a777f0ed1d9f33cda (49124829197, 49124829227). Chưa chạy Node/E2E hoặc xác minh CI head mới. Không dùng CI cũ làm gate mới.
 - Đã đọc AGENTS.md, roadmap, main package.json, vite.config.ts: binding D1/R2 local placeholder; chưa xác minh cấu hình deploy production, SHA production, backup/rollback. PR #35–38 đang mở; chọn tiếp tục #38 để tránh trùng phạm vi. Không merge/deploy.
 - Tiếp theo: kiểm CI head mới, kiểm thử lỗi phục hồi và redirect trên preview cô lập; xác minh smoke production chỉ đọc. Rollback: revert commit mã trên nhánh PR; không thay đổi dữ liệu production.
+
+## 14/12/2026 — 01:00, P6/P7
+
+- PR #38, nhánh fix/p6-seo-preview-origin, commit mã `083a77a47c7962b0cc37365b5d716817d77f0560`: scripts/verify-regional-seo.mjs dùng AbortSignal.timeout(15000) cho mọi HTTP request, giữ nguyên redirect policy.
+- CI Quality checks và Local integration checks success trên head trước sửa ea4fe2fb27913cf2d3caeb45200ac7ae5659d5ea. Đọc lại mã sau commit; chưa chạy Node/E2E hoặc CI head mới. PR #35–38 còn mở; chưa xác minh production SHA, backup/rollback hoặc smoke mới.
+- Tiếp theo: kiểm thử timeout/redirect trên preview cô lập, xác minh CI head mới; không merge/deploy khi thiếu gate. Rollback: revert commit mã trên nhánh PR; không tác động D1/R2.
