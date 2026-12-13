@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 const target = new URL(process.argv[2] || "http://127.0.0.1:5175");
 const base = target.origin;
+// Giới hạn thời gian mỗi yêu cầu để CI không treo vô hạn.
+const request = (path, options = {}) => fetch(base + path, {
+  ...options, signal: AbortSignal.timeout(15000),
+});
 assert(
   ["localhost", "127.0.0.1"].includes(target.hostname) &&
     ["http:", "https:"].includes(target.protocol) &&
@@ -8,7 +12,7 @@ assert(
     target.pathname === "/" && !target.search && !target.hash,
   "Local preview only.",
 );
-const login = await fetch(base + "/signin-with-chatgpt?return_to=/", {
+const login = await request("/signin-with-chatgpt?return_to=/", {
   redirect: "manual",
 });
 const cookie = login.headers
@@ -22,7 +26,7 @@ function pass(name) {
   console.log("PASS " + name);
 }
 async function get(path) {
-  const r = await fetch(base + path, { headers, redirect: "error" });
+  const r = await request(path, { headers, redirect: "error" });
   assert.equal(r.status, 200, path);
   return r;
 }
@@ -110,7 +114,7 @@ pass(
   "sitemap covers every published locality and robots excludes administration",
 );
 assert.equal(
-  (await fetch(base + "/api/admin/posts/" + partial.id, { redirect: "error" })).status,
+  (await request("/api/admin/posts/" + partial.id, { redirect: "error" })).status,
   401,
 );
 const detail = (await (await get("/api/admin/posts/" + partial.id)).json())
@@ -119,7 +123,7 @@ assert(detail.body && detail.area_key);
 pass("full article body loads separately behind owner authentication");
 const original = { ...detail, tags: JSON.parse(detail.tags) };
 try {
-  const patch = await fetch(base + "/api/admin/posts/" + partial.id, {
+  const patch = await request("/api/admin/posts/" + partial.id, {
     method: "PATCH",
     redirect: "error",
     headers,
@@ -127,7 +131,7 @@ try {
   });
   assert.equal(patch.status, 200, await patch.text());
   assert.equal(
-    (await fetch(base + "/bai-viet/" + partial.slug, { headers, redirect: "error" })).status,
+    (await request("/bai-viet/" + partial.slug, { headers, redirect: "error" })).status,
     404,
   );
   assert(
@@ -143,7 +147,7 @@ try {
     "owner edits survive seeded reads and drafts disappear from sitemap and public routes",
   );
 } finally {
-  const restored = await fetch(base + "/api/admin/posts/" + partial.id, {
+  const restored = await request("/api/admin/posts/" + partial.id, {
     method: "PATCH",
     redirect: "error",
     headers,
@@ -156,7 +160,7 @@ try {
   assert.equal(verified.body, detail.body, "Nội dung sau phục hồi");
 }
 assert.equal(
-  (await fetch(base + "/gioi-thieu", { headers, redirect: "manual" })).status,
+  (await request("/gioi-thieu", { headers, redirect: "manual" })).status,
   307,
 );
 pass("company introduction redirect still works with hundreds of posts");
