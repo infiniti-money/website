@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
-const base = process.argv[2] || "http://127.0.0.1:5175";
+const target = new URL(process.argv[2] || "http://127.0.0.1:5175");
+const base = target.origin;
 assert(
-  ["localhost", "127.0.0.1"].includes(new URL(base).hostname),
+  ["localhost", "127.0.0.1"].includes(target.hostname) &&
+    ["http:", "https:"].includes(target.protocol) &&
+    !target.username && !target.password &&
+    target.pathname === "/" && !target.search && !target.hash,
   "Local preview only.",
 );
 const login = await fetch(base + "/signin-with-chatgpt?return_to=/", {
@@ -18,7 +22,7 @@ function pass(name) {
   console.log("PASS " + name);
 }
 async function get(path) {
-  const r = await fetch(base + path, { headers });
+  const r = await fetch(base + path, { headers, redirect: "error" });
   assert.equal(r.status, 200, path);
   return r;
 }
@@ -117,6 +121,7 @@ const original = { ...detail, tags: JSON.parse(detail.tags) };
 try {
   const patch = await fetch(base + "/api/admin/posts/" + partial.id, {
     method: "PATCH",
+    redirect: "error",
     headers,
     body: JSON.stringify({ ...original, status: "draft" }),
   });
@@ -140,6 +145,7 @@ try {
 } finally {
   await fetch(base + "/api/admin/posts/" + partial.id, {
     method: "PATCH",
+    redirect: "error",
     headers,
     body: JSON.stringify(original),
   });
