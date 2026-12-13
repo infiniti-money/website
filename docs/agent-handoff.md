@@ -89,3 +89,11 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - Test: chưa chạy Node/E2E; cần xác minh mã HTTP thực tế của endpoint và CI head mới. Chưa nghiệm thu production.
 - Tiếp theo: kiểm thử đăng nhập, phân biệt lỗi chính và lỗi phục hồi; rà PR còn mở.
 - Rollback: revert commit mã trên nhánh phát triển, không force push. Không deploy.
+
+
+## 14/12/2026 — P6: phân biệt lỗi phục hồi
+- Nhánh `fix/p6-seo-preview-origin`, PR #38; commit mã: `7de308c0b2d012da37f1e7311c10bb4559e13e6a`.
+- `scripts/verify-regional-seo.mjs`: giữ cả lỗi chính và lỗi phục hồi bằng AggregateError; không in nội dung bài viết khi so sánh phục hồi thất bại.
+- Chưa chạy Node/E2E hoặc xác minh CI head mới. Chưa nghiệm thu production, không merge/deploy.
+- Tiếp theo: kiểm thử cả hai lỗi đồng thời, rà CI và các PR độc lập.
+- Rollback: revert commit mã trên nhánh phát triển, không tác động production.
