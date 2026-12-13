@@ -96,7 +96,7 @@ assert(xml.includes("<loc>https://infiniti-seller.supertulip11.chatgpt.site/san-
 const catalog=await (await get("/san-pham")).text();
 assert(!/<meta name="robots" content="noindex/.test(catalog));
 assert.match(await (await get("/san-pham?q=may+in")).text(),/<meta name="robots" content="noindex, follow"/);
-console.log("PASS catalog canonical and filtered noindex");
+pass("catalog canonical and filtered noindex");
 for (const p of regional) assert(xml.includes("/bai-viet/" + p.slug));
 assert(!xml.includes("/admin"));
 const robots = await (await get("/robots.txt")).text();
@@ -110,7 +110,7 @@ pass(
   "sitemap covers every published locality and robots excludes administration",
 );
 assert.equal(
-  (await fetch(base + "/api/admin/posts/" + partial.id)).status,
+  (await fetch(base + "/api/admin/posts/" + partial.id, { redirect: "error" })).status,
   401,
 );
 const detail = (await (await get("/api/admin/posts/" + partial.id)).json())
@@ -127,7 +127,7 @@ try {
   });
   assert.equal(patch.status, 200, await patch.text());
   assert.equal(
-    (await fetch(base + "/bai-viet/" + partial.slug, { headers })).status,
+    (await fetch(base + "/bai-viet/" + partial.slug, { headers, redirect: "error" })).status,
     404,
   );
   assert(
@@ -143,12 +143,17 @@ try {
     "owner edits survive seeded reads and drafts disappear from sitemap and public routes",
   );
 } finally {
-  await fetch(base + "/api/admin/posts/" + partial.id, {
+  const restored = await fetch(base + "/api/admin/posts/" + partial.id, {
     method: "PATCH",
     redirect: "error",
     headers,
     body: JSON.stringify(original),
   });
+  assert.equal(restored.status, 200, "Không thể phục hồi bài viết preview");
+  const verified = (await (await get("/api/admin/posts/" + partial.id)).json()).post;
+  assert.equal(verified.status, detail.status, "Trạng thái sau phục hồi");
+  assert.equal(verified.tags, detail.tags, "Tags sau phục hồi");
+  assert.equal(verified.body, detail.body, "Nội dung sau phục hồi");
 }
 assert.equal(
   (await fetch(base + "/gioi-thieu", { headers, redirect: "manual" })).status,
