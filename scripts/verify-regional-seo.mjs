@@ -15,11 +15,14 @@ assert(
 const login = await request("/signin-with-chatgpt?return_to=/", {
   redirect: "manual",
 });
-const cookie = login.headers
-  .getSetCookie()
-  .map((c) => c.split(";")[0])
-  .join("; ");
-assert(cookie.trim(), "Preview login did not return a session cookie");
+assert([200, 302, 303, 307, 308].includes(login.status), "Preview login failed");
+const cookiePairs = login.headers.getSetCookie().map((c) => c.split(";")[0].trim());
+assert(cookiePairs.length > 0 && cookiePairs.every((pair) => {
+  const separator = pair.indexOf("=");
+  return separator > 0 && /^[!#$%&\x27*+.^_`|~0-9A-Za-z-]+$/.test(pair.slice(0, separator)) &&
+    pair.slice(separator + 1).trim().length > 0;
+}), "Preview login did not return valid cookies");
+const cookie = cookiePairs.join("; ");
 const headers = { cookie, "Content-Type": "application/json", origin: base };
 let checks = 0;
 function pass(name) {
