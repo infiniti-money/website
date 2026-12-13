@@ -56,3 +56,9 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - Kiểm tra 6/6 ca bằng hàm JS tương đương trong môi trường thực thi; chưa chạy trực tiếp bộ Node 28 ca hoặc CI SHA mới. Không coi đây là nghiệm thu production.
 - Cấu hình wrangler.jsonc tại nhánh trả 404; chưa xác định SHA production, nguyên nhân gốc 404/401, review, backup/rollback. Chưa làm P3. Giữ draft.
 - Tiếp theo: chạy bộ Node, kiểm CI đúng head, tìm cấu hình deploy thực tế và phát triển P3 độc lập. Rollback: revert hai commit mã/test; không tác động D1/R2.
+
+## 13/12/2026 — 22:00, P6/P7
+
+- Nhánh fix/p6-seo-preview-origin, PR #38, commit mã 3ff3db640da82e879c11c532ca9db5934f57ed39. Sửa scripts/verify-regional-seo.mjs: giới hạn origin loopback, chặn redirect GET/PATCH quản trị.
+- Đã đọc AGENTS.md, roadmap, bàn giao, package.json và PR mở #35–37; chọn việc độc lập với doanh thu/PWA. Chưa chạy Node/E2E/CI mới, chưa xác minh SHA production, cấu hình deploy, backup/rollback. Không merge/deploy.
+- Tiếp theo: kiểm thử URL không hợp lệ và redirect, chạy SEO local, xác minh CI đúng head và production smoke. Rollback: revert commit mã hoặc đóng PR chưa merge; không tác động D1/R2.
