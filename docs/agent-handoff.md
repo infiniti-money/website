@@ -75,3 +75,9 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - PR #38, nhánh fix/p6-seo-preview-origin, commit mã `083a77a47c7962b0cc37365b5d716817d77f0560`: scripts/verify-regional-seo.mjs dùng AbortSignal.timeout(15000) cho mọi HTTP request, giữ nguyên redirect policy.
 - CI Quality checks và Local integration checks success trên head trước sửa ea4fe2fb27913cf2d3caeb45200ac7ae5659d5ea. Đọc lại mã sau commit; chưa chạy Node/E2E hoặc CI head mới. PR #35–38 còn mở; chưa xác minh production SHA, backup/rollback hoặc smoke mới.
 - Tiếp theo: kiểm thử timeout/redirect trên preview cô lập, xác minh CI head mới; không merge/deploy khi thiếu gate. Rollback: revert commit mã trên nhánh PR; không tác động D1/R2.
+
+## 14/12/2026 — 03:04, P6/P7
+
+- PR #38, nhánh fix/p6-seo-preview-origin, commit mã `b1ac3ceee349f26ef4edae34a3762a89cd06ff90`: kiểm tra cookie phiên preview không rỗng; không đưa body phản hồi PATCH vào thông báo lỗi.
+- Đã đọc AGENTS.md, bàn giao và PR #38 (draft, mergeable, head trước sửa e6d363c). Chưa chạy Node/E2E hoặc xác minh CI mới; chưa xác minh production, backup/rollback. Không merge/deploy.
+- Tiếp theo: kiểm thử đăng nhập preview thiếu cookie và PATCH lỗi, xác minh CI đúng head. Rollback: revert commit mã trên nhánh PR; không tác động D1/R2.
