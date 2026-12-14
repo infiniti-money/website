@@ -62,3 +62,11 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - PR #39, nhánh fix/p1-checkout-replay-overflow, base 10c86b256e2f28ad98be77a15981dc419a3b0ff9. Commit 149697973401baab272990813f66d6317f003f36 (lib/checkout-replay.mjs): từ chối tổng số lượng vượt số nguyên an toàn; c9dde0243f160ab11adb023693405b41a5d3c42e (scripts/verify-checkout-replay.mjs): thêm 3 ca hồi quy.
 - Đọc AGENTS.md, roadmap, PR #35–38 và workflow production smoke. Chọn checkout độc lập, không sửa các nhánh đang mở. Chưa chạy Node/build/E2E hoặc CI mới; chưa xác minh production SHA, backup/rollback hoặc smoke mới. Giữ draft.
 - Tiếp theo: chạy node scripts/verify-checkout-replay.mjs, kiểm CI đúng head, rà giới hạn số lượng ở API checkout; xác minh production smoke chỉ đọc. Rollback: revert hai commit trên nhánh hoặc đóng PR chưa merge; không tác động D1/R2.
+
+
+## 15/12/2026 — 04:00, P1/P7 (giờ Việt Nam)
+- PR #39, nhánh fix/p1-checkout-replay-overflow, base 10c86b256e2f28ad98be77a15981dc419a3b0ff9, head trước sửa d0f20ab43b1f53297dd2cedf861e2268a9bcd7a1. Đọc AGENTS.md, bàn giao và danh sách PR mở #35–39.
+- Commit e1b0bd60615ba6b82ab68a28e77905b1a667638e: lib/checkout-replay.mjs từ chối giỏ rỗng, ID rỗng/toàn khoảng trắng, phần tử null và thông tin khách hàng sai kiểu; tránh coi hai dữ liệu thiếu trường là cùng yêu cầu.
+- Commit bbab096117e7accb64ef68410487c198ad5f4594: scripts/verify-checkout-replay.mjs thêm 7 ca hồi quy, tổng 17 ca. Đã đọc lại hai tệp sau ghi; chưa chạy Node, build, E2E hay CI head mới. Chưa xác minh giới hạn số lượng tại API, cấu hình deploy, smoke production hoặc backup. Không merge/deploy.
+- Chọn tiếp tục PR #39 để tránh trùng phạm vi; giữ nguyên mã lỗi kỹ thuật hiện có. Tiếp theo chạy bộ kiểm thử Node, xác minh CI và hợp đồng API, chuyển P2/P3 nếu bị chặn. Khôi phục bằng revert các commit mới trên nhánh; không tác động D1/R2.
+- Liên kết: https://github.com/infiniti-money/website/pull/39 ; https://github.com/infiniti-money/website/actions .
