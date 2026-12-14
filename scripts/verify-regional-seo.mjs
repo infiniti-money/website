@@ -22,6 +22,9 @@ assert(cookiePairs.length > 0 && cookiePairs.every((pair) => {
   return separator > 0 && /^[!#$%&\x27*+.^_`|~0-9A-Za-z-]+$/.test(pair.slice(0, separator)) &&
     pair.slice(separator + 1).trim().length > 0;
 }), "Preview login did not return valid cookies");
+// Từ chối cookie trùng tên để tránh xác thực mơ hồ.
+assert.equal(new Set(cookiePairs.map((pair) => pair.slice(0, pair.indexOf("=")))).size,
+  cookiePairs.length, "Preview login returned duplicate cookie names");
 const cookie = cookiePairs.join("; ");
 const headers = { cookie, "Content-Type": "application/json", origin: base };
 let checks = 0;
