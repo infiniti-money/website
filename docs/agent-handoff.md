@@ -56,3 +56,9 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - Kiểm tra 6/6 ca bằng hàm JS tương đương trong môi trường thực thi; chưa chạy trực tiếp bộ Node 28 ca hoặc CI SHA mới. Không coi đây là nghiệm thu production.
 - Cấu hình wrangler.jsonc tại nhánh trả 404; chưa xác định SHA production, nguyên nhân gốc 404/401, review, backup/rollback. Chưa làm P3. Giữ draft.
 - Tiếp theo: chạy bộ Node, kiểm CI đúng head, tìm cấu hình deploy thực tế và phát triển P3 độc lập. Rollback: revert hai commit mã/test; không tác động D1/R2.
+
+
+## 14/12/2026 — 20:00, P1/P7
+- PR #39, nhánh fix/p1-checkout-replay-overflow, base 10c86b256e2f28ad98be77a15981dc419a3b0ff9. Commit 149697973401baab272990813f66d6317f003f36 (lib/checkout-replay.mjs): từ chối tổng số lượng vượt số nguyên an toàn; c9dde0243f160ab11adb023693405b41a5d3c42e (scripts/verify-checkout-replay.mjs): thêm 3 ca hồi quy.
+- Đọc AGENTS.md, roadmap, PR #35–38 và workflow production smoke. Chọn checkout độc lập, không sửa các nhánh đang mở. Chưa chạy Node/build/E2E hoặc CI mới; chưa xác minh production SHA, backup/rollback hoặc smoke mới. Giữ draft.
+- Tiếp theo: chạy node scripts/verify-checkout-replay.mjs, kiểm CI đúng head, rà giới hạn số lượng ở API checkout; xác minh production smoke chỉ đọc. Rollback: revert hai commit trên nhánh hoặc đóng PR chưa merge; không tác động D1/R2.
