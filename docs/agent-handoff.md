@@ -70,3 +70,10 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - Commit bbab096117e7accb64ef68410487c198ad5f4594: scripts/verify-checkout-replay.mjs thêm 7 ca hồi quy, tổng 17 ca. Đã đọc lại hai tệp sau ghi; chưa chạy Node, build, E2E hay CI head mới. Chưa xác minh giới hạn số lượng tại API, cấu hình deploy, smoke production hoặc backup. Không merge/deploy.
 - Chọn tiếp tục PR #39 để tránh trùng phạm vi; giữ nguyên mã lỗi kỹ thuật hiện có. Tiếp theo chạy bộ kiểm thử Node, xác minh CI và hợp đồng API, chuyển P2/P3 nếu bị chặn. Khôi phục bằng revert các commit mới trên nhánh; không tác động D1/R2.
 - Liên kết: https://github.com/infiniti-money/website/pull/39 ; https://github.com/infiniti-money/website/actions .
+
+
+## 15/12/2026 — 06:05 (giờ Việt Nam), P1/P7
+- PR #39, nhánh fix/p1-checkout-replay-overflow, base 10c86b256e2f28ad98be77a15981dc419a3b0ff9, head trước sửa 60b31ce7f6637cae9c4d13df75e865db196bd7b7. Đọc AGENTS.md, roadmap, package.json và bàn giao.
+- 57e4ee9949da5146989aee599495cca1d822f00a: lib/checkout-replay.mjs từ chối phương thức thanh toán thiếu, rỗng hoặc sai kiểu; không giới hạn danh sách phương thức khi chưa xác minh hợp đồng API. 95441fad7cd58c944efa3f4ca15b3dc64cff44d6: scripts/verify-checkout-replay.mjs thêm 5 ca hồi quy.
+- Kiểm thử nhanh: 6 ca riêng và 22 ca bộ hồi quy đạt trong môi trường JavaScript với hàm assert thay thế; chưa chạy Node nguyên bản, build, E2E hoặc CI mới. app/api/checkout/route.ts trả HTTP 404 khi đọc GitHub; chưa xác định đường dẫn API đúng. Chưa xác minh smoke production, backup, review hoặc cấu hình triển khai. Không merge/deploy.
+- Tiếp theo: xác định đường dẫn API thực tế, kiểm CI đúng head và chọn P2/P3 độc lập. Khôi phục bằng revert hai commit mã/test trên nhánh, không tác động dữ liệu. https://github.com/infiniti-money/website/pull/39 ; https://github.com/infiniti-money/website/actions .
