@@ -1,16 +1,31 @@
 import assert from "node:assert/strict";
-const base = process.argv[2] || "http://127.0.0.1:5175";
+const target = new URL(process.argv[2] || "http://127.0.0.1:5175");
+const base = target.origin;
+// Giới hạn thời gian mỗi yêu cầu để CI không treo vô hạn.
+const request = (path, options = {}) => fetch(base + path, {
+  ...options, signal: AbortSignal.timeout(15000),
+});
 assert(
-  ["localhost", "127.0.0.1"].includes(new URL(base).hostname),
+  ["localhost", "127.0.0.1"].includes(target.hostname) &&
+    ["http:", "https:"].includes(target.protocol) &&
+    !target.username && !target.password &&
+    target.pathname === "/" && !target.search && !target.hash,
   "Local preview only.",
 );
-const login = await fetch(base + "/signin-with-chatgpt?return_to=/", {
+const login = await request("/signin-with-chatgpt?return_to=/", {
   redirect: "manual",
 });
-const cookie = login.headers
-  .getSetCookie()
-  .map((c) => c.split(";")[0])
-  .join("; ");
+assert([200, 302, 303, 307, 308].includes(login.status), "Preview login failed");
+const cookiePairs = login.headers.getSetCookie().map((c) => c.split(";")[0].trim());
+assert(cookiePairs.length > 0 && cookiePairs.every((pair) => {
+  const separator = pair.indexOf("=");
+  return separator > 0 && /^[!#$%&\x27*+.^_`|~0-9A-Za-z-]+$/.test(pair.slice(0, separator)) &&
+    pair.slice(separator + 1).trim().length > 0;
+}), "Preview login did not return valid cookies");
+// Từ chối cookie trùng tên để tránh xác thực mơ hồ.
+assert.equal(new Set(cookiePairs.map((pair) => pair.slice(0, pair.indexOf("=")))).size,
+  cookiePairs.length, "Preview login returned duplicate cookie names");
+const cookie = cookiePairs.join("; ");
 const headers = { cookie, "Content-Type": "application/json", origin: base };
 let checks = 0;
 function pass(name) {
@@ -18,7 +33,7 @@ function pass(name) {
   console.log("PASS " + name);
 }
 async function get(path) {
-  const r = await fetch(base + path, { headers });
+  const r = await request(path, { headers, redirect: "error" });
   assert.equal(r.status, 200, path);
   return r;
 }
@@ -92,7 +107,7 @@ assert(xml.includes("<loc>https://infiniti-seller.supertulip11.chatgpt.site/san-
 const catalog=await (await get("/san-pham")).text();
 assert(!/<meta name="robots" content="noindex/.test(catalog));
 assert.match(await (await get("/san-pham?q=may+in")).text(),/<meta name="robots" content="noindex, follow"/);
-console.log("PASS catalog canonical and filtered noindex");
+pass("catalog canonical and filtered noindex");
 for (const p of regional) assert(xml.includes("/bai-viet/" + p.slug));
 assert(!xml.includes("/admin"));
 const robots = await (await get("/robots.txt")).text();
@@ -106,7 +121,7 @@ pass(
   "sitemap covers every published locality and robots excludes administration",
 );
 assert.equal(
-  (await fetch(base + "/api/admin/posts/" + partial.id)).status,
+  (await request("/api/admin/posts/" + partial.id, { redirect: "error" })).status,
   401,
 );
 const detail = (await (await get("/api/admin/posts/" + partial.id)).json())
@@ -114,15 +129,17 @@ const detail = (await (await get("/api/admin/posts/" + partial.id)).json())
 assert(detail.body && detail.area_key);
 pass("full article body loads separately behind owner authentication");
 const original = { ...detail, tags: JSON.parse(detail.tags) };
+let testFailure;
 try {
-  const patch = await fetch(base + "/api/admin/posts/" + partial.id, {
+  const patch = await request("/api/admin/posts/" + partial.id, {
     method: "PATCH",
+    redirect: "error",
     headers,
     body: JSON.stringify({ ...original, status: "draft" }),
   });
-  assert.equal(patch.status, 200, await patch.text());
+  assert.equal(patch.status, 200, "Không thể chuyển bài viết preview sang bản nháp");
   assert.equal(
-    (await fetch(base + "/bai-viet/" + partial.slug, { headers })).status,
+    (await request("/bai-viet/" + partial.slug, { headers, redirect: "error" })).status,
     404,
   );
   assert(
@@ -137,15 +154,31 @@ try {
   pass(
     "owner edits survive seeded reads and drafts disappear from sitemap and public routes",
   );
+} catch (error) {
+  testFailure = error;
+  throw error;
 } finally {
-  await fetch(base + "/api/admin/posts/" + partial.id, {
+  try {
+  const restored = await request("/api/admin/posts/" + partial.id, {
     method: "PATCH",
+    redirect: "error",
     headers,
     body: JSON.stringify(original),
   });
+  assert.equal(restored.status, 200, "Không thể phục hồi bài viết preview");
+  const verified = (await (await get("/api/admin/posts/" + partial.id)).json()).post;
+  assert.equal(verified.status, detail.status, "Trạng thái sau phục hồi");
+  assert.equal(verified.tags, detail.tags, "Tags sau phục hồi");
+  assert(verified.body === detail.body, "Nội dung sau phục hồi không khớp");
+  } catch (restoreError) {
+    if (testFailure) {
+      throw new AggregateError([testFailure, restoreError], "Kiểm thử và phục hồi preview đều thất bại");
+    }
+    throw restoreError;
+  }
 }
 assert.equal(
-  (await fetch(base + "/gioi-thieu", { headers, redirect: "manual" })).status,
+  (await request("/gioi-thieu", { headers, redirect: "manual" })).status,
   307,
 );
 pass("company introduction redirect still works with hundreds of posts");

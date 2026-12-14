@@ -56,3 +56,48 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - Kiểm tra 6/6 ca bằng hàm JS tương đương trong môi trường thực thi; chưa chạy trực tiếp bộ Node 28 ca hoặc CI SHA mới. Không coi đây là nghiệm thu production.
 - Cấu hình wrangler.jsonc tại nhánh trả 404; chưa xác định SHA production, nguyên nhân gốc 404/401, review, backup/rollback. Chưa làm P3. Giữ draft.
 - Tiếp theo: chạy bộ Node, kiểm CI đúng head, tìm cấu hình deploy thực tế và phát triển P3 độc lập. Rollback: revert hai commit mã/test; không tác động D1/R2.
+
+## 13/12/2026 — 22:00, P6/P7
+
+- Nhánh fix/p6-seo-preview-origin, PR #38, commit mã 3ff3db640da82e879c11c532ca9db5934f57ed39. Sửa scripts/verify-regional-seo.mjs: giới hạn origin loopback, chặn redirect GET/PATCH quản trị.
+- Đã đọc AGENTS.md, roadmap, bàn giao, package.json và PR mở #35–37; chọn việc độc lập với doanh thu/PWA. Chưa chạy Node/E2E/CI mới, chưa xác minh SHA production, cấu hình deploy, backup/rollback. Không merge/deploy.
+- Tiếp theo: kiểm thử URL không hợp lệ và redirect, chạy SEO local, xác minh CI đúng head và production smoke. Rollback: revert commit mã hoặc đóng PR chưa merge; không tác động D1/R2.
+
+## 13/12/2026 — 23:00, P6/P7
+
+- PR #38, nhánh fix/p6-seo-preview-origin: commit 7a0c66a4eb1041bbd1cd8aaf260341234cd20f1e, scripts/verify-regional-seo.mjs. Kiểm tra HTTP 200 khi phục hồi bài viết preview, đọc lại trạng thái/tags/body; chặn redirect ở hai GET còn lại; sửa bộ đếm PASS.
+- CI Quality và Local integration đều success trên head cũ 9fc45f012e494d99ba35912a777f0ed1d9f33cda (49124829197, 49124829227). Chưa chạy Node/E2E hoặc xác minh CI head mới. Không dùng CI cũ làm gate mới.
+- Đã đọc AGENTS.md, roadmap, main package.json, vite.config.ts: binding D1/R2 local placeholder; chưa xác minh cấu hình deploy production, SHA production, backup/rollback. PR #35–38 đang mở; chọn tiếp tục #38 để tránh trùng phạm vi. Không merge/deploy.
+- Tiếp theo: kiểm CI head mới, kiểm thử lỗi phục hồi và redirect trên preview cô lập; xác minh smoke production chỉ đọc. Rollback: revert commit mã trên nhánh PR; không thay đổi dữ liệu production.
+
+## 14/12/2026 — 01:00, P6/P7
+
+- PR #38, nhánh fix/p6-seo-preview-origin, commit mã `083a77a47c7962b0cc37365b5d716817d77f0560`: scripts/verify-regional-seo.mjs dùng AbortSignal.timeout(15000) cho mọi HTTP request, giữ nguyên redirect policy.
+- CI Quality checks và Local integration checks success trên head trước sửa ea4fe2fb27913cf2d3caeb45200ac7ae5659d5ea. Đọc lại mã sau commit; chưa chạy Node/E2E hoặc CI head mới. PR #35–38 còn mở; chưa xác minh production SHA, backup/rollback hoặc smoke mới.
+- Tiếp theo: kiểm thử timeout/redirect trên preview cô lập, xác minh CI head mới; không merge/deploy khi thiếu gate. Rollback: revert commit mã trên nhánh PR; không tác động D1/R2.
+
+## 14/12/2026 — 03:04, P6/P7
+
+- PR #38, nhánh fix/p6-seo-preview-origin, commit mã `b1ac3ceee349f26ef4edae34a3762a89cd06ff90`: kiểm tra cookie phiên preview không rỗng; không đưa body phản hồi PATCH vào thông báo lỗi.
+- Đã đọc AGENTS.md, bàn giao và PR #38 (draft, mergeable, head trước sửa e6d363c). Chưa chạy Node/E2E hoặc xác minh CI mới; chưa xác minh production, backup/rollback. Không merge/deploy.
+- Tiếp theo: kiểm thử đăng nhập preview thiếu cookie và PATCH lỗi, xác minh CI đúng head. Rollback: revert commit mã trên nhánh PR; không tác động D1/R2.
+
+
+## 14/12/2026 — P6/P7: xác minh đăng nhập preview
+- Nhánh `fix/p6-seo-preview-origin`, PR #38, commit mã `418db79833a0cc672c7afe171ffe1b10550b172b`.
+- `scripts/verify-regional-seo.mjs`: kiểm tra HTTP đăng nhập và cấu trúc từng cookie, không in giá trị cookie.
+- Test: chưa chạy Node/E2E; cần xác minh mã HTTP thực tế của endpoint và CI head mới. Chưa nghiệm thu production.
+- Tiếp theo: kiểm thử đăng nhập, phân biệt lỗi chính và lỗi phục hồi; rà PR còn mở.
+- Rollback: revert commit mã trên nhánh phát triển, không force push. Không deploy.
+
+
+## 14/12/2026 — P6: phân biệt lỗi phục hồi
+- Nhánh `fix/p6-seo-preview-origin`, PR #38; commit mã: `7de308c0b2d012da37f1e7311c10bb4559e13e6a`.
+- `scripts/verify-regional-seo.mjs`: giữ cả lỗi chính và lỗi phục hồi bằng AggregateError; không in nội dung bài viết khi so sánh phục hồi thất bại.
+- Chưa chạy Node/E2E hoặc xác minh CI head mới. Chưa nghiệm thu production, không merge/deploy.
+- Tiếp theo: kiểm thử cả hai lỗi đồng thời, rà CI và các PR độc lập.
+- Rollback: revert commit mã trên nhánh phát triển, không tác động production.
+
+## 14/12/2026 — P6/P7
+- PR #38, nhánh fix/p6-seo-preview-origin, commit mã 5fbef4313b93a732daed693e47d50715fda4d013: scripts/verify-regional-seo.mjs, từ chối cookie phiên trùng tên.
+- Chưa chạy Node/E2E/CI mới; chưa xác minh production. Tiếp theo: kiểm thử cookie trùng tên và CI, chuyển sang checkout độc lập. Rollback: revert commit mã trên nhánh, không tác động D1/R2.
