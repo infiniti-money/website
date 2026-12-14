@@ -97,3 +97,7 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - Chưa chạy Node/E2E hoặc xác minh CI head mới. Chưa nghiệm thu production, không merge/deploy.
 - Tiếp theo: kiểm thử cả hai lỗi đồng thời, rà CI và các PR độc lập.
 - Rollback: revert commit mã trên nhánh phát triển, không tác động production.
+
+## 14/12/2026 — P6/P7
+- PR #38, nhánh fix/p6-seo-preview-origin, commit mã 5fbef4313b93a732daed693e47d50715fda4d013: scripts/verify-regional-seo.mjs, từ chối cookie phiên trùng tên.
+- Chưa chạy Node/E2E/CI mới; chưa xác minh production. Tiếp theo: kiểm thử cookie trùng tên và CI, chuyển sang checkout độc lập. Rollback: revert commit mã trên nhánh, không tác động D1/R2.
