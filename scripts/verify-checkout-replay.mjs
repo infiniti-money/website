@@ -9,4 +9,10 @@ assert(!matchesCheckout(order,{...request,customer:{...request.customer,address:
 assert(!matchesCheckout(order,{...request,items:[{id:"a",quantity:1}]}));
 assert(!matchesCheckout({...order,items:"broken"},request));
 assert(!matchesCheckout({...order,customer:"null"},request));
-console.log("7 checkout replay identity checks passed");
+const huge=Number.MAX_SAFE_INTEGER;
+const overflow=[{id:"a",quantity:huge},{id:"a",quantity:1}];
+const hugeOrder={...order,items:JSON.stringify(overflow)};
+assert(!matchesCheckout(hugeOrder,{...request,items:overflow}));
+assert(!matchesCheckout(hugeOrder,{...request,items:[{id:"a",quantity:huge},{id:"a",quantity:2}]}));
+assert(matchesCheckout({...order,items:JSON.stringify([{id:"a",quantity:huge}])},{...request,items:[{id:"a",quantity:huge-1},{id:"a",quantity:1}]}));
+console.log("10 checkout replay identity checks passed");
