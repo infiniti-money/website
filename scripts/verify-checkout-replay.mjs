@@ -21,4 +21,7 @@ for(const items of [[],[{id:"",quantity:1}],[{id:"  ",quantity:1}],[null]]){
 for(const customer of [{},{name:1,phone:2,address:3},[]]){
   assert(!matchesCheckout({...order,customer:JSON.stringify(customer)},{...request,customer}));
 }
-console.log("17 ca kiểm thử đối chiếu checkout đạt");
+for(const method of [undefined,null,"","  ",123]){
+  assert(!matchesCheckout({...order,method},{...request,method}));
+}
+console.log("22 ca kiểm thử đối chiếu checkout đạt");
