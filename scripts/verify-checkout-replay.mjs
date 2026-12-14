@@ -15,4 +15,10 @@ const hugeOrder={...order,items:JSON.stringify(overflow)};
 assert(!matchesCheckout(hugeOrder,{...request,items:overflow}));
 assert(!matchesCheckout(hugeOrder,{...request,items:[{id:"a",quantity:huge},{id:"a",quantity:2}]}));
 assert(matchesCheckout({...order,items:JSON.stringify([{id:"a",quantity:huge}])},{...request,items:[{id:"a",quantity:huge-1},{id:"a",quantity:1}]}));
-console.log("10 checkout replay identity checks passed");
+for(const items of [[],[{id:"",quantity:1}],[{id:"  ",quantity:1}],[null]]){
+  assert(!matchesCheckout({...order,items:JSON.stringify(items)},{...request,items}));
+}
+for(const customer of [{},{name:1,phone:2,address:3},[]]){
+  assert(!matchesCheckout({...order,customer:JSON.stringify(customer)},{...request,customer}));
+}
+console.log("17 ca kiểm thử đối chiếu checkout đạt");
