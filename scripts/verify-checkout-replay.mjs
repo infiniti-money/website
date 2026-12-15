@@ -37,4 +37,10 @@ for(const item of [Object.create({id:"a",quantity:2}),Object.assign(Object.creat
   assert(!matchesCheckout(order,{...request,items:[item,{id:"b",quantity:1}]}));
 }
 assert(matchesCheckout(order,{...request,items:[Object.assign(Object.create(null),{id:"a",quantity:2}),{id:"b",quantity:1}]}));
-console.log("35 ca kiểm thử đối chiếu checkout đạt");
+
+// Yêu cầu và đơn hàng phải sở hữu các trường cấp cao.
+assert(!matchesCheckout(order,Object.create(request)));
+assert(!matchesCheckout(Object.create(order),request));
+assert(!matchesCheckout(order,Object.assign([],request)));
+assert(!matchesCheckout(Object.assign([],order),request));
+console.log("39 ca kiểm thử đối chiếu checkout đạt");
