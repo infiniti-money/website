@@ -77,3 +77,10 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - 57e4ee9949da5146989aee599495cca1d822f00a: lib/checkout-replay.mjs từ chối phương thức thanh toán thiếu, rỗng hoặc sai kiểu; không giới hạn danh sách phương thức khi chưa xác minh hợp đồng API. 95441fad7cd58c944efa3f4ca15b3dc64cff44d6: scripts/verify-checkout-replay.mjs thêm 5 ca hồi quy.
 - Kiểm thử nhanh: 6 ca riêng và 22 ca bộ hồi quy đạt trong môi trường JavaScript với hàm assert thay thế; chưa chạy Node nguyên bản, build, E2E hoặc CI mới. app/api/checkout/route.ts trả HTTP 404 khi đọc GitHub; chưa xác định đường dẫn API đúng. Chưa xác minh smoke production, backup, review hoặc cấu hình triển khai. Không merge/deploy.
 - Tiếp theo: xác định đường dẫn API thực tế, kiểm CI đúng head và chọn P2/P3 độc lập. Khôi phục bằng revert hai commit mã/test trên nhánh, không tác động dữ liệu. https://github.com/infiniti-money/website/pull/39 ; https://github.com/infiniti-money/website/actions .
+
+
+## 15/12/2026 — 19:57 (UTC+7), P1/P7
+- PR #39, nhánh fix/p1-checkout-replay-overflow, base 10c86b256e2f28ad98be77a15981dc419a3b0ff9, head trước sửa 481c80b10bd67bc3b8c04af82a8a90793880fc82. Đọc AGENTS.md, roadmap, bàn giao, mã và kiểm thử.
+- Bổ sung lịch sử lượt trước: 481c80b10bd67bc3b8c04af82a8a90793880fc82 từ chối trường khách hàng rỗng/toàn khoảng trắng. Lượt này 5beea0840c5f3c82c9dc6beaeb1f72caaf45d11a (lib/checkout-replay.mjs) yêu cầu trường thuộc chính đối tượng, tránh đối chiếu thuộc tính kế thừa; 4c494764b3df4f995c798dc8eac01c370e5910e5 (scripts/verify-checkout-replay.mjs) thêm 8 ca hồi quy.
+- Kiểm thử JavaScript với assert thay thế: 30/30 đạt; chưa chạy Node nguyên bản, build, E2E, CI mới. Chưa xác minh hợp đồng API, cấu hình deploy, smoke, backup/rollback production; giữ draft, không merge/deploy. Chọn tiếp tục PR hiện hữu để tránh trùng phạm vi.
+- Khôi phục: revert hai commit mã/test trên nhánh; không tác động D1/R2. Tiếp theo xác minh API và CI, chuyển P0/P3. https://github.com/infiniti-money/website/pull/39 ; https://github.com/infiniti-money/website/actions .
