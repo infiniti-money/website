@@ -47,3 +47,10 @@ for (const threshold of [NaN, Infinity, -1, 2.5]) {
   assert.deepEqual(lowStockProducts(products, threshold), lowStockProducts(products, 5));
 }
 assert.deepEqual(lowStockProducts(products, 0), []);
+
+// Kỳ lỗi không được mở rộng phạm vi báo cáo hoặc gây lỗi định dạng ngày.
+for (const days of [NaN, Infinity, -1, 2.5, Number.MAX_SAFE_INTEGER]) {
+  assert.deepEqual(summarizeOrders(orders, days, reportNow), {count:0,paid:0,pending:0,collected:0});
+}
+assert.deepEqual(summarizeOrders(orders, 7, new Date(NaN)), {count:0,paid:0,pending:0,collected:0});
+assert.deepEqual(lowStockProducts([...products, null, {...products[0],id:42}, {...products[0],id:" "}], 5), lowStockProducts(products, 5));
