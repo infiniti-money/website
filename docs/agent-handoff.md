@@ -56,3 +56,10 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - Kiểm tra 6/6 ca bằng hàm JS tương đương trong môi trường thực thi; chưa chạy trực tiếp bộ Node 28 ca hoặc CI SHA mới. Không coi đây là nghiệm thu production.
 - Cấu hình wrangler.jsonc tại nhánh trả 404; chưa xác định SHA production, nguyên nhân gốc 404/401, review, backup/rollback. Chưa làm P3. Giữ draft.
 - Tiếp theo: chạy bộ Node, kiểm CI đúng head, tìm cấu hình deploy thực tế và phát triển P3 độc lập. Rollback: revert hai commit mã/test; không tác động D1/R2.
+
+
+## 15/12/2026 — 08:02 (giờ Việt Nam), P2/P7
+- Đọc AGENTS.md, roadmap, bàn giao PR #39, danh sách PR mở #35–39 và CSS main. Chọn P2 độc lập để tránh trùng checkout/quản trị/PWA.
+- Nhánh fix/p2-glass-accessibility, base 10c86b256e2f28ad98be77a15981dc419a3b0ff9, commit be2ceb88a1a1567aec95b83600adb6d72e139a45: app/globals.css bổ sung nền đặc khi giảm trong suốt, tương phản cao, giảm chuyển động ảnh sản phẩm và focus-within tìm kiếm. PR #40 https://github.com/infiniti-money/website/pull/40 (nháp).
+- Chưa chạy Chromium, build, E2E hoặc CI head mới; wrangler.jsonc trả HTTP 404, chưa xác minh cấu hình triển khai, smoke, backup hoặc rollback production. PR #39 vẫn mở, head 4a7f056b6e2e28a3722d838cb4c0569a65c6a126. CI PR #39 tại thời điểm đọc: [{"name":"Quality checks","status":"completed","conclusion":"success"},{"name":"Local integration checks","status":"completed","conclusion":"success"}]. Chưa merge/deploy.
+- Tiếp theo: kiểm Chromium 390/1440 sáng/tối, reduced transparency/motion và forced colors; kiểm CI đúng SHA, tiếp tục P3/P0 độc lập. Khôi phục bằng revert commit CSS hoặc đóng PR chưa merge; không tác động D1/R2. https://github.com/infiniti-money/website/actions
