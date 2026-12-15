@@ -24,4 +24,12 @@ for(const customer of [{},{name:1,phone:2,address:3},[]]){
 for(const method of [undefined,null,"","  ",123]){
   assert(!matchesCheckout({...order,method},{...request,method}));
 }
-console.log("22 ca kiểm thử đối chiếu checkout đạt");
+for(const k of ["name","phone","address"]){
+  for(const value of ["","  "]){
+    const customer={...request.customer,[k]:value};
+    assert(!matchesCheckout({...order,customer:JSON.stringify(customer)},{...request,customer}));
+  }
+}
+assert(!matchesCheckout(order,{...request,customer:Object.create(request.customer)}));
+assert(!matchesCheckout(order,{...request,customer:Object.assign(Object.create({name:request.customer.name}),{phone:request.customer.phone,address:request.customer.address})}));
+console.log("30 ca kiểm thử đối chiếu checkout đạt");
