@@ -41,3 +41,9 @@ console.log("2 admin trend consistency assertions passed");
 const outside = [{...order,created_at:"2026-11-01T00:00:00Z"},order];
 assert.equal(dailyPaidTrend(outside,1,reportNow).reduce((sum,p)=>sum+p.total,0),summarizeOrders(outside,1,reportNow).collected);
 assert.equal(dailyPaidTrend(outside,1,reportNow)[0].total,100);
+
+// Ngưỡng lỗi không được làm biến mất cảnh báo tồn kho.
+for (const threshold of [NaN, Infinity, -1, 2.5]) {
+  assert.deepEqual(lowStockProducts(products, threshold), lowStockProducts(products, 5));
+}
+assert.deepEqual(lowStockProducts(products, 0), []);
