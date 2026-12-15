@@ -71,3 +71,10 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - scripts/verify-catalog-admin.mjs: thêm 5 assertion, commit 3bd4f5bdace377e856cd4b9bb9d13fdcbdf51e1f; chưa chạy Node/CI/build/E2E. PR: https://github.com/infiniti-money/website/pull/36 ; CI: https://github.com/infiniti-money/website/actions .
 - P0: ba đường dẫn app/api/auth/{login,logout,me}/route.ts trả NOT_FOUND (GitHub API 404); chưa xác định route thực tế hoặc cấu hình deploy. Chưa xác minh issue, CHANGELOG, backup/rollback production. Không merge/deploy.
 - Tiếp theo: chạy bộ Node, kiểm CI đúng head, xác minh giao diện quản trị và route API thực tế. Khôi phục bằng revert hai commit trên nhánh phát triển; không thay đổi D1/R2.
+
+## 16/12/2026 — 05:58 (UTC+7), P3/P7
+
+- PR #36: https://github.com/infiniti-money/website/pull/36 ; nhánh fix/p3-admin-trend-main-sync; base theo PR 10c86b256e2f28ad98be77a15981dc419a3b0ff9, head trước sửa e2176d484efa9900b161a7776fe8ad8249cb5213 (bản vá định danh tồn kho đã xác minh).
+- lib/admin-metrics.mjs: từ chối kỳ không nguyên, âm, vô hạn hoặc ngày ngoài miền Date; trả báo cáo rỗng thay vì mở rộng phạm vi hoặc ném lỗi. Commit f2ca122e32b9bba385eeb17b9e0e433cf9debb5b.
+- scripts/verify-catalog-admin.mjs: thêm 7 assertion cho kỳ lỗi và định danh tồn kho; commit 3bfdeff8676623c090f1cabc45f2c4c4aa68cba0. Chưa chạy Node, CI, build/E2E. CI: https://github.com/infiniti-money/website/actions .
+- Chưa xác minh cấu hình deploy, issue, roadmap, CHANGELOG hoặc backup/rollback production. Không merge/deploy. Tiếp theo: chạy bộ kiểm thử, xử lý tổng doanh thu vượt miền số an toàn và P0. Khôi phục bằng revert hai commit mới; không tác động D1/R2.
