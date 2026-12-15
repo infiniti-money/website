@@ -63,3 +63,11 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - Nhánh fix/p3-admin-trend-main-sync, PR #36 draft: lib/admin-metrics.mjs commit 3550b7fccf964496d1fb5f34a3b54942a17efce4; scripts/verify-catalog-admin.mjs commit 3c50bfbb6a1f3e79f9b793f00c87b2e1d4cd15f4, chuyển bản vá #35 và thêm hai assertion biên kỳ.
 - Đã mở PR kích hoạt CI; chưa xác minh kết quả trên head mới. P0 chưa xác định SHA production; wrangler.toml và wrangler.json tại main trả 404. Chưa nghiệm thu deploy, backup/rollback hoặc review.
 - Tiếp theo: kiểm CI đúng head #36, chạy bộ catalog-admin, đối chiếu #35 và chỉ giữ một ứng viên merge; tìm cấu hình deploy thực tế. Rollback: đóng #36 hoặc revert commit mã/test; không thay đổi D1/R2.
+
+## 16/12/2026 — 02:55 (UTC+7), P3/P7
+
+- PR #36, nhánh fix/p3-admin-trend-main-sync; base theo PR 10c86b256e2f28ad98be77a15981dc419a3b0ff9, head trước sửa 0ef3e13a616b8b7498295343f4367121717efe40.
+- lib/admin-metrics.mjs: ngưỡng tồn kho không hợp lệ dùng mặc định 5 thay vì mất cảnh báo; commit 4878440b5086130aa668b567f7ccfc6412ad34e0. Kiểm tra JS trực tiếp 7/7 đạt.
+- scripts/verify-catalog-admin.mjs: thêm 5 assertion, commit 3bd4f5bdace377e856cd4b9bb9d13fdcbdf51e1f; chưa chạy Node/CI/build/E2E. PR: https://github.com/infiniti-money/website/pull/36 ; CI: https://github.com/infiniti-money/website/actions .
+- P0: ba đường dẫn app/api/auth/{login,logout,me}/route.ts trả NOT_FOUND (GitHub API 404); chưa xác định route thực tế hoặc cấu hình deploy. Chưa xác minh issue, CHANGELOG, backup/rollback production. Không merge/deploy.
+- Tiếp theo: chạy bộ Node, kiểm CI đúng head, xác minh giao diện quản trị và route API thực tế. Khôi phục bằng revert hai commit trên nhánh phát triển; không thay đổi D1/R2.
