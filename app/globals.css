@@ -4962,3 +4962,25 @@ body,.article-site,.admin-main,.admin-shell { background:var(--glass-soft); colo
   .admin-search:focus-within { outline-color: Highlight; }
   .product-tabs > button.active { border-bottom: 2px solid Highlight; }
 }
+
+/* P2/P3: biểu mẫu dễ đọc, không tràn ngang khi nhập trên điện thoại. */
+.shop-form :is(fieldset, label, .form-grid) { min-width: 0; }
+.shop-form :is(input, select, textarea) { box-sizing: border-box; max-width: 100%; }
+@media (max-width: 520px) {
+  .shop-form :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+    font-size: 16px;
+    min-height: 44px;
+  }
+  .shop-form .form-grid, .shop-form .form-grid.three {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dialog.drawer > div {
+    padding-bottom: max(22px, env(safe-area-inset-bottom, 0px));
+  }
+}
+@media (forced-colors: active) {
+  .shop-form :is(input, select, textarea):focus-visible {
+    outline: 3px solid Highlight;
+    box-shadow: none;
+  }
+}
