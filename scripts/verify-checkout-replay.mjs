@@ -32,4 +32,9 @@ for(const k of ["name","phone","address"]){
 }
 assert(!matchesCheckout(order,{...request,customer:Object.create(request.customer)}));
 assert(!matchesCheckout(order,{...request,customer:Object.assign(Object.create({name:request.customer.name}),{phone:request.customer.phone,address:request.customer.address})}));
-console.log("30 ca kiểm thử đối chiếu checkout đạt");
+// Dòng giỏ hàng phải chứa ID và số lượng của chính đối tượng.
+for(const item of [Object.create({id:"a",quantity:2}),Object.assign(Object.create({id:"a"}),{quantity:2}),Object.assign(Object.create({quantity:2}),{id:"a"}),Object.assign([],{id:"a",quantity:2})]){
+  assert(!matchesCheckout(order,{...request,items:[item,{id:"b",quantity:1}]}));
+}
+assert(matchesCheckout(order,{...request,items:[Object.assign(Object.create(null),{id:"a",quantity:2}),{id:"b",quantity:1}]}));
+console.log("35 ca kiểm thử đối chiếu checkout đạt");
