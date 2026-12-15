@@ -84,3 +84,9 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - Bổ sung lịch sử lượt trước: 481c80b10bd67bc3b8c04af82a8a90793880fc82 từ chối trường khách hàng rỗng/toàn khoảng trắng. Lượt này 5beea0840c5f3c82c9dc6beaeb1f72caaf45d11a (lib/checkout-replay.mjs) yêu cầu trường thuộc chính đối tượng, tránh đối chiếu thuộc tính kế thừa; 4c494764b3df4f995c798dc8eac01c370e5910e5 (scripts/verify-checkout-replay.mjs) thêm 8 ca hồi quy.
 - Kiểm thử JavaScript với assert thay thế: 30/30 đạt; chưa chạy Node nguyên bản, build, E2E, CI mới. Chưa xác minh hợp đồng API, cấu hình deploy, smoke, backup/rollback production; giữ draft, không merge/deploy. Chọn tiếp tục PR hiện hữu để tránh trùng phạm vi.
 - Khôi phục: revert hai commit mã/test trên nhánh; không tác động D1/R2. Tiếp theo xác minh API và CI, chuyển P0/P3. https://github.com/infiniti-money/website/pull/39 ; https://github.com/infiniti-money/website/actions .
+
+
+## 15/12/2026 — 21:00 (UTC+7), P1/P7
+- PR #39, base 10c86b256e2f28ad98be77a15981dc419a3b0ff9, head trước sửa 63f883e92cd7eb6e6e18229a4ace270fbc71e5d7, nhánh fix/p1-checkout-replay-overflow. Đọc AGENTS.md, roadmap, bàn giao, package.json và mã/test.
+- fd496e0e0a90fca5c3ee1cfee41dc3a7913d9a73: lib/checkout-replay.mjs từ chối dòng giỏ hàng dạng mảng hoặc có ID/số lượng kế thừa; 20bf83a3d6436498dddc10c2f826c306100c2784: scripts/verify-checkout-replay.mjs thêm 5 ca, gồm đối tượng không có prototype hợp lệ. Đã đọc lại hai blob sau ghi; chưa chạy Node, CI, build, E2E.
+- Chọn tiếp tục PR hiện hữu để tránh trùng phạm vi; chưa xác minh API thực tế, issue, cấu hình deploy, smoke hoặc backup/rollback. Chưa làm P0/P3 và CHANGELOG. Giữ draft, không merge/deploy. Khôi phục bằng revert hai commit mã/test trên nhánh; không tác động D1/R2. Tiếp theo chạy bộ Node và chuyển P0/P3. https://github.com/infiniti-money/website/pull/39 ; https://github.com/infiniti-money/website/actions .
