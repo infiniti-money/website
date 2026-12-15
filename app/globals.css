@@ -4938,3 +4938,27 @@ body,.article-site,.admin-main,.admin-shell { background:var(--glass-soft); colo
 @media (forced-colors: active) {
   .search-box:focus-within { outline-color: Highlight; }
 }
+
+/* P2/P3: thao tác tìm kiếm quản trị và tab sản phẩm trên màn hình hẹp. */
+.admin-search {
+  background: var(--glass-panel);
+  color: var(--glass-muted);
+  border-color: var(--glass-border);
+  min-width: 0;
+}
+.admin-search:focus-within {
+  outline: 3px solid var(--glass-focus);
+  outline-offset: 2px;
+}
+.admin-search input { min-width: 0; }
+@media (max-width: 768px) {
+  .admin-search input { font-size: 16px; min-height: 44px; }
+  .product-tabs { scrollbar-width: auto; padding: 4px; }
+  .product-tabs > button { flex-shrink: 0; min-height: 44px; font-size: 14px; }
+  .dialog-head h2 { min-width: 0; overflow-wrap: anywhere; }
+  .dialog-head > button { flex-shrink: 0; min-width: 44px; min-height: 44px; }
+}
+@media (forced-colors: active) {
+  .admin-search:focus-within { outline-color: Highlight; }
+  .product-tabs > button.active { border-bottom: 2px solid Highlight; }
+}
