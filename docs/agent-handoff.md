@@ -73,3 +73,8 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - PR #40, nhánh fix/p2-glass-accessibility, base main 10c86b256e2f28ad98be77a15981dc419a3b0ff9, head trước sửa 1164ac73c3002a217729a49728beeeb7aa5d870b. Commit 8e92741fd31d118bfd62395c274fe345cb825a96: app/globals.css sửa biểu mẫu mobile từ cỡ chữ 12px lên 16px, vùng chạm 44px (trừ checkbox/radio), lưới một cột ở 520px, giới hạn chiều rộng và vùng an toàn đáy drawer, focus tương phản cao.
 - Đã đọc lại CSS sau ghi và đối chiếu toàn bộ nội dung: khớp. Chưa chạy build, Chromium, E2E, CI mới; chưa xác minh cấu hình deploy, smoke, backup/rollback production. PR #39 head 4a7f056b6e2e28a3722d838cb4c0569a65c6a126; chưa xác minh CI lượt này. Không merge/deploy.
 - Tiếp theo: kiểm biểu mẫu 390/1440px, Safari iOS, forced-colors; tiếp tục P0/P3 độc lập. Khôi phục bằng revert commit CSS trên nhánh PR, không tác động D1/R2. https://github.com/infiniti-money/website/pull/40 — https://github.com/infiniti-money/website/actions
+
+## 17/12/2026 — 23:57 (UTC+7), P2/P5
+- PR #40, nhánh fix/p2-glass-accessibility. Commit c9cbde4970549f40d3e3c9ddf6b7f17811308691: app/globals.css cải thiện vùng an toàn, cuộn hộp tư vấn, tương phản và vùng chạm. Blob nền a47214242fa2ac48ab9a90710520aff1a8f43fc6; chưa xác minh SHA HEAD nền.
+- Đã đọc AGENTS.md, roadmap và CSS; chưa chạy build, Chromium, WebKit, E2E hoặc CI mới. Chưa xác minh production, không merge/deploy.
+- Tiếp theo: kiểm màn hình hẹp và chiều cao thấp, sáng/tối, CI đúng SHA; tiếp tục P0/P4 độc lập. Khôi phục bằng revert commit CSS. https://github.com/infiniti-money/website/pull/40 — https://github.com/infiniti-money/website/actions
