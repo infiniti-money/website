@@ -17,11 +17,11 @@ assert.equal(clampPage(9,0,24),1);
 const order = {id:"a",created_at:"2026-12-01T17:00:00Z",status:"completed",payment_status:"paid",total:100};
 const orders = [order,order,{...order,id:"b",created_at:"2026-12-01T16:59:59Z"},{...order,id:"c",status:"cancelled"},{...order,id:"d",status:"pending",payment_status:"unpaid"},{...order,id:"e",created_at:"not-a-date"},{...order,id:"f",created_at:"2026-12-02T00:00:00",total:500}];
 assert.deepEqual(summarizeOrders(orders,1,new Date("2026-12-02T03:00:00Z")),{count:3,paid:1,pending:1,collected:100});
-assert.deepEqual(summarizeOrders([order,{...order,id:"bad",total:-5}],0),{count:2,paid:2,pending:0,collected:100});
+assert.throws(()=>summarizeOrders([order,{...order,id:"bad",total:-5}],0), RangeError);
 const csv = reportCsv({count:3,paid:1,pending:1,collected:100},7);
 assert(csv.startsWith("\uFEFF"));
 assert(csv.includes("7 ngày,3,1,1,100\r\n"));
-assert(reportCsv({count:NaN,paid:-1,pending:1,collected:Infinity},0).includes("Tất cả,0,0,1,0"));
+assert.throws(()=>reportCsv({count:NaN,paid:-1,pending:1,collected:Infinity},0), RangeError);
 console.log("12 catalog and admin regression assertions passed");
 
 const trend=dailyPaidTrend(orders,7,new Date("2026-12-02T03:00:00Z"));
@@ -31,7 +31,7 @@ assert.deepEqual(lowStockProducts([...products,{...products[0],id:"hidden",stock
 console.log("3 additional trend and stock checks passed");
 
 // Biểu đồ và tổng hợp phải chọn cùng bản ghi đầu tiên hợp lệ theo kỳ.
-const duplicateOrders = [{...order,status:"cancelled"},order,{...order,id:"b",payment_status:"unpaid"},{...order,id:"b"},{...order,id:"c",total:-1},{...order,id:"c"},{...order,id:"d"}];
+const duplicateOrders = [{...order,status:"cancelled"},order,{...order,id:"b",payment_status:"unpaid"},{...order,id:"b"},{...order,id:"c",total:0},{...order,id:"c"},{...order,id:"d"}];
 const reportNow = new Date("2026-12-02T03:00:00Z");
 assert.equal(dailyPaidTrend(duplicateOrders,7,reportNow).reduce((sum,p)=>sum+p.total,0),100);
 assert.equal(dailyPaidTrend(duplicateOrders,7,reportNow).reduce((sum,p)=>sum+p.total,0),summarizeOrders(duplicateOrders,7,reportNow).collected);
@@ -54,3 +54,9 @@ for (const days of [NaN, Infinity, -1, 2.5, Number.MAX_SAFE_INTEGER]) {
 }
 assert.deepEqual(summarizeOrders(orders, 7, new Date(NaN)), {count:0,paid:0,pending:0,collected:0});
 assert.deepEqual(lowStockProducts([...products, null, {...products[0],id:42}, {...products[0],id:" "}], 5), lowStockProducts(products, 5));
+
+// Dữ liệu doanh thu lỗi phải bị từ chối, không được âm thầm sửa thành 0.
+assert.throws(()=>dailyPaidTrend([{...order,total:-1}],7,reportNow), RangeError);
+for (const days of [14,90,366]) assert.equal(dailyPaidTrend(orders,days,reportNow).length,days);
+assert.deepEqual(dailyPaidTrend(orders,367,reportNow),[]);
+assert.throws(()=>reportCsv({count:3,paid:2,pending:2,collected:100},7),RangeError);
