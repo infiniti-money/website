@@ -43,4 +43,11 @@ assert(!matchesCheckout(order,Object.create(request)));
 assert(!matchesCheckout(Object.create(order),request));
 assert(!matchesCheckout(order,Object.assign([],request)));
 assert(!matchesCheckout(Object.assign([],order),request));
-console.log("39 ca kiểm thử đối chiếu checkout đạt");
+
+// Tổng số lượng giữa các ID khác nhau không được tràn.
+const crossOverflow=[{id:"a",quantity:huge},{id:"b",quantity:1}];
+assert(!matchesCheckout({...order,items:JSON.stringify(crossOverflow)},{...request,items:crossOverflow}));
+const crossSafe=[{id:"a",quantity:huge-1},{id:"b",quantity:1}];
+assert(matchesCheckout({...order,items:JSON.stringify(crossSafe)},{...request,items:crossSafe}));
+
+console.log("41 ca kiểm thử đối chiếu checkout đạt");
