@@ -289,6 +289,9 @@ export default function Admin({
       if(!r.ok)throw Error("report");
       const value=await r.json() as NonNullable<typeof remoteReport>;
       if(value.days!==reportDays||!value.report||!Array.isArray(value.trend))throw Error("report");
+      // Không hiển thị hoặc xuất số liệu sai hợp đồng báo cáo.
+      reportCsv(value.report, reportDays);
+      if(value.trend.length>366||!value.trend.every(p=>p&&typeof p.day==="string"&&Number.isSafeInteger(p.total)&&p.total>=0))throw Error("report");
       if(!controller.signal.aborted)setRemoteReport(value);
     }).catch(()=>{if(!controller.signal.aborted)setReportError(true);});
     return ()=>controller.abort();
@@ -301,14 +304,22 @@ export default function Admin({
   const lowStockCount=Number(data?.productSummary?.["low"+stockThreshold]||0);
   const peak = Math.max(1,...trend.map(p=>p.total));
   function downloadReport() {
-    const url = URL.createObjectURL(new Blob([reportCsv(report, reportDays)], {type:"text/csv;charset=utf-8"}));
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "infiniti-bao-cao-don-hang.csv";
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    if (!reportReady) return;
+    try {
+      const url = URL.createObjectURL(new Blob([reportCsv(report, reportDays)], {type:"text/csv;charset=utf-8"}));
+      const link = document.createElement("a");
+      try {
+        link.href = url;
+        link.download = "infiniti-bao-cao-don-hang.csv";
+        document.body.appendChild(link);
+        link.click();
+      } finally {
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+    } catch {
+      toast.error("Không thể xuất báo cáo. Vui lòng tải lại dữ liệu và thử lại.");
+    }
   }
   function changeTab(t: string) {
     const path =
