@@ -5000,3 +5000,21 @@ body,.article-site,.admin-main,.admin-shell { background:var(--glass-soft); colo
   .order-card > div, .order-card > p { flex-wrap: wrap; }
   .order-card > p, .order-card > small, .order-card > footer { font-size: 13px; }
 }
+
+/* P2/P5: hỗ trợ vùng an toàn và cuộn nội dung tư vấn trên điện thoại. */
+.chat-pop > p, .chat-pop > small { color: var(--glass-muted); font-size: 13px; }
+.quick-panel > button { color: var(--glass-text); border-color: var(--glass-border); min-height: 44px; font-size: 14px; text-align: left; }
+.chat-pop .btn { min-height: 44px; }
+@media (max-width: 768px) {
+  .chat-fab { right: calc(15px + env(safe-area-inset-right, 0px)); bottom: calc(15px + env(safe-area-inset-bottom, 0px)); min-width: 44px; min-height: 44px; }
+  .chat-pop {
+    box-sizing: border-box;
+    right: calc(15px + env(safe-area-inset-right, 0px));
+    bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+    width: min(310px, calc(100% - 30px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
+    max-height: calc(100vh - 90px);
+    max-height: max(0px, calc(100dvh - 90px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)));
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+  }
+}
