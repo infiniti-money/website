@@ -86,3 +86,11 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - lib/admin-metrics.mjs: chặn xuất CSV khi số đơn đã thanh toán và chờ xử lý vượt tổng số đơn; dùng phép trừ tránh tràn. Commit f26a135ac8996a72bda241ed1391315f5e44dfed; blob 145c56c995878efd147c0b4171d9e9d8f817bcad.
 - Đối chiếu logic điều kiện 5/5 ca trong JS; chưa chạy module Node, build, E2E hoặc CI. CI: https://github.com/infiniti-money/website/actions .
 - Chưa xác minh issue, roadmap, cấu hình triển khai, CHANGELOG hoặc xử lý ngoại lệ Dashboard. Không merge/deploy. Tiếp theo: xử lý ngoại lệ Dashboard, kiểm thử hồi quy, chuyển P0/P4 độc lập. Khôi phục: revert f26a135 trên nhánh phát triển; không tác động D1/R2.
+
+
+## 17/12/2026 — 09:04 (UTC+7), P3/P7
+
+- PR #36: https://github.com/infiniti-money/website/pull/36 ; nhánh fix/p3-admin-trend-main-sync; blob nền 38d4d49bc8271f3dd1dcdee9337257aa34f5e62a; commit mã 61f88e5998416845f200d53ce68a13748471b6d1.
+- lib/admin-metrics.mjs: biểu đồ hỗ trợ kỳ 1–366 ngày; kỳ 0 hoặc ngoài giới hạn trả mảng rỗng thay vì ngầm dùng 7 ngày. Giới hạn nhằm bảo vệ bộ nhớ; chưa xác minh giao diện xử lý kỳ tất cả.
+- Chưa chạy Node, build, E2E, CI; chưa xác minh HEAD main, issue, cấu hình triển khai và CHANGELOG. CI: https://github.com/infiniti-money/website/actions . Không merge/deploy.
+- Tiếp theo: kiểm thử hồi quy kỳ 14/90/366/367, xử lý kỳ tất cả tại Dashboard và chuyển P0/P1. Khôi phục: revert commit mã trên nhánh phát triển; không tác động D1/R2.
