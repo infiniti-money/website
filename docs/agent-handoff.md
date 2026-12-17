@@ -56,3 +56,25 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - Kiểm tra 6/6 ca bằng hàm JS tương đương trong môi trường thực thi; chưa chạy trực tiếp bộ Node 28 ca hoặc CI SHA mới. Không coi đây là nghiệm thu production.
 - Cấu hình wrangler.jsonc tại nhánh trả 404; chưa xác định SHA production, nguyên nhân gốc 404/401, review, backup/rollback. Chưa làm P3. Giữ draft.
 - Tiếp theo: chạy bộ Node, kiểm CI đúng head, tìm cấu hình deploy thực tế và phát triển P3 độc lập. Rollback: revert hai commit mã/test; không tác động D1/R2.
+
+
+## 15/12/2026 — 08:02 (giờ Việt Nam), P2/P7
+- Đọc AGENTS.md, roadmap, bàn giao PR #39, danh sách PR mở #35–39 và CSS main. Chọn P2 độc lập để tránh trùng checkout/quản trị/PWA.
+- Nhánh fix/p2-glass-accessibility, base 10c86b256e2f28ad98be77a15981dc419a3b0ff9, commit be2ceb88a1a1567aec95b83600adb6d72e139a45: app/globals.css bổ sung nền đặc khi giảm trong suốt, tương phản cao, giảm chuyển động ảnh sản phẩm và focus-within tìm kiếm. PR #40 https://github.com/infiniti-money/website/pull/40 (nháp).
+- Chưa chạy Chromium, build, E2E hoặc CI head mới; wrangler.jsonc trả HTTP 404, chưa xác minh cấu hình triển khai, smoke, backup hoặc rollback production. PR #39 vẫn mở, head 4a7f056b6e2e28a3722d838cb4c0569a65c6a126. CI PR #39 tại thời điểm đọc: [{"name":"Quality checks","status":"completed","conclusion":"success"},{"name":"Local integration checks","status":"completed","conclusion":"success"}]. Chưa merge/deploy.
+- Tiếp theo: kiểm Chromium 390/1440 sáng/tối, reduced transparency/motion và forced colors; kiểm CI đúng SHA, tiếp tục P3/P0 độc lập. Khôi phục bằng revert commit CSS hoặc đóng PR chưa merge; không tác động D1/R2. https://github.com/infiniti-money/website/actions
+
+## 15/12/2026 — 11:00 (giờ Việt Nam), P2/P3
+- PR #40, nhánh fix/p2-glass-accessibility, head trước sửa 8384a208d6ef34f579df936f3e25d6d904851cde; base main theo PR 10c86b256e2f28ad98be77a15981dc419a3b0ff9. Commit 890b10b793e5bc9386f51db80c0ca89adcebc3c0: app/globals.css cải thiện nền tìm kiếm quản trị theo token, focus bàn phím, cỡ chữ 16px và vùng chạm 44px trên mobile; tab sản phẩm dễ cuộn và tiêu đề hộp thoại dài có thể xuống dòng.
+- Đã đọc lại tệp sau ghi, đối chiếu đoạn bổ sung: khớp. Chưa chạy Chromium, build, E2E hoặc CI mới. PR #39 vẫn nháp, head 4a7f056b6e2e28a3722d838cb4c0569a65c6a126; chưa xác minh lại CI. Chưa kiểm tra cấu hình deploy, backup/rollback production. Không merge/deploy.
+- Tiếp theo: kiểm ảnh 390/1440, bàn phím và forced-colors; kiểm CI đúng head, tiếp tục P0/P3 chức năng độc lập. Khôi phục bằng revert commit CSS trên nhánh PR; không tác động dữ liệu. https://github.com/infiniti-money/website/pull/40 — https://github.com/infiniti-money/website/actions
+
+## 15/12/2026 — 17:00 (UTC+7), P2/P3
+- PR #40, nhánh fix/p2-glass-accessibility, base main 10c86b256e2f28ad98be77a15981dc419a3b0ff9, head trước sửa 1164ac73c3002a217729a49728beeeb7aa5d870b. Commit 8e92741fd31d118bfd62395c274fe345cb825a96: app/globals.css sửa biểu mẫu mobile từ cỡ chữ 12px lên 16px, vùng chạm 44px (trừ checkbox/radio), lưới một cột ở 520px, giới hạn chiều rộng và vùng an toàn đáy drawer, focus tương phản cao.
+- Đã đọc lại CSS sau ghi và đối chiếu toàn bộ nội dung: khớp. Chưa chạy build, Chromium, E2E, CI mới; chưa xác minh cấu hình deploy, smoke, backup/rollback production. PR #39 head 4a7f056b6e2e28a3722d838cb4c0569a65c6a126; chưa xác minh CI lượt này. Không merge/deploy.
+- Tiếp theo: kiểm biểu mẫu 390/1440px, Safari iOS, forced-colors; tiếp tục P0/P3 độc lập. Khôi phục bằng revert commit CSS trên nhánh PR, không tác động D1/R2. https://github.com/infiniti-money/website/pull/40 — https://github.com/infiniti-money/website/actions
+
+## 17/12/2026 — 23:57 (UTC+7), P2/P5
+- PR #40, nhánh fix/p2-glass-accessibility. Commit c9cbde4970549f40d3e3c9ddf6b7f17811308691: app/globals.css cải thiện vùng an toàn, cuộn hộp tư vấn, tương phản và vùng chạm. Blob nền a47214242fa2ac48ab9a90710520aff1a8f43fc6; chưa xác minh SHA HEAD nền.
+- Đã đọc AGENTS.md, roadmap và CSS; chưa chạy build, Chromium, WebKit, E2E hoặc CI mới. Chưa xác minh production, không merge/deploy.
+- Tiếp theo: kiểm màn hình hẹp và chiều cao thấp, sáng/tối, CI đúng SHA; tiếp tục P0/P4 độc lập. Khôi phục bằng revert commit CSS. https://github.com/infiniti-money/website/pull/40 — https://github.com/infiniti-money/website/actions
