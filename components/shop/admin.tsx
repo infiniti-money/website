@@ -292,6 +292,14 @@ export default function Admin({
       // Không hiển thị hoặc xuất số liệu sai hợp đồng báo cáo.
       reportCsv(value.report, reportDays);
       if(value.trend.length>366||!value.trend.every(p=>p&&typeof p.day==="string"&&Number.isSafeInteger(p.total)&&p.total>=0))throw Error("report");
+      // Không chấp nhận ngày trùng hoặc tổng biểu đồ vượt doanh thu báo cáo.
+      const trendDays = new Set<string>();
+      let trendTotal = 0;
+      for (const point of value.trend) {
+        if (trendDays.has(point.day) || point.total > value.report.collected - trendTotal) throw Error("report");
+        trendDays.add(point.day);
+        trendTotal += point.total;
+      }
       if(!controller.signal.aborted)setRemoteReport(value);
     }).catch(()=>{if(!controller.signal.aborted)setReportError(true);});
     return ()=>controller.abort();
@@ -485,7 +493,7 @@ export default function Admin({
                     <section className="admin-panel">
                       <h3>Giá trị đơn đã thanh toán theo ngày tạo</h3>
                       <p className="analytics-note">Giờ Việt Nam · {trend.length} ngày · Không phải dòng tiền thực nhận.</p>
-                      {!reportReady&&<p role="status">Chưa có số liệu biểu đồ.</p>}
+                      {(!reportReady||trend.length===0)&&<p role="status">{reportReady?"Không có biểu đồ cho kỳ báo cáo này.":"Chưa có số liệu biểu đồ."}</p>}
                       <div className="analytics-bars" role="img" aria-label="Biểu đồ giá trị đơn đã thanh toán">
                         {trend.map(p=><div className="analytics-bar-column" key={p.day} title={p.day+": "+money(p.total)}>
                           <span className="analytics-bar" style={{height:(p.total/peak*100)+"%"}} />
