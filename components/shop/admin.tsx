@@ -1034,9 +1034,29 @@ function OrderTable({
         </thead>
         <tbody>
           {orders.map((o) => {
-            const c = JSON.parse(o.customer),
-              items = JSON.parse(o.items),
-              next: Record<string, string[]> = {
+            // Cô lập dữ liệu lỗi theo từng đơn, không làm sập toàn bộ bảng.
+            let c = { name: "Không rõ khách hàng", phone: "", address: "" };
+            let items: { id: string; name: string; quantity: number }[] = [];
+            let invalidItems = false;
+            try {
+              const parsed = JSON.parse(o.customer);
+              if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+                c = {
+                  name: typeof parsed.name === "string" && parsed.name.trim() ? parsed.name : c.name,
+                  phone: typeof parsed.phone === "string" ? parsed.phone : "",
+                  address: typeof parsed.address === "string" ? parsed.address : "",
+                };
+              }
+            } catch { /* Giữ thông tin thay thế khi JSON lỗi. */ }
+            try {
+              const parsed = JSON.parse(o.items);
+              if (!Array.isArray(parsed)) invalidItems = true;
+              else {
+                items = parsed.filter((i: any) => i && typeof i.id === "string" && typeof i.name === "string" && Number.isSafeInteger(i.quantity) && i.quantity > 0);
+                invalidItems = items.length !== parsed.length || items.length === 0;
+              }
+            } catch { invalidItems = true; }
+            const next: Record<string, string[]> = {
                 pending: ["processing", "cancelled"],
                 processing: ["shipped", "cancelled"],
                 shipped: ["completed"],
@@ -1054,7 +1074,8 @@ function OrderTable({
                   </small>
                 </td>
                 <td>
-                  {items.map((i: any) => (
+                  {invalidItems && <small role="status">Dữ liệu sản phẩm không đầy đủ</small>}
+                  {items.map((i) => (
                     <small key={i.id}>
                       {i.name} × {i.quantity}
                     </small>
