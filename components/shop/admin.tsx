@@ -149,6 +149,14 @@ const providerInfo: Record<
     docs: "https://docs.haravan.com/docs/get-started/overview/",
   },
 };
+function formatHaravanSyncTime(value: unknown): string {
+  // Không hiển thị ngày giả khi dữ liệu đồng bộ bị thiếu hoặc sai.
+  if (typeof value !== "string" || !value.trim()) return "Không rõ thời điểm";
+  const date = new Date(value);
+  return Number.isFinite(date.getTime())
+    ? date.toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })
+    : "Không rõ thời điểm";
+}
 export default function Admin({
   initialTab = "overview",
 }: {
@@ -727,9 +735,7 @@ export default function Admin({
                                   </td>
                                   <td>{Number.isFinite(total) && total >= 0 ? money(total) : "Không rõ tổng tiền"}</td>
                                   <td>
-                                    {new Date(row.synced_at).toLocaleString(
-                                      "vi-VN",
-                                    )}
+                                    {formatHaravanSyncTime(row.synced_at)}
                                   </td>
                                 </tr>
                               );
