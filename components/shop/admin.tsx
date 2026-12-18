@@ -707,16 +707,25 @@ export default function Admin({
                           </thead>
                           <tbody>
                             {data.externalOrders.map((row: any) => {
-                              const o = JSON.parse(row.data);
+                              // Cô lập bản ghi Haravan lỗi, giữ các đơn hợp lệ hiển thị.
+                              let o: Record<string, unknown>;
+                              try {
+                                const parsed = JSON.parse(row.data);
+                                if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw Error("Dữ liệu đơn không hợp lệ");
+                                o = parsed;
+                              } catch {
+                                return <tr key={row.id}><td colSpan={4}><span role="status">Không đọc được dữ liệu đơn Haravan.</span></td></tr>;
+                              }
+                              const label = (value: unknown) => typeof value === "string" && value.trim() ? value : typeof value === "number" && Number.isFinite(value) ? String(value) : "";
+                              const billing = o.billing_address as Record<string, unknown> | null | undefined;
+                              const total = typeof o.total_price === "number" || (typeof o.total_price === "string" && o.total_price.trim()) ? Number(o.total_price) : NaN;
                               return (
                                 <tr key={row.id}>
-                                  <td>{o.name || o.id}</td>
+                                  <td>{label(o.name) || label(o.id) || "Không rõ mã đơn"}</td>
                                   <td>
-                                    {o.billing_address?.name ||
-                                      o.email ||
-                                      "Khách hàng"}
+                                    {label(billing?.name) || label(o.email) || "Khách hàng"}
                                   </td>
-                                  <td>{money(Number(o.total_price) || 0)}</td>
+                                  <td>{Number.isFinite(total) && total >= 0 ? money(total) : "Không rõ tổng tiền"}</td>
                                   <td>
                                     {new Date(row.synced_at).toLocaleString(
                                       "vi-VN",
