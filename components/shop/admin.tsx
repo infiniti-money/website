@@ -1174,6 +1174,12 @@ function BookingTable({
   onAction: (p: string, b: any, m?: string) => void;
   busy: boolean;
 }) {
+  const [sortByDate, setSortByDate] = useState(false);
+  // Chỉ sắp xếp trang hiện tại, không thay đổi dữ liệu nguồn hoặc phân trang máy chủ.
+  const visibleRows = sortByDate ? [...rows].sort((a, b) => {
+    const dateKey = (row: any) => typeof row?.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(row.date) ? row.date : "9999-99-99";
+    return dateKey(a).localeCompare(dateKey(b));
+  }) : rows;
   if (!rows.length)
     return (
       <div className="table-empty">
@@ -1184,6 +1190,7 @@ function BookingTable({
     );
   return (
     <div className="table-wrap">
+      <label><input type="checkbox" checked={sortByDate} onChange={e => setSortByDate(e.target.checked)} /> Sắp xếp ngày hẹn tăng dần (trang hiện tại)</label>
       <table>
         <thead>
           <tr>
@@ -1196,7 +1203,7 @@ function BookingTable({
           </tr>
         </thead>
         <tbody>
-          {rows.map((b) => {
+          {visibleRows.map((b) => {
             // Một bản ghi khách hàng lỗi không được làm sập toàn bộ lịch kỹ thuật.
             let c: { name?: string; phone?: string; address?: string } = {};
             try {
