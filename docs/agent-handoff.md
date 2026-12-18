@@ -56,3 +56,41 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - Kiểm tra 6/6 ca bằng hàm JS tương đương trong môi trường thực thi; chưa chạy trực tiếp bộ Node 28 ca hoặc CI SHA mới. Không coi đây là nghiệm thu production.
 - Cấu hình wrangler.jsonc tại nhánh trả 404; chưa xác định SHA production, nguyên nhân gốc 404/401, review, backup/rollback. Chưa làm P3. Giữ draft.
 - Tiếp theo: chạy bộ Node, kiểm CI đúng head, tìm cấu hình deploy thực tế và phát triển P3 độc lập. Rollback: revert hai commit mã/test; không tác động D1/R2.
+
+## 08/12/2026 — 10:59, P3
+
+- Main 10c86b256e2f28ad98be77a15981dc419a3b0ff9; #35 phân kỳ 3 commit trước, 18 commit sau main, hai CI cũ đạt, chưa có review. Giữ #35 để đối chiếu, không force push.
+- Nhánh fix/p3-admin-trend-main-sync, PR #36 draft: lib/admin-metrics.mjs commit 3550b7fccf964496d1fb5f34a3b54942a17efce4; scripts/verify-catalog-admin.mjs commit 3c50bfbb6a1f3e79f9b793f00c87b2e1d4cd15f4, chuyển bản vá #35 và thêm hai assertion biên kỳ.
+- Đã mở PR kích hoạt CI; chưa xác minh kết quả trên head mới. P0 chưa xác định SHA production; wrangler.toml và wrangler.json tại main trả 404. Chưa nghiệm thu deploy, backup/rollback hoặc review.
+- Tiếp theo: kiểm CI đúng head #36, chạy bộ catalog-admin, đối chiếu #35 và chỉ giữ một ứng viên merge; tìm cấu hình deploy thực tế. Rollback: đóng #36 hoặc revert commit mã/test; không thay đổi D1/R2.
+
+## 16/12/2026 — 02:55 (UTC+7), P3/P7
+
+- PR #36, nhánh fix/p3-admin-trend-main-sync; base theo PR 10c86b256e2f28ad98be77a15981dc419a3b0ff9, head trước sửa 0ef3e13a616b8b7498295343f4367121717efe40.
+- lib/admin-metrics.mjs: ngưỡng tồn kho không hợp lệ dùng mặc định 5 thay vì mất cảnh báo; commit 4878440b5086130aa668b567f7ccfc6412ad34e0. Kiểm tra JS trực tiếp 7/7 đạt.
+- scripts/verify-catalog-admin.mjs: thêm 5 assertion, commit 3bd4f5bdace377e856cd4b9bb9d13fdcbdf51e1f; chưa chạy Node/CI/build/E2E. PR: https://github.com/infiniti-money/website/pull/36 ; CI: https://github.com/infiniti-money/website/actions .
+- P0: ba đường dẫn app/api/auth/{login,logout,me}/route.ts trả NOT_FOUND (GitHub API 404); chưa xác định route thực tế hoặc cấu hình deploy. Chưa xác minh issue, CHANGELOG, backup/rollback production. Không merge/deploy.
+- Tiếp theo: chạy bộ Node, kiểm CI đúng head, xác minh giao diện quản trị và route API thực tế. Khôi phục bằng revert hai commit trên nhánh phát triển; không thay đổi D1/R2.
+
+## 16/12/2026 — 05:58 (UTC+7), P3/P7
+
+- PR #36: https://github.com/infiniti-money/website/pull/36 ; nhánh fix/p3-admin-trend-main-sync; base theo PR 10c86b256e2f28ad98be77a15981dc419a3b0ff9, head trước sửa e2176d484efa9900b161a7776fe8ad8249cb5213 (bản vá định danh tồn kho đã xác minh).
+- lib/admin-metrics.mjs: từ chối kỳ không nguyên, âm, vô hạn hoặc ngày ngoài miền Date; trả báo cáo rỗng thay vì mở rộng phạm vi hoặc ném lỗi. Commit f2ca122e32b9bba385eeb17b9e0e433cf9debb5b.
+- scripts/verify-catalog-admin.mjs: thêm 7 assertion cho kỳ lỗi và định danh tồn kho; commit 3bfdeff8676623c090f1cabc45f2c4c4aa68cba0. Chưa chạy Node, CI, build/E2E. CI: https://github.com/infiniti-money/website/actions .
+- Chưa xác minh cấu hình deploy, issue, roadmap, CHANGELOG hoặc backup/rollback production. Không merge/deploy. Tiếp theo: chạy bộ kiểm thử, xử lý tổng doanh thu vượt miền số an toàn và P0. Khôi phục bằng revert hai commit mới; không tác động D1/R2.
+
+
+## 17/12/2026 — 02:58 (UTC+7), P3/P7
+
+- PR #36: https://github.com/infiniti-money/website/pull/36 ; nhánh fix/p3-admin-trend-main-sync; base theo PR 10c86b256e2f28ad98be77a15981dc419a3b0ff9; head trước sửa 6d9becde2781f9ee3ec235ffc51b3a6fa6933529.
+- lib/admin-metrics.mjs: chặn xuất CSV khi số đơn đã thanh toán và chờ xử lý vượt tổng số đơn; dùng phép trừ tránh tràn. Commit f26a135ac8996a72bda241ed1391315f5e44dfed; blob 145c56c995878efd147c0b4171d9e9d8f817bcad.
+- Đối chiếu logic điều kiện 5/5 ca trong JS; chưa chạy module Node, build, E2E hoặc CI. CI: https://github.com/infiniti-money/website/actions .
+- Chưa xác minh issue, roadmap, cấu hình triển khai, CHANGELOG hoặc xử lý ngoại lệ Dashboard. Không merge/deploy. Tiếp theo: xử lý ngoại lệ Dashboard, kiểm thử hồi quy, chuyển P0/P4 độc lập. Khôi phục: revert f26a135 trên nhánh phát triển; không tác động D1/R2.
+
+
+## 17/12/2026 — 09:04 (UTC+7), P3/P7
+
+- PR #36: https://github.com/infiniti-money/website/pull/36 ; nhánh fix/p3-admin-trend-main-sync; blob nền 38d4d49bc8271f3dd1dcdee9337257aa34f5e62a; commit mã 61f88e5998416845f200d53ce68a13748471b6d1.
+- lib/admin-metrics.mjs: biểu đồ hỗ trợ kỳ 1–366 ngày; kỳ 0 hoặc ngoài giới hạn trả mảng rỗng thay vì ngầm dùng 7 ngày. Giới hạn nhằm bảo vệ bộ nhớ; chưa xác minh giao diện xử lý kỳ tất cả.
+- Chưa chạy Node, build, E2E, CI; chưa xác minh HEAD main, issue, cấu hình triển khai và CHANGELOG. CI: https://github.com/infiniti-money/website/actions . Không merge/deploy.
+- Tiếp theo: kiểm thử hồi quy kỳ 14/90/366/367, xử lý kỳ tất cả tại Dashboard và chuyển P0/P1. Khôi phục: revert commit mã trên nhánh phát triển; không tác động D1/R2.

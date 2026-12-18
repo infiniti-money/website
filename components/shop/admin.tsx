@@ -149,6 +149,14 @@ const providerInfo: Record<
     docs: "https://docs.haravan.com/docs/get-started/overview/",
   },
 };
+function formatHaravanSyncTime(value: unknown): string {
+  // Không hiển thị ngày giả khi dữ liệu đồng bộ bị thiếu hoặc sai.
+  if (typeof value !== "string" || !value.trim()) return "Không rõ thời điểm";
+  const date = new Date(value);
+  return Number.isFinite(date.getTime())
+    ? date.toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })
+    : "Không rõ thời điểm";
+}
 export default function Admin({
   initialTab = "overview",
 }: {
@@ -289,6 +297,17 @@ export default function Admin({
       if(!r.ok)throw Error("report");
       const value=await r.json() as NonNullable<typeof remoteReport>;
       if(value.days!==reportDays||!value.report||!Array.isArray(value.trend))throw Error("report");
+      // Không hiển thị hoặc xuất số liệu sai hợp đồng báo cáo.
+      reportCsv(value.report, reportDays);
+      if(value.trend.length>366||!value.trend.every(p=>p&&typeof p.day==="string"&&Number.isSafeInteger(p.total)&&p.total>=0))throw Error("report");
+      // Không chấp nhận ngày trùng hoặc tổng biểu đồ vượt doanh thu báo cáo.
+      const trendDays = new Set<string>();
+      let trendTotal = 0;
+      for (const point of value.trend) {
+        if (trendDays.has(point.day) || point.total > value.report.collected - trendTotal) throw Error("report");
+        trendDays.add(point.day);
+        trendTotal += point.total;
+      }
       if(!controller.signal.aborted)setRemoteReport(value);
     }).catch(()=>{if(!controller.signal.aborted)setReportError(true);});
     return ()=>controller.abort();
@@ -301,14 +320,22 @@ export default function Admin({
   const lowStockCount=Number(data?.productSummary?.["low"+stockThreshold]||0);
   const peak = Math.max(1,...trend.map(p=>p.total));
   function downloadReport() {
-    const url = URL.createObjectURL(new Blob([reportCsv(report, reportDays)], {type:"text/csv;charset=utf-8"}));
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "infiniti-bao-cao-don-hang.csv";
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    if (!reportReady) return;
+    try {
+      const url = URL.createObjectURL(new Blob([reportCsv(report, reportDays)], {type:"text/csv;charset=utf-8"}));
+      const link = document.createElement("a");
+      try {
+        link.href = url;
+        link.download = "infiniti-bao-cao-don-hang.csv";
+        document.body.appendChild(link);
+        link.click();
+      } finally {
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+    } catch {
+      toast.error("Không thể xuất báo cáo. Vui lòng tải lại dữ liệu và thử lại.");
+    }
   }
   function changeTab(t: string) {
     const path =
@@ -474,7 +501,7 @@ export default function Admin({
                     <section className="admin-panel">
                       <h3>Giá trị đơn đã thanh toán theo ngày tạo</h3>
                       <p className="analytics-note">Giờ Việt Nam · {trend.length} ngày · Không phải dòng tiền thực nhận.</p>
-                      {!reportReady&&<p role="status">Chưa có số liệu biểu đồ.</p>}
+                      {(!reportReady||trend.length===0)&&<p role="status">{reportReady?"Không có biểu đồ cho kỳ báo cáo này.":"Chưa có số liệu biểu đồ."}</p>}
                       <div className="analytics-bars" role="img" aria-label="Biểu đồ giá trị đơn đã thanh toán">
                         {trend.map(p=><div className="analytics-bar-column" key={p.day} title={p.day+": "+money(p.total)}>
                           <span className="analytics-bar" style={{height:(p.total/peak*100)+"%"}} />
@@ -688,20 +715,27 @@ export default function Admin({
                           </thead>
                           <tbody>
                             {data.externalOrders.map((row: any) => {
-                              const o = JSON.parse(row.data);
+                              // Cô lập bản ghi Haravan lỗi, giữ các đơn hợp lệ hiển thị.
+                              let o: Record<string, unknown>;
+                              try {
+                                const parsed = JSON.parse(row.data);
+                                if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw Error("Dữ liệu đơn không hợp lệ");
+                                o = parsed;
+                              } catch {
+                                return <tr key={row.id}><td colSpan={4}><span role="status">Không đọc được dữ liệu đơn Haravan.</span></td></tr>;
+                              }
+                              const label = (value: unknown) => typeof value === "string" && value.trim() ? value : typeof value === "number" && Number.isFinite(value) ? String(value) : "";
+                              const billing = o.billing_address as Record<string, unknown> | null | undefined;
+                              const total = typeof o.total_price === "number" || (typeof o.total_price === "string" && o.total_price.trim()) ? Number(o.total_price) : NaN;
                               return (
                                 <tr key={row.id}>
-                                  <td>{o.name || o.id}</td>
+                                  <td>{label(o.name) || label(o.id) || "Không rõ mã đơn"}</td>
                                   <td>
-                                    {o.billing_address?.name ||
-                                      o.email ||
-                                      "Khách hàng"}
+                                    {label(billing?.name) || label(o.email) || "Khách hàng"}
                                   </td>
-                                  <td>{money(Number(o.total_price) || 0)}</td>
+                                  <td>{Number.isFinite(total) && total >= 0 ? money(total) : "Không rõ tổng tiền"}</td>
                                   <td>
-                                    {new Date(row.synced_at).toLocaleString(
-                                      "vi-VN",
-                                    )}
+                                    {formatHaravanSyncTime(row.synced_at)}
                                   </td>
                                 </tr>
                               );
@@ -1015,9 +1049,29 @@ function OrderTable({
         </thead>
         <tbody>
           {orders.map((o) => {
-            const c = JSON.parse(o.customer),
-              items = JSON.parse(o.items),
-              next: Record<string, string[]> = {
+            // Cô lập dữ liệu lỗi theo từng đơn, không làm sập toàn bộ bảng.
+            let c = { name: "Không rõ khách hàng", phone: "", address: "" };
+            let items: { id: string; name: string; quantity: number }[] = [];
+            let invalidItems = false;
+            try {
+              const parsed = JSON.parse(o.customer);
+              if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+                c = {
+                  name: typeof parsed.name === "string" && parsed.name.trim() ? parsed.name : c.name,
+                  phone: typeof parsed.phone === "string" ? parsed.phone : "",
+                  address: typeof parsed.address === "string" ? parsed.address : "",
+                };
+              }
+            } catch { /* Giữ thông tin thay thế khi JSON lỗi. */ }
+            try {
+              const parsed = JSON.parse(o.items);
+              if (!Array.isArray(parsed)) invalidItems = true;
+              else {
+                items = parsed.filter((i: any) => i && typeof i.id === "string" && typeof i.name === "string" && Number.isSafeInteger(i.quantity) && i.quantity > 0);
+                invalidItems = items.length !== parsed.length || items.length === 0;
+              }
+            } catch { invalidItems = true; }
+            const next: Record<string, string[]> = {
                 pending: ["processing", "cancelled"],
                 processing: ["shipped", "cancelled"],
                 shipped: ["completed"],
@@ -1035,7 +1089,8 @@ function OrderTable({
                   </small>
                 </td>
                 <td>
-                  {items.map((i: any) => (
+                  {invalidItems && <small role="status">Dữ liệu sản phẩm không đầy đủ</small>}
+                  {items.map((i) => (
                     <small key={i.id}>
                       {i.name} × {i.quantity}
                     </small>
@@ -1119,6 +1174,12 @@ function BookingTable({
   onAction: (p: string, b: any, m?: string) => void;
   busy: boolean;
 }) {
+  const [sortByDate, setSortByDate] = useState(false);
+  // Chỉ sắp xếp trang hiện tại, không thay đổi dữ liệu nguồn hoặc phân trang máy chủ.
+  const visibleRows = sortByDate ? [...rows].sort((a, b) => {
+    const dateKey = (row: any) => typeof row?.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(row.date) ? row.date : "9999-99-99";
+    return dateKey(a).localeCompare(dateKey(b));
+  }) : rows;
   if (!rows.length)
     return (
       <div className="table-empty">
@@ -1129,6 +1190,7 @@ function BookingTable({
     );
   return (
     <div className="table-wrap">
+      <label><input type="checkbox" checked={sortByDate} onChange={e => setSortByDate(e.target.checked)} /> Sắp xếp ngày hẹn tăng dần (trang hiện tại)</label>
       <table>
         <thead>
           <tr>
@@ -1141,8 +1203,22 @@ function BookingTable({
           </tr>
         </thead>
         <tbody>
-          {rows.map((b) => {
-            const c = JSON.parse(b.customer);
+          {visibleRows.map((b) => {
+            // Một bản ghi khách hàng lỗi không được làm sập toàn bộ lịch kỹ thuật.
+            let c: { name?: string; phone?: string; address?: string } = {};
+            try {
+              const parsed = JSON.parse(b.customer);
+              if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+                c = {
+                  name: typeof parsed.name === "string" ? parsed.name : undefined,
+                  phone: typeof parsed.phone === "string" ? parsed.phone : undefined,
+                  address: typeof parsed.address === "string" ? parsed.address : undefined,
+                };
+              }
+            } catch {
+              // Giữ lịch hiển thị để quản trị viên có thể xử lý.
+            }
+            c.name = c.name || "Khách hàng chưa rõ";
             return (
               <tr key={b.id}>
                 <td>
