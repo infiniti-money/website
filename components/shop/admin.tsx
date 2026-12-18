@@ -1161,7 +1161,21 @@ function BookingTable({
         </thead>
         <tbody>
           {rows.map((b) => {
-            const c = JSON.parse(b.customer);
+            // Một bản ghi khách hàng lỗi không được làm sập toàn bộ lịch kỹ thuật.
+            let c: { name?: string; phone?: string; address?: string } = {};
+            try {
+              const parsed = JSON.parse(b.customer);
+              if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+                c = {
+                  name: typeof parsed.name === "string" ? parsed.name : undefined,
+                  phone: typeof parsed.phone === "string" ? parsed.phone : undefined,
+                  address: typeof parsed.address === "string" ? parsed.address : undefined,
+                };
+              }
+            } catch {
+              // Giữ lịch hiển thị để quản trị viên có thể xử lý.
+            }
+            c.name = c.name || "Khách hàng chưa rõ";
             return (
               <tr key={b.id}>
                 <td>
