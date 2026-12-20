@@ -56,3 +56,9 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - Kiểm tra 6/6 ca bằng hàm JS tương đương trong môi trường thực thi; chưa chạy trực tiếp bộ Node 28 ca hoặc CI SHA mới. Không coi đây là nghiệm thu production.
 - Cấu hình wrangler.jsonc tại nhánh trả 404; chưa xác định SHA production, nguyên nhân gốc 404/401, review, backup/rollback. Chưa làm P3. Giữ draft.
 - Tiếp theo: chạy bộ Node, kiểm CI đúng head, tìm cấu hình deploy thực tế và phát triển P3 độc lập. Rollback: revert hai commit mã/test; không tác động D1/R2.
+
+## 20/12/2026 — 21:56 (UTC+7), P6 SEO
+
+- Nhánh `fix/p6-canonical-home-20261220`: xác minh `app/page.tsx` có canonical riêng `/`, `app/layout.tsx` không còn canonical toàn cục. Hai commit theo bàn giao trước: `d2485d022104128722e2b76ac0cf577d23e4fecb`, `83680037767facd5e9fa562be12ad245d11ccbbb`.
+- Kiểm tra tĩnh nội dung hai tệp; chưa chạy TypeScript, build, CI hoặc smoke. SHA nền main hiện tại chưa xác minh.
+- Tiếp theo: mở PR nháp, kiểm tra canonical các route công khai, CI đúng head và nghiệm thu production trước merge. Rollback bằng revert hai commit trên nhánh; không tác động dữ liệu.
