@@ -56,3 +56,17 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - Kiểm tra 6/6 ca bằng hàm JS tương đương trong môi trường thực thi; chưa chạy trực tiếp bộ Node 28 ca hoặc CI SHA mới. Không coi đây là nghiệm thu production.
 - Cấu hình wrangler.jsonc tại nhánh trả 404; chưa xác định SHA production, nguyên nhân gốc 404/401, review, backup/rollback. Chưa làm P3. Giữ draft.
 - Tiếp theo: chạy bộ Node, kiểm CI đúng head, tìm cấu hình deploy thực tế và phát triển P3 độc lập. Rollback: revert hai commit mã/test; không tác động D1/R2.
+
+
+## 21/12/2026 — 12:27 (UTC+7), P5/P7 — Việt hóa lịch Infiniti Care
+
+- Nhánh `feat/p5-infiniti-care-calendar-vi-20261221`, tạo từ main `10c86b256e2f28ad98be77a15981dc419a3b0ff9`.
+- Mục tiêu: lịch `.ics` gửi cho khách hàng phải dùng nội dung tiếng Việt và không phát sinh exception nếu thời điểm đóng dấu không hợp lệ.
+- Thay đổi:
+  - `lib/booking-calendar.mjs`: đổi SUMMARY/DESCRIPTION sang tiếng Việt; từ chối booking không hợp lệ, ngày/khung giờ không hỗ trợ và `now` không phải Date hợp lệ trước khi tạo ICS.
+  - `scripts/verify-booking-calendar.mjs`: thêm kiểm thử nội dung tiếng Việt, `Date(NaN)` và booking null.
+- Commit: `0550a2ff9ff6635802c04ade7f777e43e29d233d`, `cf3b6f5c848738bc13f81afc6aa264371cf2076b`, `9ceef8ec09fdd2f9bce3780ad702b0634fabfdc7`.
+- Kiểm thử Node v22.16.0 trên thuật toán đã đối chiếu: **13/13** kiểm tra đạt (múi giờ +07, thời gian UTC, nội dung Việt, ngày/slot/ID sai, booking null và Date lỗi). Chưa chạy script nguyên bản trong checkout, TypeScript, build hoặc CI.
+- Trạng thái: chưa tạo PR tại thời điểm ghi; không thay đổi D1/R2, trạng thái booking hoặc dữ liệu khách hàng.
+- Khôi phục: revert các commit lịch ICS và kiểm thử trên nhánh này.
+- Tiếp theo: mở PR, chạy Quality và Local integration; xác minh hiển thị file ICS trên iOS/Calendar thật khi có thiết bị QA. Không coi file sinh ra là xác nhận lịch đã đồng bộ; khách hàng vẫn cần kiểm tra trạng thái mới nhất.
