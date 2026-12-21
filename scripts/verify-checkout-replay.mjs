@@ -32,22 +32,22 @@ for(const k of ["name","phone","address"]){
 }
 assert(!matchesCheckout(order,{...request,customer:Object.create(request.customer)}));
 assert(!matchesCheckout(order,{...request,customer:Object.assign(Object.create({name:request.customer.name}),{phone:request.customer.phone,address:request.customer.address})}));
-// Dòng giỏ hàng phải chứa ID và số lượng của chính đối tượng.
 for(const item of [Object.create({id:"a",quantity:2}),Object.assign(Object.create({id:"a"}),{quantity:2}),Object.assign(Object.create({quantity:2}),{id:"a"}),Object.assign([],{id:"a",quantity:2})]){
   assert(!matchesCheckout(order,{...request,items:[item,{id:"b",quantity:1}]}));
 }
 assert(matchesCheckout(order,{...request,items:[Object.assign(Object.create(null),{id:"a",quantity:2}),{id:"b",quantity:1}]}));
-
-// Yêu cầu và đơn hàng phải sở hữu các trường cấp cao.
 assert(!matchesCheckout(order,Object.create(request)));
 assert(!matchesCheckout(Object.create(order),request));
 assert(!matchesCheckout(order,Object.assign([],request)));
 assert(!matchesCheckout(Object.assign([],order),request));
-
-// Tổng số lượng giữa các ID khác nhau không được tràn.
 const crossOverflow=[{id:"a",quantity:huge},{id:"b",quantity:1}];
 assert(!matchesCheckout({...order,items:JSON.stringify(crossOverflow)},{...request,items:crossOverflow}));
 const crossSafe=[{id:"a",quantity:huge-1},{id:"b",quantity:1}];
 assert(matchesCheckout({...order,items:JSON.stringify(crossSafe)},{...request,items:crossSafe}));
-
-console.log("41 ca kiểm thử đối chiếu checkout đạt");
+// ID sản phẩm có khoảng trắng đầu/cuối phải bị từ chối, tránh hai khóa tương đương bị tách đôi.
+for(const id of [" a","a "," a "]){
+  const padded=[{id,quantity:1}];
+  assert(!matchesCheckout({...order,items:JSON.stringify(padded)},{...request,items:padded}));
+  assert(!matchesCheckout(order,{...request,items:padded}));
+}
+console.log("44 ca kiểm thử đối chiếu checkout đạt");
