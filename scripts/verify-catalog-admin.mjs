@@ -63,7 +63,7 @@ assert.throws(()=>reportCsv({count:3,paid:2,pending:2,collected:100},7),RangeErr
 
 // Kỳ "Tất cả" phải có biểu đồ theo tháng, không để Dashboard rỗng.
 const allTimeOrders = [
-  {...order,id:"jan",created_at:"2026-01-31T17:00:00Z",total:100},
+  {...order,id:"jan",created_at:"2026-01-31T16:00:00Z",total:100},
   {...order,id:"feb",created_at:"2026-02-01T17:00:00Z",total:200},
   {...order,id:"mar",created_at:"2026-03-01T17:00:00Z",total:300},
   {...order,id:"cancelled",created_at:"2026-03-02T17:00:00Z",status:"cancelled",total:900},
@@ -71,9 +71,9 @@ const allTimeOrders = [
 ];
 const allTimeTrend = dailyPaidTrend(allTimeOrders,0,reportNow);
 assert.deepEqual(allTimeTrend,[
-  {day:"2026-02",total:100},
-  {day:"2026-03",total:200},
-  {day:"2026-04",total:300},
+  {day:"2026-01",total:100},
+  {day:"2026-02",total:200},
+  {day:"2026-03",total:300},
 ]);
 assert.equal(allTimeTrend.reduce((sum,point)=>sum+point.total,0),600);
 assert.deepEqual(dailyPaidTrend(orders,-1,reportNow),[]);
