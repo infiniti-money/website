@@ -4892,3 +4892,18 @@ body,.article-site,.admin-main,.admin-shell { background:var(--glass-soft); colo
   .theme-switch { border: 1px solid ButtonText; }
   .shop-header, .admin-header, .article-header { backdrop-filter: none; -webkit-backdrop-filter: none; }
 }
+
+
+/* P2: Tôn trọng cài đặt giảm chuyển động trên toàn bộ giao diện. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+}

@@ -56,3 +56,30 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - Kiểm tra 6/6 ca bằng hàm JS tương đương trong môi trường thực thi; chưa chạy trực tiếp bộ Node 28 ca hoặc CI SHA mới. Không coi đây là nghiệm thu production.
 - Cấu hình wrangler.jsonc tại nhánh trả 404; chưa xác định SHA production, nguyên nhân gốc 404/401, review, backup/rollback. Chưa làm P3. Giữ draft.
 - Tiếp theo: chạy bộ Node, kiểm CI đúng head, tìm cấu hình deploy thực tế và phát triển P3 độc lập. Rollback: revert hai commit mã/test; không tác động D1/R2.
+
+## 21/12/2026 — 18:04 (UTC+7), P2/P7 — Tôn trọng tùy chọn giảm chuyển động toàn cục
+
+- **Mục tiêu:** cải thiện accessibility cho người dùng bật tùy chọn giảm chuyển động của hệ điều hành; không thay đổi luồng nghiệp vụ hoặc cấu hình triển khai.
+- **Trạng thái trước:** main tại SHA 10c86b256e2f28ad98be77a15981dc419a3b0ff9; CSS đã có một số quy tắc giảm chuyển động cục bộ cho từng thành phần nhưng chưa có quy tắc bao phủ toàn bộ giao diện.
+- **Nhánh:** feat/p2-reduced-motion-accessibility-20261221; thay đổi mã được ghi sau SHA nền nêu trên.
+- **Tệp:** app/globals.css.
+- **Thay đổi:** thêm @media (prefers-reduced-motion: reduce) áp dụng cho phần tử, pseudo-element, animation, transition và cuộn; rút thời lượng hiệu ứng xuống mức gần như tức thời, giới hạn animation lặp và tắt cuộn mượt.
+- **Lý do:** tránh trường hợp thành phần mới được thêm sau này vô tình bỏ qua tùy chọn giảm chuyển động; giữ nguyên chuyển động mặc định khi người dùng không bật tùy chọn này.
+- **Kiểm thử:** chưa chạy build, lint, Chromium/WebKit hoặc kiểm thử accessibility tự động trong lượt ghi mã này. Chờ CI của PR để xác minh CSS tích hợp.
+- **Chưa làm:** chưa nghiệm thu ảnh trên thiết bị thật; không sửa P0 production smoke, Checkout PR #39, D1/R2 hoặc dữ liệu production trong nhánh này.
+- **Rollback:** revert commit CSS trên nhánh này hoặc đóng PR chưa merge; không cần migration hay khôi phục dữ liệu.
+- **Tiếp theo:** chạy Quality/Local integration trên head mới; kiểm tra prefers-reduced-motion trong Chromium 390/1440px, sáng/tối và xác minh không ảnh hưởng menu, dialog, carousel hoặc trạng thái tải.
+
+
+## 21/12/2026 — 20:01 (UTC+7), P2/P7 — Loại bỏ độ trễ animation khi giảm chuyển động
+
+- **Mục tiêu:** hoàn thiện hỗ trợ `prefers-reduced-motion`, tránh animation vẫn chờ thời gian `animation-delay` dù thời lượng đã được rút ngắn.
+- **Trạng thái trước:** PR #46 có quy tắc giảm `animation-duration`, `animation-iteration-count`, `transition-duration`, `transition-delay` và cuộn mượt; chưa đặt lại `animation-delay`.
+- **Nhánh:** `feat/p2-reduced-motion-accessibility-20261221`; SHA nền của lượt: `0e5c0d794133cf505d3f097f05be1ed2fd1c988d` là commit vừa bổ sung CSS; nhánh kế thừa PR #46 từ `306304cb89d0065e2ef6eb6fc95343f4db7b915a`.
+- **Tệp:** `app/globals.css`, `docs/agent-handoff.md`.
+- **Thay đổi:** đặt `animation-delay: 0ms !important` trong media query giảm chuyển động để animation không bị trì hoãn ngoài ý muốn.
+- **Kiểm thử:** chưa chạy trình duyệt, build, lint hoặc kiểm thử tự động; cần CI và kiểm tra Chromium/WebKit sau cập nhật.
+- **Chưa làm:** chưa kiểm chứng menu, dialog, carousel, skeleton và chuyển trang trên thiết bị thật; không sửa P0/P1 trong lượt này.
+- **Lỗi cụ thể:** chưa ghi nhận lỗi runtime mới; rủi ro được xử lý là độ trễ animation còn hiệu lực trong chế độ giảm chuyển động.
+- **Rollback:** revert commit CSS mới trên nhánh PR #46 hoặc đóng PR nếu chưa merge; không cần migration/khôi phục dữ liệu.
+- **Tiếp theo:** chạy Quality/Local integration trên head mới, kiểm tra prefers-reduced-motion ở 390/1440px, sáng/tối; tiếp tục P0 production smoke và Checkout PR #39.
