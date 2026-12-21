@@ -135,3 +135,17 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - Commit: `25e853803c08333cd58899a34032732975962666`.
 - Chưa chạy TypeScript hoặc CI; kiểm thử helper độc lập 13/13 ở lượt trước vẫn là bằng chứng duy nhất cho logic runtime, không phải xác nhận kiểu.
 - Khôi phục: revert commit JSDoc/type predicate trên nhánh PR #36.
+
+## 21/12/2026 — 15:58 (UTC+7), P3/P7 — Đối soát hợp đồng báo cáo quản trị
+
+- Tiếp tục PR #36 trên nhánh `fix/p3-admin-trend-main-sync`; SHA nền của lượt: `8e24c8e6b6e19daf115701aa537465bcdf9c707f`; base main theo PR: `10c86b256e2f28ad98be77a15981dc419a3b0ff9`.
+- Phát hiện: giao diện chỉ từ chối tổng biểu đồ vượt tổng doanh thu, nhưng vẫn chấp nhận tổng thấp hơn; ngày biểu đồ sai định dạng, trùng hoặc không theo thứ tự cũng chưa bị từ chối. Các trường hợp này có thể làm dashboard hiển thị số liệu không khớp báo cáo CSV.
+- Thay đổi: `lib/admin-report-contract.mjs` bổ sung `isValidAdminReport()` để kiểm tra shape, miền số, kỳ báo cáo, số điểm, định dạng/ngày lịch hợp lệ, thứ tự tăng dần, tràn tổng và điều kiện tổng biểu đồ bằng chính xác `report.collected`.
+- `components/shop/admin.tsx` sử dụng hợp đồng mới trước khi đưa phản hồi vào state; vẫn gọi `reportCsv()` để xác thực thêm hợp đồng xuất CSV.
+- `scripts/verify-admin-report-contract.mjs` bổ sung 13 ca cho dữ liệu hợp lệ, thiếu điểm, sai tổng, ngày trùng/đảo thứ tự/ngày không tồn tại, tràn số, kỳ sai và biểu đồ theo tháng.
+- Commit UI: `955d9c4406887cef9f13b6185f5c6450b96c9452`; helper: `6076801abdba577aecf8062fed99f0800b66d4e8`; test: `61140b2b76b36eff52f751f728a0f52a997853fd`. PR #36: https://github.com/infiniti-money/website/pull/36 .
+- Kiểm thử thực tế: Node v22.16.0 chạy `node /tmp/website-p3-check/scripts/verify-admin-report-contract.mjs`; kết quả `13 ca hợp đồng báo cáo quản trị đạt`. Đây là bản sao đúng nội dung helper/test mới, chưa phải chạy trong checkout repo.
+- Chưa chạy TypeScript, lint, build, E2E, toàn bộ `pnpm test:catalog-admin`, `pnpm test:admin-pagination` hoặc CI trên head mới `61140b2b76b36eff52f751f728a0f52a997853fd`. CI thành công trước đó của PR #36 chỉ áp dụng cho head cũ `8e24c8e6b6e19daf115701aa537465bcdf9c707f`.
+- Trạng thái sau: PR #36 mở, `mergeable=true`, chưa merge/deploy/release. Không thay đổi D1/R2 hoặc dữ liệu production. P0 production smoke/SHA đang chạy vẫn chưa được xác minh.
+- Khôi phục: revert ba commit UI/helper/test nêu trên trên nhánh PR #36; không tác động dữ liệu.
+- Tiếp theo: chạy test Node trong checkout, TypeScript/lint/build; truy vấn CI theo head mới; tiếp tục xử lý P0 production smoke và P1 checkout độc lập. Không merge khi CI/review bắt buộc chưa đạt hoặc nếu merge kích hoạt production chưa nghiệm thu.
