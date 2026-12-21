@@ -69,3 +69,22 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - P4/P8: các bài kiểm thử hiện hành chỉ chạy SQLite/Miniflare fixture cục bộ, bao gồm query plan, D1 index rollback và SQLite backup/restore. Chưa có credential hoặc binding được xác minh cho D1/R2 staging; không tự tạo tài nguyên có thể tính phí, không chạy migration/restore production.
 - P6/P7: Quality/Integration có test security contract và Chromium 390/1440; chưa có Lighthouse production report hoặc WebKit result. Cần bổ sung job độc lập, không dùng kết quả Chromium thay WebKit.
 - Không merge, deploy, release hoặc thay đổi dữ liệu production. Rollback P0: revert các commit của PR fingerprint; endpoint chỉ đọc biến môi trường và không ghi dữ liệu. Các bước staging phải có binding riêng, snapshot fixture và xác nhận khôi phục trước khi mở rộng.
+
+## 22/12/2026 — 06:08 (UTC+7), P0 — Giảm bề mặt phản chiếu endpoint deployment
+
+- Trạng thái trước: PR #48 đang mở; endpoint fingerprint trả thêm hostname lấy từ URL request và timestamp. Các giá trị này không cần thiết để xác minh SHA và hostname có thể chịu ảnh hưởng từ Host header của request.
+- Nhánh: `fix/p0-deployment-fingerprint-20261221`; SHA thay đổi cuối lượt: `af5c47f50c3625381eee187c0750aaed914d725a`.
+- Thay đổi mã:
+  - `lib/deployment-fingerprint-response.mjs`: tạo phản hồi JSON chỉ từ fingerprint đã kiểm tra; đặt `Cache-Control: no-store` và `X-Content-Type-Options: nosniff`.
+  - `app/api/deployment/route.ts`: bỏ phản chiếu hostname và observedAt; endpoint chỉ trả `commitSha`, `provider`, `available`.
+  - `scripts/verify-deployment-fingerprint-response.mjs`: kiểm tra status, content type, cache/security headers và schema tối thiểu của body.
+  - `.github/workflows/quality.yml`: nối kiểm thử phản hồi vào Quality.
+- Commit:
+  - Helper: [78466fbd6929fb693f8331e80e1a4ba3094e69a6](https://github.com/infiniti-money/website/commit/78466fbd6929fb693f8331e80e1a4ba3094e69a6)
+  - Test: [34d8f6e1c9bc0902901a23c729062f8027c7ae95](https://github.com/infiniti-money/website/commit/34d8f6e1c9bc0902901a23c729062f8027c7ae95)
+  - Route: [1aa13ece354fdd2999e913cd77f96e4cb452dcf5](https://github.com/infiniti-money/website/commit/1aa13ece354fdd2999e913cd77f96e4cb452dcf5)
+  - CI wiring và head hiện tại: [af5c47f50c3625381eee187c0750aaed914d725a](https://github.com/infiniti-money/website/commit/af5c47f50c3625381eee187c0750aaed914d725a)
+- Kiểm thử: đã rà soát nội dung patch và luồng gọi. Chưa chạy Node/TypeScript/build/CI trên head mới trong lượt này; không tuyên bố kiểm thử đạt.
+- Chưa làm: chưa xác minh deployed SHA thực tế, chưa chạy production smoke, chưa merge/deploy/release; không thay đổi D1/R2 hoặc secrets. CI mới cần chạy trên head PR #48.
+- Khôi phục: revert commit CI, route, test và helper theo thứ tự ngược trên nhánh PR; không cần phục hồi dữ liệu.
+- Tiếp theo: lấy log Quality/Local Integration cho đúng head `af5c47f50c3625381eee187c0750aaed914d725a`, sửa lỗi cụ thể; tiếp tục đối chiếu route/API production và xác minh deployed SHA trước mọi phát hành.
