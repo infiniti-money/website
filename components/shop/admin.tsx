@@ -301,7 +301,7 @@ export default function Admin({
   const lowStockCount=Number(data?.productSummary?.["low"+stockThreshold]||0);
   const peak = Math.max(1,...trend.map(p=>p.total));
   function downloadReport() {
-    const url = URL.createObjectURL(new Blob([reportCsv(report, reportDays)], {type:"text/csv;charset=utf-8"}));
+    const url = URL.createObjectURL(new Blob([reportCsv(report, reportDays, trend)], {type:"text/csv;charset=utf-8"}));
     const link = document.createElement("a");
     link.href = url;
     link.download = "infiniti-bao-cao-don-hang.csv";
