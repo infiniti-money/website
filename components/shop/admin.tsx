@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState, useRef } from "react";
 import { summarizeOrders, reportCsv, dailyPaidTrend, lowStockProducts } from "@/lib/admin-metrics.mjs";
+import { isValidAdminPage } from "@/lib/admin-list-contract.mjs";
 import { templateXlsx, exportXlsx, productRows, importXlsx } from "@/lib/product-excel";
 import {
   LayoutDashboard,
@@ -270,8 +271,11 @@ export default function Admin({
     const timer=window.setTimeout(()=>fetch("/api/admin/"+tab+"/page?"+params,{signal:controller.signal,cache:"no-store"}).then(async response=>{
       if(!response.ok)throw Error("Không tải được danh sách.");
       const result=await response.json() as {rows:any[];count:number;page:number;pages:number};
-      if(!Array.isArray(result.rows)||!Number.isSafeInteger(result.count)||!Number.isSafeInteger(result.page)||!Number.isSafeInteger(result.pages))throw Error("Dữ liệu không hợp lệ.");
-      if(!controller.signal.aborted)setList({...result,key:listKey});
+      if(!isValidAdminPage(result))throw Error("Dữ liệu phân trang không hợp lệ.");
+      if(!controller.signal.aborted){
+        if(result.page!==listPage)setListPage(result.page);
+        setList({...result,key:listKey});
+      }
     }).catch(()=>{if(!controller.signal.aborted)setListError("Không tải được danh sách. Vui lòng thử lại.");}),180);
     return ()=>{window.clearTimeout(timer);controller.abort();};
   },[tab,data,listKey,listRetry]);
