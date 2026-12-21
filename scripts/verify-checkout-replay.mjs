@@ -55,4 +55,16 @@ for(const id of [" a","a "," a "]){
 for(const method of [" cod","cod "," cod "," payos","payos "]){
   assert(!matchesCheckout({...order,method},{...request,method}));
 }
-console.log("49 ca kiểm thử đối chiếu checkout đạt");
+
+const invalidQuantities=[0,-1,1.5,Number.MAX_SAFE_INTEGER+1,Number.POSITIVE_INFINITY,Number.NaN];
+for(const quantity of invalidQuantities){
+  const invalid=[{id:"a",quantity}];
+  assert(!matchesCheckout({...order,items:JSON.stringify(invalid)},{...request,items:invalid}),`Từ chối quantity không an toàn trong dữ liệu đã lưu: ${String(quantity)}`);
+  assert(!matchesCheckout(order,{...request,items:invalid}),`Từ chối quantity không an toàn trong yêu cầu: ${String(quantity)}`);
+}
+const exponentOverflow=[{id:"a",quantity:Infinity}];
+assert(!matchesCheckout({...order,items:'[{"id":"a","quantity":1e309}]'},{...request,items:exponentOverflow}),"JSON exponent vượt miền số hữu hạn phải bị từ chối");
+assert(!matchesCheckout({...order,items:"[]"},{...request,items:{id:"a",quantity:1}}),"Yêu cầu items không phải mảng phải bị từ chối");
+assert(!matchesCheckout({...order,items:"null"},{...request,items:request.items}),"Dữ liệu items đã lưu không phải mảng phải bị từ chối");
+console.log("58 ca kiểm thử đối chiếu checkout đạt");
+
