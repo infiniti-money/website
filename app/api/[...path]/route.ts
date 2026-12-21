@@ -27,6 +27,7 @@ import { adminReport } from "@/lib/admin-report";
 import { cancelOwnBookingSql, bookingTransition, transitionBookingSql } from "@/lib/booking-state.mjs";
 import { adminList } from "@/lib/admin-list";
 import { matchesCheckout } from "@/lib/checkout-replay.mjs";
+import { commitStoredAsset } from "@/lib/r2-asset-commit.mjs";
 import type { Product } from "@/lib/catalog";
 export const dynamic = "force-dynamic";
 type Ctx = { params: Promise<{ path: string[] }> };
@@ -637,6 +638,8 @@ async function handler(req: Request, ctx: Ctx) {
         const id = crypto.randomUUID();
         let url = `/api/media/${id}`,
           storage = "r2";
+        let putR2: (() => Promise<unknown>) | null = null;
+        let deleteR2: (() => Promise<unknown>) | null = null;
         if (integrations().cloudinary) {
           const e = runtime(),
             timestamp = String(Math.floor(Date.now() / 1000)),
@@ -662,16 +665,27 @@ async function handler(req: Request, ctx: Ctx) {
           storage = "cloudinary";
         } else {
           if (!env.BUCKET) throw new HttpError(503, "Chưa có kho ảnh.");
-          await env.BUCKET.put(id, bytes, {
+          putR2 = () => env.BUCKET!.put(id, bytes, {
             httpMetadata: { contentType: "image/webp" },
           });
+          deleteR2 = () => env.BUCKET!.delete(id);
         }
-        await db()
+        const persistMetadata = () => db()
           .prepare(
             "INSERT INTO assets (id,name,url,storage,size,created_at) VALUES (?,?,?,?,?,?)",
           )
           .bind(id, file.name.slice(0, 150), url, storage, file.size, now())
           .run();
+        if (putR2 && deleteR2) {
+          await commitStoredAsset({
+            put: putR2,
+            persist: persistMetadata,
+            rollback: deleteR2,
+            onRollbackError: error => console.error("R2 cleanup failed after asset upload", error),
+          });
+        } else {
+          await persistMetadata();
+        }
         return Response.json({ id, url, size: file.size, storage });
       }
       if (method === "POST" && p === "admin/sync") {
