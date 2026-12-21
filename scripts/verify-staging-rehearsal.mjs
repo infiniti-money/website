@@ -91,7 +91,7 @@ async function selfTest() {
   assert.throws(() => validateStagingEnvironment({ ...valid, STAGING_REHEARSAL_CONFIRMATION: "" }), /confirmation/);
   assert.throws(() => validateStagingEnvironment({ ...valid, STAGING_D1_DATABASE_NAME: "production-db" }), /staging-prefixed/);
   assert.throws(() => validateStagingEnvironment({ ...valid, STAGING_RESTORE_D1_DATABASE_ID: valid.STAGING_D1_DATABASE_ID }), /distinct/);
-  assert.throws(() => validateStagingEnvironment({ ...valid, STAGING_RESTORE_R2_BUCKET: "staging-website-assets" }), /distinct/);
+  assert.throws(() => validateStagingEnvironment({ ...valid, STAGING_RESTORE_R2_BUCKET: "staging-restore-assets", STAGING_R2_BUCKET: "staging-restore-assets" }), /distinct/);
   assert.throws(() => validateStagingEnvironment({ ...valid, STAGING_RESTORE_D1_DATABASE_NAME: "restore-production" }), /staging-prefixed/);
   console.log("6 staging safety self-tests passed; no remote calls were made.");
 }
