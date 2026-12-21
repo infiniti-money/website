@@ -18,7 +18,8 @@
     "test:commerce": "node scripts/verify-commerce.mjs http://127.0.0.1:5175",
     "test:seo": "node scripts/verify-regional-seo.mjs http://127.0.0.1:5175",
     "test:content-wallets": "node scripts/verify-content-wallets.mjs http://127.0.0.1:5175",
-    "test:service-article": "node scripts/verify-service-article.mjs http://127.0.0.1:5175"
+    "test:service-article": "node scripts/verify-service-article.mjs http://127.0.0.1:5175",
+    "test:admin-report": "node scripts/verify-admin-report-contract.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",
