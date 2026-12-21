@@ -63,7 +63,7 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - Mục tiêu: giúp người dùng bàn phím và công nghệ hỗ trợ bỏ qua cụm điều hướng/tiện ích đầu trang để chuyển thẳng tới nội dung cửa hàng.
 - Trạng thái trước: main `10c86b256e2f28ad98be77a15981dc419a3b0ff9`; trang cửa hàng chưa có skip link và đích focus ổn định cho liên kết này.
 - Nhánh: `feat/p2-skip-link-accessibility-20261222`, tạo trực tiếp từ main tại SHA nền nêu trên.
-- Tệp thay đổi: `components/shop/storefront.tsx`.
+- Tệp thay đổi: `components/shop/storefront.tsx`, `docs/agent-handoff.md`.
 - Thực hiện: thêm liên kết “Bỏ qua điều hướng và đến nội dung chính”, chỉ hiện khi nhận focus bàn phím; gắn `id="main-content"` và `tabIndex={-1}` vào landmark `main` để trình duyệt có thể chuyển focus tới nội dung.
 - Lý do: giảm thao tác lặp qua menu/tiện ích đầu trang, không thay đổi luồng bán hàng, dữ liệu, API hoặc CSS toàn cục đang được PR #46 chỉnh sửa.
 - Kiểm tra trong lượt: xác minh tệp và điểm chèn từ nội dung main; rà soát patch theo cấu trúc JSX. Chưa chạy Node, TypeScript, lint, build, Chromium/WebKit hoặc CI trên commit mới.
