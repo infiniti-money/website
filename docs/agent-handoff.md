@@ -108,3 +108,11 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - Trạng thái sau: mã và kiểm thử đã commit trên nhánh PR; chưa merge, chưa deploy, chưa phát hành. Chưa xác minh smoke production, SHA đang chạy, backup hoặc rollback production.
 - Khôi phục: revert hai commit `9a3157589a75f1c65e727b19fb3b3b76e214eed1` và `a563c3304c2a314f6b59857513d5376c066b4502` trên nhánh PR; không tác động D1/R2.
 - Tiếp theo: chạy bộ Node nguyên bản, xác minh CI đúng head SHA, rà soát đường đi ID sản phẩm từ API tới lưu trữ; tiếp tục P0/P3 độc lập nếu CI hoặc route bị chặn. Không merge/deploy khi thiếu gate bắt buộc.
+
+
+## 21/12/2026 — 11:04 (UTC+7), bổ sung kết quả kiểm thử P1/P7
+
+- Chạy Node trực tiếp trên bản sao nội dung đã đối chiếu với hai tệp của nhánh PR #39: `node /tmp/website-p1-check/verify-checkout-replay.mjs`.
+- Kết quả thực tế: `44 ca kiểm thử đối chiếu checkout đạt`. Bộ kiểm thử gồm các trường hợp replay hợp lệ, dữ liệu thiếu/sai kiểu, thuộc tính kế thừa, tổng số lượng vượt `Number.MAX_SAFE_INTEGER` và ID có khoảng trắng đầu/cuối.
+- Đây là kiểm thử Node trên bản sao mã nguồn trong thư mục tạm, không phải chạy trực tiếp bằng pnpm trong checkout repository; chưa chạy TypeScript, build, E2E hoặc CI. Không dùng kết quả này thay thế gate CI của PR.
+- GitHub cập nhật trạng thái PR #39: `mergeable=true`, vẫn Draft và chưa merge. Truy vấn workflow runs theo head SHA hiện trả danh sách rỗng; chưa có bằng chứng CI mới chạy trên head `b641c200637a6e2dfe9e37120416885b76ab30fa`.
