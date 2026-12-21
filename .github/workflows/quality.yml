@@ -83,5 +83,8 @@ jobs:
       - name: Test production diagnostics contract
         run: node scripts/verify-production-diagnostics.mjs
 
+      - name: Test accessibility CSS contract
+        run: node scripts/verify-accessibility-css.mjs
+
       - name: Build application
         run: pnpm build

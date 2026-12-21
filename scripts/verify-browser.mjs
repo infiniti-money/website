@@ -18,6 +18,15 @@ try{
     const tag=String(viewport.width);
     try{
       await page.goto(base+"/",{waitUntil:"domcontentloaded"});
+      assert.equal(await page.evaluate(()=>matchMedia("(prefers-reduced-motion: reduce)").matches),true,"browser must emulate reduced motion");
+      await page.keyboard.press("Tab");
+      const keyboardFocus=await page.evaluate(()=>({tag:document.activeElement?.tagName,outline:getComputedStyle(document.activeElement).outlineStyle,width:getComputedStyle(document.activeElement).outlineWidth}));
+      assert.notEqual(keyboardFocus.outline,"none","keyboard focus must be visible");
+      await page.emulateMedia({forcedColors:"active",reducedMotion:"reduce"});
+      await page.keyboard.press("Tab");
+      const forcedFocus=await page.evaluate(()=>({outline:getComputedStyle(document.activeElement).outlineStyle,width:getComputedStyle(document.activeElement).outlineWidth}));
+      assert.notEqual(forcedFocus.outline,"none","forced-colors must retain visible focus");
+      await page.emulateMedia({forcedColors:"none",reducedMotion:"reduce"});
       const control=page.getByRole("button",{name:/Giao diện:/});
       await control.waitFor();
       await page.waitForFunction(()=>{const b=document.querySelector("button.theme-switch");return b&&!b.disabled;});

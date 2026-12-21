@@ -56,3 +56,23 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - Kiểm tra 6/6 ca bằng hàm JS tương đương trong môi trường thực thi; chưa chạy trực tiếp bộ Node 28 ca hoặc CI SHA mới. Không coi đây là nghiệm thu production.
 - Cấu hình wrangler.jsonc tại nhánh trả 404; chưa xác định SHA production, nguyên nhân gốc 404/401, review, backup/rollback. Chưa làm P3. Giữ draft.
 - Tiếp theo: chạy bộ Node, kiểm CI đúng head, tìm cấu hình deploy thực tế và phát triển P3 độc lập. Rollback: revert hai commit mã/test; không tác động D1/R2.
+
+
+## 21/12/2026 — 23:18 (UTC+7), P2 — Mở rộng trợ năng bàn phím và giảm chuyển động
+
+- Baseline: main `10c86b256e2f28ad98be77a15981dc419a3b0ff9`; nhánh độc lập `feat/p2-a11y-reduced-motion-20261221`. Không sửa main hoặc chạm production.
+- Lý do: CSS hiện có viền focus cho link/button/input/select/textarea/tabindex và forced-colors, nhưng chưa bao phủ phần tử `summary`, vai trò button/link tùy biến và vùng contenteditable. Quy tắc giảm chuyển động chỉ áp dụng rải rác cho một số component, chưa có fallback chung cho animation/transition.
+- Thay đổi:
+  - `app/globals.css`: mở rộng focus-visible cho `summary`, `[role="button"]`, `[role="link"]`, `[contenteditable="true"]`; giữ token focus sáng/tối và viền Highlight của forced-colors.
+  - `app/globals.css`: thêm media query `prefers-reduced-motion` dùng chung để giảm thời lượng animation/transition và tắt smooth scrolling.
+  - `scripts/verify-accessibility-css.mjs`: thêm kiểm thử hợp đồng focus, forced-colors, reduced-motion và reduced-transparency.
+  - `.github/workflows/quality.yml`: đưa kiểm thử accessibility CSS vào Quality checks.
+  - `CHANGELOG.md`: ghi thay đổi dưới mục Chưa phát hành, không tuyên bố đã release.
+- Commit:
+  - Kiểm thử: `42b231a12c4762b7e3b4f42f03d44c448a30aad0`
+  - CSS: `2c1b94bd1f028030d7f6b4d825b8d870d95b8725`
+  - CI: `b18794320aace1f03f915a44d493b8c4226ae80f`
+  - Changelog: `b0ab82c6ef3a8781bec2c634b60d1dddd3ad7513`
+- Kiểm thử: chưa chạy script trên checkout đầy đủ; cần Quality checks chạy sau khi mở PR. Chưa có ảnh Chromium, WebKit, forced-colors thực tế hoặc kiểm tra VoiceOver.
+- Trạng thái: chưa merge, chưa deploy, chưa release. Rollback bằng revert các commit CSS/test/workflow/changelog trên nhánh hoặc đóng PR; không ảnh hưởng dữ liệu.
+- Việc tiếp theo: tạo PR, chờ CI trên head mới, sửa lỗi từ test; bổ sung E2E bàn phím ở 390/1440 và WebKit khi có runner. P2 chỉ là một lát cắt trợ năng, không thay thế rà soát Liquid Glass toàn diện.
