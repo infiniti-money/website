@@ -94,8 +94,15 @@ export default function Storefront({
     [ready, setReady] = useState(false),
     [page, setPage] = useState(1);
   const { items, favorites, add, favorite } = useCart();
+  const categoryMenuRef = useRef<HTMLButtonElement | null>(null);
   useEffect(() => {
     const shortcut = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && document.getElementById("shop-category-popover")) {
+        e.preventDefault();
+        setMobile(false);
+        categoryMenuRef.current?.focus();
+        return;
+      }
       if ((e.metaKey || e.ctrlKey) && e.key === "k") {
         e.preventDefault();
         document.querySelector<HTMLInputElement>(".search-box input")?.focus();
@@ -229,6 +236,7 @@ export default function Storefront({
   }
   return (
     <>
+      <a href="#main-content" className="shop-skip-link sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:max-w-[calc(100vw-2rem)] focus:whitespace-normal focus:break-words focus:text-left focus:leading-relaxed focus:rounded-xl focus:bg-white focus:px-4 focus:py-3 focus:font-semibold focus:text-slate-950 focus:shadow-xl focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-blue-600">Bỏ qua điều hướng và đến nội dung chính</a>
       <ZaloWidget oaId={shop.zaloOa} />
       <Toaster position="bottom-center" richColors />
       <div className="announcement">
@@ -310,8 +318,10 @@ export default function Storefront({
           <div className="container nav-inner">
             <button
               className="category-menu"
+              ref={categoryMenuRef}
               onClick={() => setMobile(!mobile)}
               aria-expanded={mobile}
+              aria-controls={mobile ? "shop-category-popover" : undefined}
             >
               <Menu size={18} />
               Danh mục sản phẩm
@@ -332,7 +342,12 @@ export default function Storefront({
             </a>
           </div>
           {mobile && (
-            <div className="category-popover">
+            <div
+              id="shop-category-popover"
+              className="category-popover"
+              role="group"
+              aria-label="Lọc sản phẩm theo danh mục"
+            >
               {categories.slice(1).map((c) => (
                 <button
                   key={c}
@@ -349,7 +364,7 @@ export default function Storefront({
           )}
         </div>
       </header>
-      <main>
+      <main id="main-content" tabIndex={-1} className="focus:outline focus:outline-2 focus:outline-offset-4 focus:outline-blue-600">
         <section className="hero-section container">
           <div className="hero-banner">
             <img
