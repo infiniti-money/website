@@ -149,3 +149,9 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - Trạng thái sau: PR #36 mở, `mergeable=true`, chưa merge/deploy/release. Không thay đổi D1/R2 hoặc dữ liệu production. P0 production smoke/SHA đang chạy vẫn chưa được xác minh.
 - Khôi phục: revert ba commit UI/helper/test nêu trên trên nhánh PR #36; không tác động dữ liệu.
 - Tiếp theo: chạy test Node trong checkout, TypeScript/lint/build; truy vấn CI theo head mới; tiếp tục xử lý P0 production smoke và P1 checkout độc lập. Không merge khi CI/review bắt buộc chưa đạt hoặc nếu merge kích hoạt production chưa nghiệm thu.
+### Bổ sung cùng lượt — đăng ký lệnh kiểm thử và trạng thái GitHub
+
+- `package.json`: thêm script `test:admin-report` chạy `node scripts/verify-admin-report-contract.mjs`; commit `c8289abec378f579a4c6ad21125f17d4a84113bb`.
+- Head PR #36 sau thay đổi: `c8289abec378f579a4c6ad21125f17d4a84113bb`. Truy vấn workflow `pull_request` theo SHA này trả danh sách rỗng; chưa có CI mới.
+- GitHub hiện trả `mergeable=false` cho PR #36 sau khi cập nhật; chưa có thông tin nguyên nhân xung đột. Không force push, không rebase mù hoặc ghi đè nhánh. Cần truy vấn trạng thái merge/conflict và xử lý bằng thay đổi an toàn sau khi xác định chính xác.
+- Chưa có thay đổi phát hành hoặc production; không tạo release/deploy.
