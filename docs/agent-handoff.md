@@ -116,3 +116,14 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - Kết quả thực tế: `44 ca kiểm thử đối chiếu checkout đạt`. Bộ kiểm thử gồm các trường hợp replay hợp lệ, dữ liệu thiếu/sai kiểu, thuộc tính kế thừa, tổng số lượng vượt `Number.MAX_SAFE_INTEGER` và ID có khoảng trắng đầu/cuối.
 - Đây là kiểm thử Node trên bản sao mã nguồn trong thư mục tạm, không phải chạy trực tiếp bằng pnpm trong checkout repository; chưa chạy TypeScript, build, E2E hoặc CI. Không dùng kết quả này thay thế gate CI của PR.
 - GitHub cập nhật trạng thái PR #39: `mergeable=true`, vẫn Draft và chưa merge. Truy vấn workflow runs theo head SHA hiện trả danh sách rỗng; chưa có bằng chứng CI mới chạy trên head `b641c200637a6e2dfe9e37120416885b76ab30fa`.
+
+
+## 21/12/2026 — 20:58 (UTC+7), P1/P7
+- Tiếp tục PR #39 trên nhánh `fix/p1-checkout-replay-overflow`; SHA nền đã xác minh trước lượt: `d5056136f548b8e53e8c369bf8b7ce9cc50bd246`. PR mở, base `main`, GitHub báo `mergeable=true`.
+- Phát hiện hợp đồng replay đã từ chối phương thức thanh toán rỗng/sai kiểu nhưng vẫn chấp nhận chuỗi có khoảng trắng biên, ví dụ `" cod "`. Vì ID sản phẩm đã áp dụng quy tắc từ chối khoảng trắng biên, phương thức thanh toán cũng cần quy tắc nhất quán để tránh dữ liệu không chuẩn hóa đi qua đối chiếu.
+- Sửa `lib/checkout-replay.mjs`: yêu cầu `request.method.trim() === request.method`, giữ nguyên so sánh chính xác với `order.method`; không tự trim/chuẩn hóa dữ liệu.
+- Sửa `scripts/verify-checkout-replay.mjs`: thêm 5 ca hồi quy cho `" cod"`, `"cod "`, `" cod "`, `" payos"`, `"payos "`. Tổng dự kiến 49 ca.
+- Commit mã và test được tạo trực tiếp trên nhánh PR; xem lịch sử Git của PR #39 để lấy SHA chính xác. Chưa chạy Node nguyên bản trên checkout hoặc CI của SHA mới trong lượt này.
+- Chưa chạy TypeScript, lint, build, E2E; chưa xác minh production smoke, deployed SHA, backup/rollback production. Không merge, release hoặc deploy; không thay đổi D1/R2 production.
+- Khôi phục: revert hai commit mới nhất của lượt này trên nhánh PR #39; không tác động dữ liệu.
+- Tiếp theo: chạy `node scripts/verify-checkout-replay.mjs`, kiểm tra Quality/Local integration trên head mới, rà hợp đồng phương thức thanh toán tại route checkout; tiếp tục P0 smoke độc lập khi có bằng chứng về cấu hình deploy.
