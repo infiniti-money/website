@@ -116,3 +116,15 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - Việc chưa làm/blocker: chạy CI trên head mới; đọc log/artifact của Local integration #284 để xác định assertion; xác minh WebKit/VoiceOver/NVDA. P0 production smoke và P1 Checkout PR #39 vẫn là công việc độc lập; deployed SHA production chưa xác minh. Chưa merge, release hoặc deploy.
 - Khôi phục: revert các commit `aca8547b510e3c301f5506cc1dc8bf4644b19bbf`, `34e04958125ca41362a0241c2aea66fecbfba83b` và commit test `6cd088d1b54ac50cc75f47e47c8b286d8bc703cf` trên nhánh PR #56; không cần migration hoặc backup dữ liệu.
 - Tiếp theo: kiểm tra log Local integration #284, chạy Quality/Local Integration trên head mới; sửa assertion thực tế nếu lỗi; tiếp tục P0 xác minh deployed SHA và Checkout PR #39. Không merge/deploy trước gate.
+
+
+## 22/12/2026 — 04:01 (UTC+7), P2/P7 — Tối ưu skip link ở viewport hẹp và mức phóng đại
+
+- Trạng thái trước: PR #56 mở Draft, nhánh `feat/p2-skip-link-accessibility-20261222`, head trước thay đổi `2748cfc25d8e42c5eb0bd29f86234c7ddad1de88`; main nền theo PR #56: `10c86b256e2f28ad98be77a15981dc419a3b0ff9`.
+- Thay đổi mã: `components/shop/storefront.tsx` giới hạn chiều rộng skip link theo `calc(100vw - 2rem)`, cho phép xuống dòng, ngắt từ dài và căn trái khi nhận focus. Mục tiêu tránh liên kết tràn viewport/che nội dung ở màn hình hẹp hoặc khi phóng đại.
+- Lý do: bản trước có padding và nội dung dài nhưng không giới hạn chiều rộng; cải thiện khả năng sử dụng ở mobile mà không thay đổi luồng điều hướng.
+- Kiểm thử lượt này: đã xác minh thay thế đúng class hiện hữu và ghi file qua GitHub; chưa chạy Chromium, WebKit, TypeScript, lint hoặc build. Không tuyên bố kiểm thử giao diện đã đạt.
+- CI: kết quả gần nhất được lưu cho SHA cũ; chưa có kết quả CI xác minh trên commit mới.
+- Blocker/việc chưa làm: xác minh CI head mới; kiểm tra 320/390px, zoom 200–400%, forced-colors và WebKit; điều tra Local Integration #284 theo artifact; tiếp tục P0 deployed SHA/production smoke và P1 Checkout #39 ở phạm vi riêng.
+- Khôi phục: revert commit thay đổi `components/shop/storefront.tsx` trên nhánh PR #56; không thay đổi API, D1/R2, secrets hoặc dữ liệu.
+- Tiếp theo: chạy kiểm thử trình duyệt trên head mới, sửa lỗi cụ thể; tiếp tục các hạng mục P0/P1/P3 độc lập, không merge/deploy khi thiếu gate.
