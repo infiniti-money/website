@@ -1,24 +1,12 @@
 import { env } from "cloudflare:workers";
 import { readDeploymentFingerprint } from "@/lib/deployment-fingerprint.mjs";
+import { createDeploymentFingerprintResponse } from "@/lib/deployment-fingerprint-response.mjs";
 
 export const dynamic = "force-dynamic";
 
-export function GET(request: Request) {
+export function GET() {
   const bindings = env as unknown as Record<string, unknown>;
   const processBindings = typeof process === "undefined" ? {} : process.env;
   const fingerprint = readDeploymentFingerprint(bindings, processBindings);
-
-  return Response.json(
-    {
-      ...fingerprint,
-      hostname: new URL(request.url).host,
-      observedAt: new Date().toISOString(),
-    },
-    {
-      headers: {
-        "Cache-Control": "no-store",
-        "X-Content-Type-Options": "nosniff",
-      },
-    },
-  );
+  return createDeploymentFingerprintResponse(fingerprint);
 }
