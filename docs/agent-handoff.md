@@ -88,3 +88,11 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - Chưa làm: chưa xác minh deployed SHA thực tế, chưa chạy production smoke, chưa merge/deploy/release; không thay đổi D1/R2 hoặc secrets. CI mới cần chạy trên head PR #48.
 - Khôi phục: revert commit CI, route, test và helper theo thứ tự ngược trên nhánh PR; không cần phục hồi dữ liệu.
 - Tiếp theo: lấy log Quality/Local Integration cho đúng head `af5c47f50c3625381eee187c0750aaed914d725a`, sửa lỗi cụ thể; tiếp tục đối chiếu route/API production và xác minh deployed SHA trước mọi phát hành.
+
+### Bổ sung bằng chứng CI — 22/12/2026, 06:12 (UTC+7)
+
+- So sánh nhánh với main: `ahead 14, behind 0`; main nền `10c86b256e2f28ad98be77a15981dc419a3b0ff9`. Chưa merge.
+- Sau khi tra cứu theo sự kiện pull_request, CI đã được tạo trên commit bàn giao `e816dda97a65d3d0c9b42864418a104fddd29a5f`:
+  - [Local integration #262](https://github.com/infiniti-money/website/actions/runs/50842396267): đang chạy; job HTTP commerce/D1/R2/SEO ở trạng thái in_progress.
+  - [Quality checks #324](https://github.com/infiniti-money/website/actions/runs/50842396316): queued.
+- Đây mới là trạng thái khởi chạy, chưa có kết luận pass/fail. Không merge hoặc deploy trong khi CI chưa hoàn tất và P0 production smoke/deployed SHA còn chưa được xác minh.
