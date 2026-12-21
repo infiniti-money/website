@@ -1,0 +1,18 @@
+import assert from "node:assert/strict";
+import { isValidAdminReport } from "../lib/admin-report-contract.mjs";
+const report = {count:3,paid:2,pending:1,collected:300};
+const valid = {days:2,report,trend:[{day:"2026-12-20",total:100},{day:"2026-12-21",total:200}]};
+assert.equal(isValidAdminReport(valid,2),true);
+assert.equal(isValidAdminReport({...valid,trend:[{day:"2026-12-20",total:100}]},2),false);
+assert.equal(isValidAdminReport({...valid,trend:[{day:"2026-12-20",total:100},{day:"2026-12-21",total:199}]},2),false);
+assert.equal(isValidAdminReport({...valid,trend:[{day:"2026-12-21",total:200},{day:"2026-12-20",total:100}]},2),false);
+assert.equal(isValidAdminReport({...valid,trend:[{day:"2026-02-30",total:100},{day:"2026-12-21",total:200}]},2),false);
+assert.equal(isValidAdminReport({...valid,trend:[{day:"2026-12-20",total:100},{day:"2026-12-20",total:200}]},2),false);
+assert.equal(isValidAdminReport({...valid,trend:[{day:"2026-12-20",total:Number.MAX_SAFE_INTEGER},{day:"2026-12-21",total:1}]},2),false);
+assert.equal(isValidAdminReport({...valid,report:{...report,collected:299}},2),false);
+assert.equal(isValidAdminReport({...valid,report:{...report,paid:4}},2),false);
+assert.equal(isValidAdminReport({...valid,trend:[{day:"2026-12",total:300}]},2),false);
+assert.equal(isValidAdminReport({days:0,report,trend:[{day:"2026-11",total:100},{day:"2026-12",total:200}]},0),true);
+assert.equal(isValidAdminReport({days:0,report,trend:[{day:"2026-13",total:300}]},0),false);
+assert.equal(isValidAdminReport({...valid,days:7},2),false);
+console.log("13 ca hợp đồng báo cáo quản trị đạt");
