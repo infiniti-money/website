@@ -56,3 +56,11 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - Kiểm tra 6/6 ca bằng hàm JS tương đương trong môi trường thực thi; chưa chạy trực tiếp bộ Node 28 ca hoặc CI SHA mới. Không coi đây là nghiệm thu production.
 - Cấu hình wrangler.jsonc tại nhánh trả 404; chưa xác định SHA production, nguyên nhân gốc 404/401, review, backup/rollback. Chưa làm P3. Giữ draft.
 - Tiếp theo: chạy bộ Node, kiểm CI đúng head, tìm cấu hình deploy thực tế và phát triển P3 độc lập. Rollback: revert hai commit mã/test; không tác động D1/R2.
+
+
+## 21/12/2026 — P3, báo cáo quản trị
+
+- Nhánh `feat/p3-report-csv-trend-20261221`: bổ sung chi tiết giá trị đơn đã thanh toán theo ngày vào CSV dashboard, dùng trend đã truy vấn phía máy chủ; giữ phần tổng hợp, BOM UTF-8 và không xuất PII.
+- Chỉ nhận ngày ISO `YYYY-MM-DD`, ép tổng tiền về số nguyên không âm an toàn; loại bỏ chuỗi không hợp lệ khỏi CSV.
+- Thêm regression assertions cho dòng chi tiết, ngày hợp lệ, giá trị NaN và payload dạng công thức. CI sẽ xác minh trên head PR.
+- Không thay đổi API, schema, D1/R2 hoặc dữ liệu. Rollback: revert các commit P3; CSV trở lại chỉ có phần tổng hợp.
