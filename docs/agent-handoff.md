@@ -69,3 +69,9 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - Lighthouse baseline trên preview local: performance 0.47, accessibility 0.94, best-practices 0.96, SEO 1.00; LCP 5.6s, TBT 1040ms. Đã giảm hero WebP 960px/q65 + responsive srcSet, bỏ framer-motion khỏi storefront; cần đọc artifact run mới để xác nhận.
 - P4/P8 staging: chưa có Cloudflare staging DB/bucket IDs hoặc credentials được xác minh trong phiên; chỉ local Miniflare D1/R2 và SQLite backup rehearsal đã chạy. Không chạy lệnh remote, không tạo tài nguyên hoặc restore vào production.
 - Không merge/deploy production. Rollback dependency bằng revert PR và khôi phục lockfile/manifest trước nâng cấp.
+
+
+### P6 parent update — 21/12/2026
+
+- Parent branch P6 vừa thêm lazy-load `PostCards` theo IntersectionObserver và `WalletPayment` theo nhu cầu để giảm JS ban đầu; commit parent `4a7ccdf2061b1319c0b875f4c58b98092efb8c6f`.
+- PR dependency được chạy lại trên merge-base mới để xác nhận Zod 4, Next/React patches và lazy chunks không gây regression ở TypeScript, build, checkout, admin hoặc local integration.
