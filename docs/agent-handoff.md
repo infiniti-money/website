@@ -56,3 +56,19 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - Kiểm tra 6/6 ca bằng hàm JS tương đương trong môi trường thực thi; chưa chạy trực tiếp bộ Node 28 ca hoặc CI SHA mới. Không coi đây là nghiệm thu production.
 - Cấu hình wrangler.jsonc tại nhánh trả 404; chưa xác định SHA production, nguyên nhân gốc 404/401, review, backup/rollback. Chưa làm P3. Giữ draft.
 - Tiếp theo: chạy bộ Node, kiểm CI đúng head, tìm cấu hình deploy thực tế và phát triển P3 độc lập. Rollback: revert hai commit mã/test; không tác động D1/R2.
+
+
+## 21/12/2026 — 12:59 (UTC+7), P4/P7 — Bù trừ object R2 khi D1 không ghi được metadata
+
+- Nhánh `fix/p4-r2-d1-asset-compensation-20261221`, tạo từ main `10c86b256e2f28ad98be77a15981dc419a3b0ff9`.
+- Phát hiện từ luồng `POST /api/admin/upload`: R2 object được ghi trước, sau đó mới INSERT metadata vào D1. Nếu INSERT thất bại, object R2 có thể mồ côi vì không có bước xóa bù trừ.
+- Thay đổi:
+  - `lib/r2-asset-commit.mjs`: thêm `commitStoredAsset()`; nếu put hoặc persist lỗi, thử rollback object và luôn ném lại lỗi gốc; lỗi rollback được báo riêng qua callback.
+  - `app/api/[...path]/route.ts`: dùng helper cho nhánh R2, gọi `BUCKET.delete(id)` khi ghi metadata D1 thất bại; không thay đổi nhánh Cloudinary.
+  - `scripts/verify-r2-asset-commit.mjs`: thêm 5 ca cho thành công, put lỗi, D1 lỗi, rollback lỗi và thiếu rollback.
+  - `.github/workflows/quality.yml`: thêm bước chạy kiểm thử bù trừ.
+- Commit: helper `21d769a042a91514d6202215515c61807435e0a1`; route `2b0620e28946ef5d417b3b32508da26b9d92183a`; test `aa9d4cceb00338ac8ab2e66e5a1b5ac35ba088ed`; workflow `1f5b5f4d8f4e08f02d90ad449001a357dd6afe76`.
+- Kiểm tra nhanh Node inline theo cùng hợp đồng helper: **5/5 đạt**. Chưa chạy trực tiếp script trong checkout, TypeScript, build hoặc CI mới.
+- Chưa chạy DDL, không upload object vào R2 staging/production, không thay đổi D1 hoặc dữ liệu khách hàng. D1 index staged vẫn chỉ được đo bằng fixture SQLite 12.000 dòng và query plan rehearsal đã có trong CI.
+- Khôi phục: revert các commit helper/route/test/workflow trên nhánh PR #44; không cần khôi phục dữ liệu vì chưa có thao tác storage thật.
+- Tiếp theo: tạo PR, chạy Quality + Local integration; xác nhận TypeScript, test helper, build và kiểm thử D1/R2 local trước khi review. Cloudinary cleanup khi D1 lỗi chưa được xử lý trong thay đổi này.
