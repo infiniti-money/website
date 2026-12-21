@@ -31,7 +31,22 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Audit known dependency advisories
-        run: pnpm audit --audit-level high
+        shell: bash
+        run: |
+          mkdir -p .security-audit
+          set +e
+          pnpm audit --json > .security-audit/pnpm-audit.json
+          status=$?
+          cat .security-audit/pnpm-audit.json
+          if [[ "$status" -ne 0 ]]; then exit "$status"; fi
+      - name: Upload dependency audit evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependency-audit
+          path: .security-audit/pnpm-audit.json
+          if-no-files-found: warn
+          retention-days: 5
 
   source-contracts:
     name: Check security headers and route guards
