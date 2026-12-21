@@ -350,7 +350,7 @@ export default function Storefront({
           )}
         </div>
       </header>
-      <main id="main-content" tabIndex={-1}>
+      <main id="main-content" tabIndex={-1} className="focus:outline focus:outline-2 focus:outline-offset-4 focus:outline-blue-600">
         <section className="hero-section container">
           <div className="hero-banner">
             <img
