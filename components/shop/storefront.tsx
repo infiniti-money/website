@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useState, useRef, useMemo } from "react";
 import { generateDemoProducts } from "@/lib/demo-products";
-import { motion } from "framer-motion";
 import {
   Search,
   ShoppingBag,
@@ -354,17 +353,17 @@ export default function Storefront({
           <div className="hero-banner">
             <img
               className="hero-image"
-              src="https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=1300&q=90"
+              src="https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=960&q=65&fm=webp"
+              srcSet="https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=640&q=65&fm=webp 640w, https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=960&q=65&fm=webp 960w, https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=1200&q=65&fm=webp 1200w"
+              sizes="(max-width: 768px) 66vw, 55vw"
               alt="Laptop trên bàn làm việc"
+              width={1200}
+              height={800}
+              decoding="async"
               fetchPriority="high"
             />
             <div className="hero-shade" />
-            <motion.div
-              className="hero-content"
-              initial={{ opacity: 1, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55 }}
-            >
+            <div className="hero-content">
               <div className="hero-kicker">
                 <span /> CÔNG NGHỆ ĐỒNG HÀNH CÙNG BẠN
               </div>
@@ -390,7 +389,7 @@ export default function Storefront({
                 </span>
                 Tư vấn theo nhu cầu thực tế của bạn
               </div>
-            </motion.div>
+            </div>
             <div className="hero-product-tag">
               <Cpu size={17} />
               <div>
@@ -533,14 +532,7 @@ export default function Storefront({
           </div>
           <div className="product-grid">
             {visibleProducts.map((p, i) => (
-              <motion.article
-                className="product-card"
-                key={p.id}
-                initial={{ opacity: 1, y: 12 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "80px" }}
-                transition={{ duration: 0.3, delay: (i % 4) * 0.04 }}
-              >
+              <article className="product-card" key={p.id}>
                 <div className="product-visual">
                   <span
                     className={`product-badge ${p.tag === "Giá tốt" ? "sale" : ""}`}
@@ -604,7 +596,7 @@ export default function Storefront({
                     </button>
                   </div>
                 </div>
-              </motion.article>
+              </article>
             ))}
           </div>
           {!catalogLoading && !catalogError && pageCount > 1 && (

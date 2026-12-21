@@ -2,7 +2,7 @@ name: Local integration checks
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, feat/p6-security-lighthouse-20261221]
   push:
     branches: [main]
   workflow_dispatch:
@@ -43,9 +43,11 @@ jobs:
       - name: Install isolated Chromium test runner
         timeout-minutes: 10
         run: |
-          npm install --prefix "$RUNNER_TEMP/infiniti-browser" --no-save --package-lock=false --ignore-scripts playwright@1.56.1
+          npm install --prefix "$RUNNER_TEMP/infiniti-browser" --no-save --package-lock=false --ignore-scripts playwright@1.56.1 lighthouse@12.8.2 chrome-launcher@1.2.1
           node "$RUNNER_TEMP/infiniti-browser/node_modules/playwright/cli.js" install --with-deps chromium
           echo "PLAYWRIGHT_MODULE=$RUNNER_TEMP/infiniti-browser/node_modules/playwright/index.mjs" >> "$GITHUB_ENV"
+          echo "LIGHTHOUSE_MODULE=$RUNNER_TEMP/infiniti-browser/node_modules/lighthouse/core/index.js" >> "$GITHUB_ENV"
+          echo "CHROME_LAUNCHER_PATH=$RUNNER_TEMP/infiniti-browser/node_modules/chrome-launcher" >> "$GITHUB_ENV"
       - name: Run isolated integration tests
         run: bash scripts/verify-local-integration.sh
       - name: Upload preview logs
@@ -64,4 +66,12 @@ jobs:
           path: .sites-runtime/browser/*.png
           if-no-files-found: ignore
           include-hidden-files: true
+          retention-days: 5
+      - name: Upload Lighthouse report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-audit
+          path: .sites-runtime/lighthouse-report.json
+          if-no-files-found: ignore
           retention-days: 5
