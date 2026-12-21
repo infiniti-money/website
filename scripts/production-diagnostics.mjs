@@ -35,3 +35,21 @@ export function hasNoStore(value) {
   directives.push(value.slice(start).trim().toLowerCase());
   return directives.includes("no-store") && !directives.some(v => /^(public|s-maxage)\s*(?:=|$)/.test(v));
 }
+
+/** Chỉ ghi metadata định tuyến không nhạy cảm; tuyệt đối không đọc cookie hoặc authorization. */
+export function safeResponseHeaders(headers) {
+  const read = name => {
+    try {
+      const value = headers?.get?.(name);
+      return typeof value === "string" ? value.slice(0, 256) : "";
+    } catch {
+      return "";
+    }
+  };
+  return {
+    contentType: read("content-type"),
+    cacheControl: read("cache-control"),
+    server: read("server"),
+    cfRay: read("cf-ray"),
+  };
+}
