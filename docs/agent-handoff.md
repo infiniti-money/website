@@ -56,3 +56,43 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - Kiểm tra 6/6 ca bằng hàm JS tương đương trong môi trường thực thi; chưa chạy trực tiếp bộ Node 28 ca hoặc CI SHA mới. Không coi đây là nghiệm thu production.
 - Cấu hình wrangler.jsonc tại nhánh trả 404; chưa xác định SHA production, nguyên nhân gốc 404/401, review, backup/rollback. Chưa làm P3. Giữ draft.
 - Tiếp theo: chạy bộ Node, kiểm CI đúng head, tìm cấu hình deploy thực tế và phát triển P3 độc lập. Rollback: revert hai commit mã/test; không tác động D1/R2.
+
+
+## 21/12/2026 — P0/P2/P3/P4/P6/P7/P8
+
+- Baseline main đã đối chiếu qua GitHub API: `10c86b256e2f28ad98be77a15981dc419a3b0ff9`. Danh sách `.github/workflows` chỉ có `integration.yml`, `production-smoke.yml`, `quality.yml`; không có workflow deploy. API deployments của repo trả danh sách rỗng. Vì vậy hiện không có bằng chứng GitHub deployment gắn URL production với commit main.
+- Production origin đang kiểm tra là `https://infiniti-seller.supertulip11.chatgpt.site/`; truy cập GET hiện tại xác nhận trang chủ trả nội dung Infiniti Seller, `/api/catalog/page?page=1` và `/service-worker.js` trả 404. Một số URL khác bị công cụ fetch chặn bot nên không suy diễn status.
+- Nhận định P0: có dấu hiệu URL production không được triển khai trực tiếp từ repo GitHub này hoặc không có build metadata/route đồng bộ. Đây là kết luận về thiếu liên kết triển khai có thể kiểm chứng, chưa phải bằng chứng cuối cùng về nền tảng host hay source bundle đang chạy. Không được tuyên bố deployed SHA đã xác minh.
+- P0 đã viết mã trên nhánh `fix/p0-deployment-fingerprint-20261221`: thêm `GET /api/deployment`, chỉ công bố commit SHA đã validate từ các biến `CF_PAGES_COMMIT_SHA`, `VERCEL_GIT_COMMIT_SHA`, `GITHUB_SHA`, `SOURCE_VERSION`, `COMMIT_SHA`; tuyệt đối không serialize env. Thêm test hợp đồng, mở rộng smoke đối chiếu SHA với `GITHUB_SHA` và yêu cầu no-store. Nếu host không truyền biến SHA, endpoint trả `available:false` và smoke fail có chủ đích.
+- P2: Local Integration #233, run `50836367260`, kết luận success; bước isolated integration tests và upload ảnh Chromium đều hoàn tất. Artifact ảnh: `17453526196`. Chưa có xác nhận browser WebKit/Safari hay kiểm thử VoiceOver thực tế.
+- P3: main đã có API báo cáo tổng hợp không giới hạn 200 dòng, phân trang đơn hàng/lịch/sản phẩm/khách hàng và bộ fixture 253 dòng. Cần bổ sung xác nhận luồng UI trên browser và kiểm tra dữ liệu staging có kiểm soát; không đọc dữ liệu production.
+- P4/P8: các bài kiểm thử hiện hành chỉ chạy SQLite/Miniflare fixture cục bộ, bao gồm query plan, D1 index rollback và SQLite backup/restore. Chưa có credential hoặc binding được xác minh cho D1/R2 staging; không tự tạo tài nguyên có thể tính phí, không chạy migration/restore production.
+- P6/P7: Quality/Integration có test security contract và Chromium 390/1440; chưa có Lighthouse production report hoặc WebKit result. Cần bổ sung job độc lập, không dùng kết quả Chromium thay WebKit.
+- Không merge, deploy, release hoặc thay đổi dữ liệu production. Rollback P0: revert các commit của PR fingerprint; endpoint chỉ đọc biến môi trường và không ghi dữ liệu. Các bước staging phải có binding riêng, snapshot fixture và xác nhận khôi phục trước khi mở rộng.
+
+## 22/12/2026 — 06:08 (UTC+7), P0 — Giảm bề mặt phản chiếu endpoint deployment
+
+- Trạng thái trước: PR #48 đang mở; endpoint fingerprint trả thêm hostname lấy từ URL request và timestamp. Các giá trị này không cần thiết để xác minh SHA và hostname có thể chịu ảnh hưởng từ Host header của request.
+- Nhánh: `fix/p0-deployment-fingerprint-20261221`; SHA thay đổi cuối lượt: `af5c47f50c3625381eee187c0750aaed914d725a`.
+- Thay đổi mã:
+  - `lib/deployment-fingerprint-response.mjs`: tạo phản hồi JSON chỉ từ fingerprint đã kiểm tra; đặt `Cache-Control: no-store` và `X-Content-Type-Options: nosniff`.
+  - `app/api/deployment/route.ts`: bỏ phản chiếu hostname và observedAt; endpoint chỉ trả `commitSha`, `provider`, `available`.
+  - `scripts/verify-deployment-fingerprint-response.mjs`: kiểm tra status, content type, cache/security headers và schema tối thiểu của body.
+  - `.github/workflows/quality.yml`: nối kiểm thử phản hồi vào Quality.
+- Commit:
+  - Helper: [78466fbd6929fb693f8331e80e1a4ba3094e69a6](https://github.com/infiniti-money/website/commit/78466fbd6929fb693f8331e80e1a4ba3094e69a6)
+  - Test: [34d8f6e1c9bc0902901a23c729062f8027c7ae95](https://github.com/infiniti-money/website/commit/34d8f6e1c9bc0902901a23c729062f8027c7ae95)
+  - Route: [1aa13ece354fdd2999e913cd77f96e4cb452dcf5](https://github.com/infiniti-money/website/commit/1aa13ece354fdd2999e913cd77f96e4cb452dcf5)
+  - CI wiring và head hiện tại: [af5c47f50c3625381eee187c0750aaed914d725a](https://github.com/infiniti-money/website/commit/af5c47f50c3625381eee187c0750aaed914d725a)
+- Kiểm thử: đã rà soát nội dung patch và luồng gọi. Chưa chạy Node/TypeScript/build/CI trên head mới trong lượt này; không tuyên bố kiểm thử đạt.
+- Chưa làm: chưa xác minh deployed SHA thực tế, chưa chạy production smoke, chưa merge/deploy/release; không thay đổi D1/R2 hoặc secrets. CI mới cần chạy trên head PR #48.
+- Khôi phục: revert commit CI, route, test và helper theo thứ tự ngược trên nhánh PR; không cần phục hồi dữ liệu.
+- Tiếp theo: lấy log Quality/Local Integration cho đúng head `af5c47f50c3625381eee187c0750aaed914d725a`, sửa lỗi cụ thể; tiếp tục đối chiếu route/API production và xác minh deployed SHA trước mọi phát hành.
+
+### Bổ sung bằng chứng CI — 22/12/2026, 06:12 (UTC+7)
+
+- So sánh nhánh với main: `ahead 14, behind 0`; main nền `10c86b256e2f28ad98be77a15981dc419a3b0ff9`. Chưa merge.
+- Sau khi tra cứu theo sự kiện pull_request, CI đã được tạo trên commit bàn giao `e816dda97a65d3d0c9b42864418a104fddd29a5f`:
+  - [Local integration #262](https://github.com/infiniti-money/website/actions/runs/50842396267): đang chạy; job HTTP commerce/D1/R2/SEO ở trạng thái in_progress.
+  - [Quality checks #324](https://github.com/infiniti-money/website/actions/runs/50842396316): queued.
+- Đây mới là trạng thái khởi chạy, chưa có kết luận pass/fail. Không merge hoặc deploy trong khi CI chưa hoàn tất và P0 production smoke/deployed SHA còn chưa được xác minh.
