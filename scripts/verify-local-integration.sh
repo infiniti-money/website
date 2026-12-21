@@ -42,6 +42,8 @@ if [[ "$ready" != 1 ]]; then
   exit 1
 fi
 
+node --input-type=module -e 'import assert from "node:assert/strict";const r=await fetch("http://127.0.0.1:5175/api/deployment");assert.equal(r.status,200);assert.match(r.headers.get("cache-control")||"",/no-store/i);const v=await r.json();assert.equal(typeof v.available,"boolean");if(v.available)assert.match(v.commitSha,/^[a-f0-9]{40}$/);else assert.equal(v.commitSha,null);console.log("PASS deployment fingerprint route, validated SHA and no-store");'
+
 pnpm test:commerce
 pnpm test:content-wallets
 pnpm test:service-article
