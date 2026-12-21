@@ -80,6 +80,9 @@ jobs:
       - name: Test R2 asset compensation
         run: node scripts/verify-r2-asset-commit.mjs
 
+      - name: Test staging rehearsal safety guards
+        run: node scripts/verify-staging-rehearsal.mjs --self-test
+
       - name: Test checkout replay identity
         run: node scripts/verify-checkout-replay.mjs
 
