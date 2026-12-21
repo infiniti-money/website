@@ -18,7 +18,8 @@ for (const [args,want] of [
  [[200,null,true,true],"INVALID_EXPECTATION"],
  [[200,"200",true,true],"INVALID_EXPECTATION"],
  [[200,[200,0],true,true],"INVALID_EXPECTATION"],
- [[200,[200,600],true,true],"INVALID_EXPECTATION"]
+ [[200,[200,600],true,true],"INVALID_EXPECTATION"],
+ [[200,new Array(1),true,true],"INVALID_EXPECTATION"]
 ]) assert.equal(diagnose(...args),want);
 for(const [value,want] of [["private, no-store",true],["NO-STORE",true],["x-no-store",false],["no-store=1",false],["",false]]) assert.equal(hasNoStore(value),want);
 for (const [value,want] of [["no-store",true],["private, NO-STORE",true],["no-store, public",false],["no-store, s-maxage=0",false],["no-store, S-MAXAGE = 60",false],[null,false],["private",false]]) assert.equal(hasNoStore(value),want);
