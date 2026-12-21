@@ -71,3 +71,13 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - Lỗi cụ thể/blocker: .github/workflows không thể liệt kê qua connector (UNKNOWN: Action failed); đường dẫn scripts/production-smoke.mjs không tồn tại ở main; chưa xác định workflow deploy, SHA đang chạy production, nguyên nhân các 404/401 hoặc quyền backup/rollback. PR #39 head d5056136f548b8e53e8c369bf8b7ce9cc50bd246 có Quality checks và Local integration checks success, Codex review không có findings; đây là CI của PR #39, không phải CI của nhánh P0 mới.
 - Khôi phục: đóng PR/nhánh nếu chưa merge; nếu đã tích hợp thì revert riêng các commit trên nhánh này. Không thay đổi D1/R2 hoặc dữ liệu production.
 - Việc tiếp theo: chạy test Node trên đúng nhánh; truy vấn CI theo head SHA mới; xác định workflow và nguồn route smoke; tiếp tục đối chiếu P0. Chỉ merge khi mọi gate nhánh đích đạt và không kích hoạt production chưa nghiệm thu.
+
+
+## 21/12/2026 — 14:08 (UTC+7), cập nhật P0/P7 PR #45
+
+- Commit mã: e847d74845d746878e55894b28c01c39ec049548; commit kiểm thử: 7274d53b1d8a9357384c9bbb540b19a0dc7e367b; commit bàn giao ban đầu: 050fb0741551cb332e53bab5ab00484146e5924c.
+- PR #45: https://github.com/infiniti-money/website/pull/45 — nhánh fix/p0-diagnostics-input-contract-20261221b → main; draft, chưa merge. Head SHA hiện tại tại lúc mở PR: 050fb0741551cb332e53bab5ab00484146e5924c.
+- Kiểm thử thực tế: chạy Node v22 có sẵn trong container trên bản sao đúng nội dung đã ghi vào hai tệp mã; lệnh node /tmp/website-p0-check/verify-production-diagnostics.mjs; kết quả: 36 kiểm tra hợp đồng Diagnostics đạt. Đây không phải chạy pnpm trong checkout repository.
+- CI theo head SHA của PR #45: Quality checks queued (run 50747486950); Local integration checks in_progress (run 50747486949). Chưa có kết luận pass/fail; không dùng kết quả CI của PR #39 thay thế.
+- Review PR #45: chưa có review ghi nhận tại thời điểm truy vấn.
+- Chưa merge/deploy/release; không có thao tác production, D1 hoặc R2. Rollback: đóng PR #45 hoặc revert các commit của nhánh nếu được tích hợp.
