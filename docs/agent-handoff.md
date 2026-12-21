@@ -90,3 +90,26 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - **Chưa làm:** không chạy lại request production trong lượt này; không có SHA production, log nền tảng hosting, lịch sử deploy hoặc cấu hình routing để phân biệt hai giả thuyết. Không đổi D1/R2, không deploy.
 - **Khôi phục:** chỉ bổ sung tài liệu; không có thay đổi runtime. Nếu cần bỏ ghi chú, revert commit tài liệu mới trên nhánh PR #42.
 - **Tiếp theo:** xác minh quyền truy cập project hosting được khai báo trong `.openai/hosting.json`; lấy deployed revision/branch và deployment events; đối chiếu route mapping, build output và runtime logs. Sau khi xác định request có vào Worker hay không mới sửa đúng tầng. Giữ smoke read-only và gate production.
+
+
+## 21/12/2026 — 12:59 (UTC+7), P0 — Đối chiếu production với route trong main
+
+- Main SHA đã xác minh: `10c86b256e2f28ad98be77a15981dc419a3b0ff9`. Host kiểm tra: `https://infiniti-seller.supertulip11.chatgpt.site`.
+- Kiểm tra GET không xác thực, không gửi dữ liệu:
+  - `/api/orders`: 401.
+  - `/api/bookings`: 404.
+  - `/api/admin/report?days=0`: 401.
+  - `/api/admin/orders/page?page=1`, `/api/admin/bookings/page?page=1`, `/api/admin/products/page?page=1`, `/api/admin/customers/page?page=1`: 401.
+  - `/api/catalog/page?page=1`: 404; `/service-worker.js`: 404.
+  - Trang chủ, danh sách bài viết, robots.txt và sitemap có phản hồi nội dung. Một số route trang chi tiết bị proxy trả bot_blocked nên chưa kết luận.
+- Đối chiếu main:
+  - `app/api/[...path]/route.ts` có GET `catalog/page` và `bookings`; wrapper `privateAwareHandler` đặt `private, no-store` cho bookings.
+  - `public/service-worker.js` tồn tại.
+  - `scripts/verify-local-integration.sh` yêu cầu GET `/api/bookings` chưa đăng nhập trả 401.
+- Kết luận: bằng chứng xác nhận host hiện tại không phục vụ đầy đủ một số route/tài nguyên có trong main. Dấu hiệu phù hợp với artifact/runtime cũ hoặc định tuyến hosting thiếu route; chưa có deployed SHA, deployment event hoặc runtime log nên chưa thể phân biệt hai khả năng và không gán SHA giả định.
+- Truy cập quản trị hosting: `.openai/hosting.json` chỉ có project id `appgprj_6ae1ed8dd04081919346974aa17bd904`; connector ProductOS không liệt kê project trong phạm vi được cấp, Browser extension báo thiếu originating browser context. Chưa có quyền đọc deployment record/runtime logs.
+- Bổ sung `safeResponseHeaders()` chỉ thu `content-type`, `cache-control`, `server`, `cf-ray` (giới hạn 256 ký tự); không đọc cookie, authorization hoặc set-cookie. Smoke log từng route kèm metadata này để lần kiểm tra sau phân biệt lỗi route, MIME và cache.
+- Commit lượt này: `f70a0d39fe5c477bc6d9c596362f5edf2d17f5d2`, `34f651d4e417d7c1d9c80b41973576ec4ba2ae2f`, `a26007a9e7da89adeb7caf0b9e13cf277547270b`.
+- Chưa chạy CI mới sau ba commit. Không đăng nhập production, không gọi thao tác ghi, không thay đổi D1/R2.
+- Rollback: revert ba commit diagnostics/test/smoke trên nhánh PR #42; không tác động dữ liệu.
+- Việc tiếp theo: xác minh CI đúng head; cần project access hoặc phiên trình duyệt đã kết nối để lấy deployed SHA, deployment events và runtime routing. Không merge khi chưa biết cập nhật main có kích hoạt production hay không.
