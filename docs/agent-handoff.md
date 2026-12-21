@@ -78,3 +78,16 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - PR #40, nhánh fix/p2-glass-accessibility. Commit c9cbde4970549f40d3e3c9ddf6b7f17811308691: app/globals.css cải thiện vùng an toàn, cuộn hộp tư vấn, tương phản và vùng chạm. Blob nền a47214242fa2ac48ab9a90710520aff1a8f43fc6; chưa xác minh SHA HEAD nền.
 - Đã đọc AGENTS.md, roadmap và CSS; chưa chạy build, Chromium, WebKit, E2E hoặc CI mới. Chưa xác minh production, không merge/deploy.
 - Tiếp theo: kiểm màn hình hẹp và chiều cao thấp, sáng/tối, CI đúng SHA; tiếp tục P0/P4 độc lập. Khôi phục bằng revert commit CSS. https://github.com/infiniti-money/website/pull/40 — https://github.com/infiniti-money/website/actions
+
+
+## 21/12/2026 — 12:27 (UTC+7), P2/P7 — Sửa tìm kiếm quản trị bị co về ẩn trên mobile
+
+- Tiếp tục PR #40, nhánh `fix/p2-glass-accessibility`; head nền trước sửa đã xác minh: `71e0fc8803c07b0967f9124b1eb5a778bf1e1dc3`.
+- Bằng chứng lỗi: workflow Local integration run `50697853019`, job `156439717876`, bước Chromium tại `scripts/verify-browser.mjs:70` chờ textbox “Tìm sản phẩm trong quản trị” hiển thị nhưng timeout 30 giây. Log ghi locator resolve tới input có thuộc tính `aria-label` đúng nhưng trạng thái hidden. Build và các bài kiểm thử HTTP/D1/R2/SEO trước bước Chromium đều đạt.
+- Nguyên nhân trực tiếp theo CSS: `.admin-toolbar` là flex một hàng chứa ô tìm kiếm và nhiều nút Excel/nhập sản phẩm; trên 390px, ô tìm kiếm bị co khi không cho toolbar wrap.
+- Thay đổi: `app/globals.css` bật `flex-wrap` cho toolbar, đặt flex-basis/min-width cho ô tìm kiếm; tại 520px trở xuống, ô tìm kiếm chiếm hàng riêng, nút thao tác được phép xuống dòng. Không thay đổi API hoặc dữ liệu.
+- Commit: `4526cd4f9c3629017d5b6fe829ad8a04e0bbf4b1`.
+- Kiểm thử: chưa chạy lại Chromium sau sửa. Bằng chứng trước sửa: build thành công, 18 kiểm tra commerce, 12 content/payment, 7 service article, 8 regional SEO, booking history, report, pagination và admin payload đều đạt; browser test dừng ở textbox tìm kiếm quản trị. Không coi CI cũ là đạt.
+- Trạng thái: PR #40 tiếp tục mở Draft; chưa merge/deploy. Không thay đổi D1/R2.
+- Khôi phục: revert commit CSS trên nhánh PR #40.
+- Tiếp theo: mở PR head mới để chạy lại CI; xác nhận textbox hiển thị tại 390px và 1440px, sau đó tiếp tục kiểm thử bàn phím, forced-colors, reduced transparency/motion.
