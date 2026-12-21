@@ -45,4 +45,14 @@ await assert.rejects(commitStoredAsset({
   persist:async()=>assert.fail("Không được ghi metadata sau khi put lỗi"),
 }),error=>error===noRollbackError);
 
-console.log("5 kiểm tra bù trừ R2/D1 đạt");
+
+const loggerFailure=new Error("Logger unavailable");
+const originalAfterLoggerFailure=new Error("D1 metadata failed");
+await assert.rejects(commitStoredAsset({
+  put:async()=>{},
+  persist:async()=>{throw originalAfterLoggerFailure;},
+  rollback:async()=>{throw cleanup;},
+  onRollbackError:()=>{throw loggerFailure;},
+}),error=>error===originalAfterLoggerFailure);
+
+console.log("6 kiểm tra bù trừ R2/D1 đạt");
