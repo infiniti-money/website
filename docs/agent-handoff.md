@@ -91,3 +91,17 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - Trạng thái: PR #40 tiếp tục mở Draft; chưa merge/deploy. Không thay đổi D1/R2.
 - Khôi phục: revert commit CSS trên nhánh PR #40.
 - Tiếp theo: mở PR head mới để chạy lại CI; xác nhận textbox hiển thị tại 390px và 1440px, sau đó tiếp tục kiểm thử bàn phím, forced-colors, reduced transparency/motion.
+
+## 21/12/2026 — P2, bổ sung forced-colors và reduced-motion
+
+- Mục tiêu: cải thiện khả năng tiếp cận cho người dùng Windows High Contrast/forced-colors và thiết bị bật giảm chuyển động; tiếp tục phát triển độc lập, không chờ nghiệm thu production.
+- Trạng thái trước: PR #40, nhánh `fix/p2-glass-accessibility`, head `c594cd35b17bdfca9d9ea4f58da7914ce2bd7cf5`; CSS đã có focus-visible và một số quy tắc forced-colors/reduced-motion nhưng chưa bao phủ đồng nhất bề mặt glass, trạng thái vô hiệu hóa và animation toàn cục.
+- Thay đổi: `app/globals.css` — commit `164a1bd5fb7526cbea143cc40d07d9bbedb83b12`. Bổ sung màu hệ thống Canvas/CanvasText/Highlight/GrayText, viền rõ cho bề mặt glass và trạng thái, tắt backdrop-filter trong forced-colors; chuẩn hóa giảm animation/transition và cuộn mượt trên toàn giao diện khi prefers-reduced-motion.
+- PR: https://github.com/infiniti-money/website/pull/40
+- Kiểm thử lượt này: chưa chạy Chromium 390/1440, forced-colors thực tế, reduced-motion thực tế, WebKit, TypeScript hoặc build trên SHA mới. Không coi CSS tĩnh là nghiệm thu.
+- P0 vẫn chặn phát hành: smoke production cũ 4/17; chưa có deployed SHA, deployment events hoặc runtime routing/logs. Chưa kết luận nguyên nhân gốc 404/401.
+- P1/P3/P5: PR #39 (Checkout), #36 (Dashboard/phân trang), #43 (Infiniti Care calendar) vẫn mở; cần kiểm tra CI đúng head và tích hợp từng phần khi đủ điều kiện.
+- D1/R2: không thay đổi staging hay production trong lượt này; không chạy migration hoặc thao tác dữ liệu.
+- P6/P7/P8: chưa xác minh backup/restore, rollback, security, SEO/PWA và gate production đầy đủ. Không merge/deploy/release.
+- Khôi phục: revert commit `164a1bd5fb7526cbea143cc40d07d9bbedb83b12` trên nhánh PR #40; không ảnh hưởng dữ liệu.
+- Việc tiếp theo: xác minh CI trên head mới; mở rộng kiểm thử thực tế 390/1440 và WebKit; truy cập hosting/deployment logs qua quyền được cấp để xác định deployed SHA và route 404/401; tiếp tục luồng Checkout và phân trang trên các PR riêng.
