@@ -39,12 +39,12 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
-          key: chromium-ubuntu24-x64-playwright-1.56.1-v1
+          key: chromium-webkit-ubuntu24-x64-playwright-1.56.1-v2
       - name: Install isolated Chromium test runner
         timeout-minutes: 10
         run: |
           npm install --prefix "$RUNNER_TEMP/infiniti-browser" --no-save --package-lock=false --ignore-scripts playwright@1.56.1
-          node "$RUNNER_TEMP/infiniti-browser/node_modules/playwright/cli.js" install --with-deps chromium
+          node "$RUNNER_TEMP/infiniti-browser/node_modules/playwright/cli.js" install --with-deps chromium webkit
           echo "PLAYWRIGHT_MODULE=$RUNNER_TEMP/infiniti-browser/node_modules/playwright/index.mjs" >> "$GITHUB_ENV"
       - name: Run isolated integration tests
         run: bash scripts/verify-local-integration.sh

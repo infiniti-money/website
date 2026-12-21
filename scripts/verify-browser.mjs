@@ -18,6 +18,17 @@ try{
     const tag=String(viewport.width);
     try{
       await page.goto(base+"/",{waitUntil:"domcontentloaded"});
+      const motion=await page.evaluate(()=>{
+        const button=document.querySelector("button.theme-switch");
+        return {
+          reduced:matchMedia("(prefers-reduced-motion: reduce)").matches,
+          scroll:getComputedStyle(document.documentElement).scrollBehavior,
+          transition:getComputedStyle(button).transitionDuration.split(",").map(v=>Number.parseFloat(v.trim()))
+        };
+      });
+      assert.equal(motion.reduced,true,"reduced-motion media query");
+      assert.equal(motion.scroll,"auto","reduced-motion scroll behavior");
+      assert(motion.transition.length>0&&motion.transition.every(seconds=>Number.isFinite(seconds)&&seconds<=0.001),"reduced-motion transition duration");
       const control=page.getByRole("button",{name:/Giao diện:/});
       await control.waitFor();
       await page.waitForFunction(()=>{const b=document.querySelector("button.theme-switch");return b&&!b.disabled;});
@@ -108,8 +119,25 @@ try{
         console.log("PASS Chromium checkout COD, stock guard and disabled payOS at "+tag+"px");
       }finally{
         if(orderId){const cancelled=await context.request.patch(base+"/api/admin/orders/"+orderId,{data:{status:"cancelled"},headers:{origin:base}});assert.equal(cancelled.status(),200);}
-        await context.request.patch(base+"/api/admin/products/"+id,{data:{...fixture,active:0},headers:{origin:base}});
+      await context.request.patch(base+"/api/admin/products/"+id,{data:{...fixture,active:0},headers:{origin:base}});
       }
+      // Kiểm tra forced-colors bằng bàn phím, không dựa vào màu sắc giả lập của ảnh.
+      await page.goto(base+"/",{waitUntil:"domcontentloaded"});
+      await page.emulateMedia({forcedColors:"active"});
+      assert.equal(await page.evaluate(()=>matchMedia("(forced-colors: active)").matches),true,"forced-colors media query");
+      let visibleFocus=false;
+      for(let i=0;i<40&&!visibleFocus;i++){
+        await page.keyboard.press("Tab");
+        visibleFocus=await page.evaluate(()=>{
+          const el=document.activeElement;
+          if(!el||el===document.body)return false;
+          const style=getComputedStyle(el);
+          return style.outlineStyle==="solid"&&Number.parseFloat(style.outlineWidth)>=2;
+        });
+      }
+      assert.equal(visibleFocus,true,"keyboard focus indicator in forced-colors mode");
+      await page.screenshot({path:".sites-runtime/browser/forced-colors-"+tag+".png",animations:"disabled"});
+      console.log("PASS Chromium forced-colors and reduced-motion at "+tag+"px");
     }catch(error){
       await page.screenshot({path:".sites-runtime/browser/failure-"+tag+".png",animations:"disabled"}).catch(()=>{});
       throw error;

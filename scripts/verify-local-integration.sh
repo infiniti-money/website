@@ -57,3 +57,4 @@ node --input-type=module -e 'import assert from "node:assert/strict";const base=
 
 node scripts/verify-admin-view.mjs http://127.0.0.1:5175
 node scripts/verify-browser.mjs http://127.0.0.1:5175
+node scripts/verify-webkit.mjs http://127.0.0.1:5175
