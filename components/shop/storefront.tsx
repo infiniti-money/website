@@ -96,6 +96,10 @@ export default function Storefront({
   const { items, favorites, add, favorite } = useCart();
   useEffect(() => {
     const shortcut = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMobile(false);
+        return;
+      }
       if ((e.metaKey || e.ctrlKey) && e.key === "k") {
         e.preventDefault();
         document.querySelector<HTMLInputElement>(".search-box input")?.focus();
@@ -313,6 +317,7 @@ export default function Storefront({
               className="category-menu"
               onClick={() => setMobile(!mobile)}
               aria-expanded={mobile}
+              aria-controls="shop-category-popover"
             >
               <Menu size={18} />
               Danh mục sản phẩm
@@ -333,7 +338,12 @@ export default function Storefront({
             </a>
           </div>
           {mobile && (
-            <div className="category-popover">
+            <div
+              id="shop-category-popover"
+              className="category-popover"
+              role="group"
+              aria-label="Lọc sản phẩm theo danh mục"
+            >
               {categories.slice(1).map((c) => (
                 <button
                   key={c}
