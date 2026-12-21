@@ -56,3 +56,16 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - Kiểm tra 6/6 ca bằng hàm JS tương đương trong môi trường thực thi; chưa chạy trực tiếp bộ Node 28 ca hoặc CI SHA mới. Không coi đây là nghiệm thu production.
 - Cấu hình wrangler.jsonc tại nhánh trả 404; chưa xác định SHA production, nguyên nhân gốc 404/401, review, backup/rollback. Chưa làm P3. Giữ draft.
 - Tiếp theo: chạy bộ Node, kiểm CI đúng head, tìm cấu hình deploy thực tế và phát triển P3 độc lập. Rollback: revert hai commit mã/test; không tác động D1/R2.
+
+
+## 21/12/2026 — P6 dependency remediation, staging boundaries
+
+- Security audit phát hiện ban đầu 6 Critical/24 High trong dependency graph; nhóm runtime quan trọng gồm Next.js 16.3.4, React/React DOM 19.2.6, React Server Components 19.2.6 và Zod 3.25.76.
+- Đã nâng Next.js + eslint-config-next lên 16.4.5; React/React DOM/react-server-dom-webpack lên 19.2.9; Zod lên 4.6.6; Vite lên 8.1.7.
+- Chuyển overrides sang `pnpm-workspace.yaml` vì pnpm 11 bỏ qua `pnpm.overrides` trong package.json. Lockfile được tái tạo bằng pnpm 11.25.0 trên GitHub Actions.
+- Pin undici 7.30.1, ws 8.23.0, sharp 0.35.5, image-size 2.0.3, cross-spawn 7.1.1, semver 7.8.6; thêm override Zod cho eslint-plugin-react-hooks.
+- Audit artifact sau vá: `info=0, low=1, moderate=5, high=0, critical=0`; production audit và security header/payment contracts đều success.
+- Quality trước đó có lỗi TypeScript do P6 branch bỏ import framer-motion nhưng còn một `motion.article`; đã chuyển cả hero và product card sang HTML element thường. Chờ CI head mới xác nhận build/commerce/Lighthouse.
+- Lighthouse baseline trên preview local: performance 0.47, accessibility 0.94, best-practices 0.96, SEO 1.00; LCP 5.6s, TBT 1040ms. Đã giảm hero WebP 960px/q65 + responsive srcSet, bỏ framer-motion khỏi storefront; cần đọc artifact run mới để xác nhận.
+- P4/P8 staging: chưa có Cloudflare staging DB/bucket IDs hoặc credentials được xác minh trong phiên; chỉ local Miniflare D1/R2 và SQLite backup rehearsal đã chạy. Không chạy lệnh remote, không tạo tài nguyên hoặc restore vào production.
+- Không merge/deploy production. Rollback dependency bằng revert PR và khôi phục lockfile/manifest trước nâng cấp.
