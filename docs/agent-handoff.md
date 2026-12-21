@@ -72,3 +72,9 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - Lockfile được tái tạo bằng pnpm 11.25.0 trên GitHub Actions, không chỉnh integrity thủ công.
 - Audit full tree sau vá: info 0, low 1, moderate 5, high 0, critical 0; production audit và security header/payment contracts success ở PR xếp chồng trước.
 - Reapply dependency changes trên parent P6 mới nhất để tránh nhánh diverged; chờ CI Quality, Local Integration, Security audit và Lighthouse.
+
+
+### P6 Lighthouse gate — 21/12/2026
+
+- Single Lighthouse run sau khi nâng framework có độ dao động 0.45–0.57 do runner CPU; P6 parent đổi sang median-of-3, vẫn giữ ngưỡng performance 0.50 và các ngưỡng accessibility/best-practices/SEO.
+- PR dependency được kích hoạt lại trên parent mới với median-of-3 để xác nhận runtime patches không làm giảm hiệu năng một cách có hệ thống.
