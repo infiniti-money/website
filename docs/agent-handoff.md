@@ -56,3 +56,17 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - Kiểm tra 6/6 ca bằng hàm JS tương đương trong môi trường thực thi; chưa chạy trực tiếp bộ Node 28 ca hoặc CI SHA mới. Không coi đây là nghiệm thu production.
 - Cấu hình wrangler.jsonc tại nhánh trả 404; chưa xác định SHA production, nguyên nhân gốc 404/401, review, backup/rollback. Chưa làm P3. Giữ draft.
 - Tiếp theo: chạy bộ Node, kiểm CI đúng head, tìm cấu hình deploy thực tế và phát triển P3 độc lập. Rollback: revert hai commit mã/test; không tác động D1/R2.
+
+## 22/12/2026 — 06:03 (UTC+7), P0 — Siết hợp đồng đầu vào chẩn đoán production
+
+- Mục tiêu: bộ chẩn đoán không ném lỗi runtime hoặc phân loại sai khi dữ liệu đầu vào không đúng kiểu/miền HTTP; không thay đổi endpoint hay hành vi production.
+- Trạng thái trước: helper chỉ xử lý kết quả kiểm tra thông thường; chưa từ chối rõ ràng status ngoài miền, expected rỗng/sai kiểu và cờ kiểm tra không phải boolean. Trạng thái sau: các trường hợp sai trả mã `INVALID_DIAGNOSTIC_INPUT`.
+- Nhánh: `fix/p0-diagnostics-input-contract-20261222`; SHA nền main: `10c86b256e2f28ad98be77a15981dc419a3b0ff9`; SHA mã: `e9ff05f183b05015c7e08491c4cec4fdb07d19ce`; SHA kiểm thử/PR: `fd9677aec102a4cea6f8cef1e81a3d73a7a2f133`.
+- PR: [#57 — Xác thực đầu vào chẩn đoán production](https://github.com/infiniti-money/website/pull/57).
+- Tệp: `scripts/production-diagnostics.mjs`, `scripts/verify-production-diagnostics.mjs`, `docs/agent-handoff.md`.
+- Lý do: dữ liệu sai kiểu hoặc ngoài miền không được phép làm hỏng bước tổng hợp smoke; mã lỗi riêng giúp phân biệt lỗi đầu vào của bộ chẩn đoán với lỗi endpoint thật.
+- Kiểm thử: bổ sung 8 ca hồi quy, nâng tổng số ca trong script lên 36; chưa chạy Node, lint, TypeScript, build hoặc CI trong môi trường thực thi. GitHub workflow runs cho SHA `fd9677a...` hiện trả danh sách rỗng; combined status cũng chưa có status. Không tuyên bố test đạt.
+- Blocker: chưa xác minh deployed SHA và nguyên nhân production smoke 404/401; không có project ProductOS được cấp trong workspace nên không thể kiểm tra sandbox/deployment qua ProductOS. PR #57 ban đầu báo mergeable=false trong lúc tạo; compare xác nhận ahead 2, behind 0, chưa có CI.
+- Việc tiếp theo: chờ Quality/Local Integration đúng head; chạy `node scripts/verify-production-diagnostics.mjs`; đọc log production smoke và workflow deploy thật để truy nguồn 404/401; tiếp tục Checkout #39 và quản trị độc lập.
+- Lỗi cụ thể: công cụ đọc đồng thời nhiều tệp trả `UNKNOWN: Error code: UNKNOWN; Error: Action failed`; chuyển sang đọc từng tệp riêng thành công. Không có lỗi runtime test được xác nhận.
+- Khôi phục: revert hai commit trên nhánh PR #57 hoặc đóng PR trước merge; chỉ ảnh hưởng helper chẩn đoán và test, không cần migration/backup dữ liệu; không tác động D1/R2, secrets hay production.
