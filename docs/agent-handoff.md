@@ -74,3 +74,6 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - **Blocker:** chưa có bằng chứng mới về nguyên nhân 404/401 production hoặc SHA đang chạy; không phát hành, merge hay deploy.
 - **Khôi phục:** revert commit mã và test của nhánh này; không có thay đổi D1/R2 hoặc dữ liệu production.
 - **Việc tiếp theo:** mở PR nháp, chạy CI trên đúng head; tiếp tục truy nguyên workflow/route production smoke độc lập. Chỉ merge khi CI bắt buộc đạt, không xung đột và đáp ứng gate; nghiệm thu toàn diện trước deploy production.
+
+- **Bổ sung sau khi mở PR:** [PR #42](https://github.com/infiniti-money/website/pull/42), head `7915abf07d238f475c3ba0ac08fd933272fb0c67`, base main `10c86b256e2f28ad98be77a15981dc419a3b0ff9`; PR ở trạng thái Draft. GitHub hiện trả `mergeable: false`; chưa kết luận nguyên nhân và không tìm cách vượt bảo vệ nhánh.
+- **CI:** truy vấn workflow pull_request trên head mới trả 0 workflow run. Chưa có workflow run được trả về tại thời điểm kiểm tra.
