@@ -82,3 +82,9 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - Chưa chạy: test mới chưa có CI trên SHA cập nhật; chưa chạy TypeScript/lint/WebKit hoặc kiểm tra VoiceOver/NVDA. Chưa merge, deploy hoặc release.
 - Khôi phục: revert commit cập nhật `scripts/verify-browser.mjs` và mục nhật ký này trên nhánh PR #56; không tác động mã ứng dụng, D1/R2 hoặc production.
 - Tiếp theo: xác minh CI đúng head mới; điều tra riêng bước cài Chromium runner nếu lỗi tái diễn; giữ P0 production smoke và PR #39 làm blocker ưu tiên, không suy diễn deployed SHA.
+
+### Bổ sung bằng chứng CI — 22/12/2026, 01:00 (UTC+7)
+
+- Đã đọc log job `156955139687` của Local integration #278: bước `Install isolated Chromium test runner` bị timeout sau 10 phút trong lúc cài các gói hệ thống qua APT; không phải lỗi assertion của ứng dụng. Dòng lỗi nguyên văn: `The action 'Install isolated Chromium test runner' has timed out after 10 minutes.`
+- Build trong job đó đã thành công; bước chạy integration bị skip do bước cài runner timeout. Không có ảnh hoặc log preview được tạo.
+- Hướng xử lý: không sửa test để né lỗi; giữ nguyên bằng chứng, chạy lại trên head mới nếu CI có thể thực hiện. Nếu timeout lặp lại, tối ưu cache/cài đặt runner ở workflow riêng, không tăng chi phí hoặc thêm dịch vụ.
