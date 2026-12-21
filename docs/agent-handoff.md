@@ -112,3 +112,18 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - Trạng thái sau: phát triển P3 đã có commit, chưa merge/deploy/release. D1/R2 và Infiniti Care chưa thay đổi trong lượt này.
 - Rollback: revert các commit mã/test/UI của lượt này trên nhánh PR #36; không sửa dữ liệu D1/R2. Không revert các commit lịch sử trước lượt.
 - Việc tiếp theo: chạy bộ kiểm thử Node nguyên bản trong checkout, kiểm tra CI đúng head #36; tiếp tục phân trang quản trị và báo cáo. P0 cần lấy danh sách workflow/route/config triển khai thực tế và log smoke có request path/status/cache policy đã loại PII; không truy cập hoặc ghi bí mật.
+
+
+## 21/12/2026 — 12:27 (UTC+7), P3/P7 — Hợp đồng phân trang quản trị
+
+- Tiếp tục PR #36, nhánh `fix/p3-admin-trend-main-sync`. Head nền đầu lượt `4988b49250fba4c55b6ce7b4d3e4d8920f7574ca`; các commit biểu đồ doanh thu theo tháng đã ghi ở mục ngay trước.
+- Phát hiện: giao diện chỉ xác thực kiểu mảng/số nguyên của phản hồi phân trang; chưa từ chối count âm, page/pages ngoài miền, số trang không khớp count hoặc payload vượt kích thước trang 25.
+- Thay đổi:
+  - `lib/admin-list-contract.mjs`: thêm `isValidAdminPage()`, kiểm tra shape, count không âm, page/pages dương, page không vượt pages, pages khớp count với page size 25, tối đa 25 dòng.
+  - `components/shop/admin.tsx`: dùng hợp đồng mới trước khi render; đồng bộ page state nếu server clamp trang về phạm vi hợp lệ.
+  - `scripts/verify-admin-pagination.mjs`: thêm 10 trường hợp hợp đồng hợp lệ/không hợp lệ.
+- Commit mới: `bf473dda616e3886b415cb522fff6b32680e94e0` (helper), `a4c9076159f4929929df8a17105528104cbff475` (UI), `f9f0169a966b76da47788cdaf4d629e0839a684e` (test).
+- Kiểm tra thực tế: Node v22.16.0 chạy bộ assertion độc lập cho helper, **13/13 đạt**. Chưa chạy `node scripts/verify-admin-pagination.mjs` đầy đủ (có SQLite), TypeScript, lint, build, E2E hoặc CI trên head mới.
+- Trạng thái: PR #36 vẫn mở, chưa merge/deploy/release; D1/R2 không thay đổi. CI query head trước các commit phân trang trả 0 workflow run; cần truy vấn lại head mới.
+- Khôi phục: revert ba commit helper/UI/test trên nhánh PR #36; không tác động dữ liệu.
+- Tiếp theo: chạy trực tiếp hai bộ kiểm thử quản trị, kiểm CI đúng SHA; tiếp tục P0 truy nguyên hosting runtime, P1 Checkout và P2 responsive. Không merge nếu CI bắt buộc chưa đạt.
