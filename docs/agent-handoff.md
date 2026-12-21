@@ -84,3 +84,16 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - Chưa làm: chưa kiểm tra import trên Apple Calendar/iOS thật; chưa thay đổi booking/D1/R2; chưa merge, deploy hoặc phát hành.
 - Rollback: revert các commit sửa lib/booking-calendar.mjs và scripts/verify-booking-calendar.mjs trên nhánh PR #43; không cần phục hồi dữ liệu.
 - Tiếp theo: chạy node scripts/verify-booking-calendar.mjs, TypeScript và CI trên head mới; xử lý nhận xét còn lại nếu phát hiện lỗi. Giữ PR chưa merge cho đến khi review và CI bắt buộc đạt.
+
+## 21/12/2026 — 21:30 (UTC+7), P5/P6/P7 — Chặn chèn dòng iCalendar
+
+- **Mục tiêu:** tiếp tục hoàn thiện Infiniti Care; ngăn dữ liệu có CR/LF tạo thêm thuộc tính hoặc sự kiện giả trong tệp .ics.
+- **Trạng thái trước:** PR #43, nhánh `feat/p5-infiniti-care-calendar-vi-20261221`, head trước lượt `745e8b3c2134012f5e8cafb34ef8ec69e80b7316`; hàm foldIcsLine() gấp dòng UTF-8 nhưng chưa từ chối CR/LF đầu vào.
+- **Thay đổi mã:** lib/booking-calendar.mjs từ chối giá trị không phải chuỗi và chuỗi chứa CR/LF bằng TypeError; bookingCalendar() kiểm tra kiểu id/date trước khi tạo lịch. Không thay đổi dữ liệu lịch hẹn hoặc API lưu trữ.
+- **Kiểm thử:** scripts/verify-booking-calendar.mjs thêm ca CRLF injection, LF injection và kiểu dữ liệu không hợp lệ. Đã chạy Node trực tiếp trên bản sao đúng nội dung hai tệp ở môi trường tạm: **17 kiểm tra đạt** (node scripts/verify-booking-calendar.mjs). Chưa chạy trong checkout đầy đủ hoặc CI.
+- **Commit:** mã e64d6caf9bac548f7d282e3822c23f32b5cc8ba3; kiểm thử 745e8b3c2134012f5e8cafb34ef8ec69e80b7316; cập nhật bàn giao được ghi nối tiếp trong commit này.
+- **Tệp:** lib/booking-calendar.mjs, scripts/verify-booking-calendar.mjs, docs/agent-handoff.md.
+- **Chưa làm:** chưa chạy TypeScript, build, toàn bộ test, CI, nhập thử trên Apple Calendar/iOS thật; chưa merge/release/deploy.
+- **Lỗi cụ thể được chặn:** chuỗi chứa CRLF hoặc LF có thể làm phát sinh dòng thuộc tính ICS mới nếu đi vào hàm gấp dòng. Bản vá từ chối đầu vào thay vì cố sửa/escape ngầm.
+- **Rollback:** revert hai commit mã và kiểm thử trên nhánh PR #43; không cần migration/backup dữ liệu vì chỉ thay đổi hàm tạo nội dung.
+- **Việc tiếp theo P0–P8:** P0 xác định workflow deploy thực tế và deployed SHA; P1 xác minh Checkout PR #39; P2 kiểm tra responsive/accessibility; P3 đối chiếu dashboard; P4 kiểm tra staging D1/R2; P5 hoàn thiện vòng đời lịch hẹn; P6 rà soát SEO/bảo mật; P7 chạy E2E/Chromium/WebKit; P8 backup/rollback và gate phát hành.
