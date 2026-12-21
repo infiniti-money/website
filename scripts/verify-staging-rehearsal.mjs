@@ -88,7 +88,7 @@ async function selfTest() {
     STAGING_REHEARSAL_CONFIRMATION: "I_CONFIRM_STAGING_ONLY",
   };
   assert.equal(validateStagingEnvironment(valid).sourceDb, "staging-website");
-  assert.throws(() => validateStagingEnvironment({ ...valid, STAGING_REHEARSAL_CONFIRMATION: "" }), /confirmation/);
+  assert.throws(() => validateStagingEnvironment({ ...valid, STAGING_REHEARSAL_CONFIRMATION: "" }), /Missing staging-only settings/);
   assert.throws(() => validateStagingEnvironment({ ...valid, STAGING_D1_DATABASE_NAME: "production-db" }), /staging-prefixed/);
   assert.throws(() => validateStagingEnvironment({ ...valid, STAGING_RESTORE_D1_DATABASE_ID: valid.STAGING_D1_DATABASE_ID }), /distinct/);
   assert.throws(() => validateStagingEnvironment({ ...valid, STAGING_RESTORE_R2_BUCKET: "staging-restore-assets", STAGING_R2_BUCKET: "staging-restore-assets" }), /distinct/);
