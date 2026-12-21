@@ -56,3 +56,16 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - Kiểm tra 6/6 ca bằng hàm JS tương đương trong môi trường thực thi; chưa chạy trực tiếp bộ Node 28 ca hoặc CI SHA mới. Không coi đây là nghiệm thu production.
 - Cấu hình wrangler.jsonc tại nhánh trả 404; chưa xác định SHA production, nguyên nhân gốc 404/401, review, backup/rollback. Chưa làm P3. Giữ draft.
 - Tiếp theo: chạy bộ Node, kiểm CI đúng head, tìm cấu hình deploy thực tế và phát triển P3 độc lập. Rollback: revert hai commit mã/test; không tác động D1/R2.
+
+
+## 21/12/2026 — P0/P2/P3/P4/P6/P7/P8
+
+- Baseline main đã đối chiếu qua GitHub API: `10c86b256e2f28ad98be77a15981dc419a3b0ff9`. Danh sách `.github/workflows` chỉ có `integration.yml`, `production-smoke.yml`, `quality.yml`; không có workflow deploy. API deployments của repo trả danh sách rỗng. Vì vậy hiện không có bằng chứng GitHub deployment gắn URL production với commit main.
+- Production origin đang kiểm tra là `https://infiniti-seller.supertulip11.chatgpt.site/`; truy cập GET hiện tại xác nhận trang chủ trả nội dung Infiniti Seller, `/api/catalog/page?page=1` và `/service-worker.js` trả 404. Một số URL khác bị công cụ fetch chặn bot nên không suy diễn status.
+- Nhận định P0: có dấu hiệu URL production không được triển khai trực tiếp từ repo GitHub này hoặc không có build metadata/route đồng bộ. Đây là kết luận về thiếu liên kết triển khai có thể kiểm chứng, chưa phải bằng chứng cuối cùng về nền tảng host hay source bundle đang chạy. Không được tuyên bố deployed SHA đã xác minh.
+- P0 đã viết mã trên nhánh `fix/p0-deployment-fingerprint-20261221`: thêm `GET /api/deployment`, chỉ công bố commit SHA đã validate từ các biến `CF_PAGES_COMMIT_SHA`, `VERCEL_GIT_COMMIT_SHA`, `GITHUB_SHA`, `SOURCE_VERSION`, `COMMIT_SHA`; tuyệt đối không serialize env. Thêm test hợp đồng, mở rộng smoke đối chiếu SHA với `GITHUB_SHA` và yêu cầu no-store. Nếu host không truyền biến SHA, endpoint trả `available:false` và smoke fail có chủ đích.
+- P2: Local Integration #233, run `50836367260`, kết luận success; bước isolated integration tests và upload ảnh Chromium đều hoàn tất. Artifact ảnh: `17453526196`. Chưa có xác nhận browser WebKit/Safari hay kiểm thử VoiceOver thực tế.
+- P3: main đã có API báo cáo tổng hợp không giới hạn 200 dòng, phân trang đơn hàng/lịch/sản phẩm/khách hàng và bộ fixture 253 dòng. Cần bổ sung xác nhận luồng UI trên browser và kiểm tra dữ liệu staging có kiểm soát; không đọc dữ liệu production.
+- P4/P8: các bài kiểm thử hiện hành chỉ chạy SQLite/Miniflare fixture cục bộ, bao gồm query plan, D1 index rollback và SQLite backup/restore. Chưa có credential hoặc binding được xác minh cho D1/R2 staging; không tự tạo tài nguyên có thể tính phí, không chạy migration/restore production.
+- P6/P7: Quality/Integration có test security contract và Chromium 390/1440; chưa có Lighthouse production report hoặc WebKit result. Cần bổ sung job độc lập, không dùng kết quả Chromium thay WebKit.
+- Không merge, deploy, release hoặc thay đổi dữ liệu production. Rollback P0: revert các commit của PR fingerprint; endpoint chỉ đọc biến môi trường và không ghi dữ liệu. Các bước staging phải có binding riêng, snapshot fixture và xác nhận khôi phục trước khi mở rộng.
