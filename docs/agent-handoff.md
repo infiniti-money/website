@@ -127,3 +127,11 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - Trạng thái: PR #36 vẫn mở, chưa merge/deploy/release; D1/R2 không thay đổi. CI query head trước các commit phân trang trả 0 workflow run; cần truy vấn lại head mới.
 - Khôi phục: revert ba commit helper/UI/test trên nhánh PR #36; không tác động dữ liệu.
 - Tiếp theo: chạy trực tiếp hai bộ kiểm thử quản trị, kiểm CI đúng SHA; tiếp tục P0 truy nguyên hosting runtime, P1 Checkout và P2 responsive. Không merge nếu CI bắt buộc chưa đạt.
+
+
+## 21/12/2026 — 12:27 (UTC+7), P3/P7 — Bổ sung kiểu cho hợp đồng phân trang
+
+- Bổ sung JSDoc `AdminPageResponse` và type predicate `isValidAdminPage(value: unknown)` trong `lib/admin-list-contract.mjs`, để TypeScript nhận diện rõ phản hồi đã qua kiểm tra thay vì dựa vào kiểu ngầm.
+- Commit: `25e853803c08333cd58899a34032732975962666`.
+- Chưa chạy TypeScript hoặc CI; kiểm thử helper độc lập 13/13 ở lượt trước vẫn là bằng chứng duy nhất cho logic runtime, không phải xác nhận kiểu.
+- Khôi phục: revert commit JSDoc/type predicate trên nhánh PR #36.
