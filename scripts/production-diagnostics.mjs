@@ -1,5 +1,10 @@
 // Phân loại lỗi HTTP; không lưu URL redirect, header thô hoặc dữ liệu khách hàng.
 export function diagnose(status, expected, mimeOk, cacheOk, catalogOk=true) {
+  if (!Number.isInteger(status) || status < 100 || status > 599 ||
+      !Array.isArray(expected) || expected.length === 0 ||
+      expected.some(code => !Number.isInteger(code) || code < 100 || code > 599) ||
+      typeof mimeOk !== "boolean" || typeof cacheOk !== "boolean" ||
+      typeof catalogOk !== "boolean") return "INVALID_DIAGNOSTIC_INPUT";
   if (status>=300 && status<400 && status!==304) return "BLOCKED_REDIRECT";
   if (!expected.includes(status)) return status===404?"ROUTE_NOT_FOUND":"STATUS_MISMATCH";
   if (!mimeOk) return "MIME_MISMATCH";
