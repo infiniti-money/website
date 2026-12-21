@@ -114,3 +114,19 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - Blocker: GitHub báo mergeable=false; cần đồng bộ với main và xử lý conflict trên nhánh phát triển trước khi xem xét merge. CI trên head mới chưa có bằng chứng.
 - Khôi phục: revert lần lượt các commit ff9da0c, 8845209, ccb647d trên nhánh PR #43; không tác động dữ liệu.
 - Việc tiếp theo: kiểm tra diff/conflict với main, chạy node scripts/verify-booking-calendar.mjs trên checkout đầy đủ, xử lý CI head mới; tiếp tục P1 Checkout PR #39 hoặc P3 quản trị ở nhánh độc lập nếu P5 bị chặn.
+
+
+## 21/12/2026 — 22:31 (UTC+7), P5/P7/P8 — Xác minh PR #43 trên head mới
+
+- Mục tiêu: xác định trạng thái thực tế PR #43, kiểm tra đúng head mới nhất và cập nhật điều kiện tích hợp; không merge/deploy khi chưa đủ gate production.
+- Trạng thái trước: nhánh `feat/p5-infiniti-care-calendar-vi-20261221`, SHA gần nhất đã xác minh `dd1b6e6ee5e90552ff85740bb1a1561d38cdcfa7`; main `10c86b256e2f28ad98be77a15981dc419a3b0ff9`. So sánh main...nhánh: ahead 16, behind 0. PR #43 vẫn mở, không draft.
+- Bằng chứng CI đúng head `dd1b6e6ee5e90552ff85740bb1a1561d38cdcfa7`:
+  - Quality checks: [run 50828029384](https://github.com/infiniti-money/website/actions/runs/50828029384) — success; TypeScript, các bộ kiểm thử liên quan, kiểm thử lịch hẹn và build.
+  - Log bước `node scripts/verify-booking-calendar.mjs`: **19 kiểm tra xuất lịch ICS đạt**.
+  - Local integration checks: [run 50828029191](https://github.com/infiniti-money/website/actions/runs/50828029191) — success; commerce, D1/R2 local, SEO và Chromium 390/1440.
+- Review: Codex hoàn tất review trên commit mã `4840d8c0f69a4edf01b1f1572e7cbd63bc2ecdc3`, không tìm thấy vấn đề lớn; head `dd1b6e6` chỉ thêm tài liệu bàn giao sau commit mã đã review. Thread P2 cũ trên `lib/booking-calendar.mjs` được đánh dấu outdated; bản sửa gấp UTF-8 đã có trong mã. Chưa xác minh thao tác import bằng Apple Calendar/iOS thật.
+- Kết luận trạng thái: P5 không còn bị chặn bởi CI hoặc test ICS; nhánh không bị behind main. Giữ PR mở để chờ điều kiện tích hợp/release phù hợp. Không tuyên bố đã merge hay production-ready chỉ dựa vào CI local.
+- Gate còn thiếu trước merge nếu merge kích hoạt production: xác định deployed SHA và workflow deploy thực tế; production smoke; bằng chứng backup/restore và rollback an toàn; kiểm tra thủ công import ICS trên thiết bị lịch khi có QA. Không bypass branch protection.
+- Tệp mã/test trong PR: `lib/booking-calendar.mjs`, `scripts/verify-booking-calendar.mjs`; tệp nhật ký: `docs/agent-handoff.md`.
+- Rollback: PR chưa merge nên có thể đóng nhánh nếu cần; nếu đã tích hợp về sau thì revert commit sửa lịch và test tương ứng. Không cần migration/khôi phục dữ liệu; không thay đổi D1/R2 production hoặc dữ liệu booking.
+- Việc tiếp theo: tiếp tục P0 xác minh deployed SHA/production smoke và P8 backup/rollback; phát triển độc lập P1 Checkout PR #39 hoặc nhóm quản trị khi cần, không chờ gate production để viết mã.
