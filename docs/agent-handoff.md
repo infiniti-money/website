@@ -140,3 +140,14 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - Việc chưa làm/blocker: xác minh CI head mới; kiểm tra hành vi Escape, aria-controls, focus và responsive bằng Chromium/WebKit; tiếp tục điều tra P0 deployed SHA/404/401 và Checkout PR #39. Không merge/release/deploy.
 - Khôi phục: revert commit thay đổi `components/shop/storefront.tsx` trên nhánh PR #56; không thay đổi API, D1/R2, secrets hoặc dữ liệu.
 - Tiếp theo: chạy Quality và Local Integration đúng SHA mới; xử lý lỗi cụ thể nếu có; phát triển độc lập P0/P1/P3 trong các nhánh/phạm vi không xung đột.
+
+
+## 22/12/2026 — 05:04 (UTC+7), P2 — Hoàn thiện vòng đời focus của menu danh mục
+
+- Tiếp nối commit mã `b7c1a2690ec5ef4737ac8e62f0d29c1c3b92480a` trên nhánh `feat/p2-skip-link-accessibility-20261222`; PR #56.
+- Rà soát thêm sau thay đổi Escape: khi popover bị tháo khỏi DOM, focus cần quay lại nút mở; đồng thời tránh để `aria-controls` trỏ đến ID chưa tồn tại lúc menu đóng.
+- Sửa `components/shop/storefront.tsx`: dùng ref cho nút danh mục; Escape chỉ xử lý khi popover đang tồn tại, đóng popover và khôi phục focus về nút; chỉ xuất `aria-controls` khi vùng được điều khiển đang render.
+- Kiểm tra trước khi ghi: mỗi đoạn thay thế khớp đúng một lần. Chưa chạy test trình duyệt, TypeScript, lint hoặc build.
+- CI trên SHA trước chưa thể đại diện cho head mới; truy vấn workflow theo SHA commit mã và commit tài liệu hiện chưa trả về run. Cần xác minh CI mới sau cập nhật.
+- Khôi phục: revert commit mã này trên nhánh PR #56; không thay đổi API, dữ liệu, D1/R2 hoặc secrets.
+- Tiếp theo: kiểm thử bàn phím (mở, Escape, focus trả về, Tab tiếp tục), aria-expanded/aria-controls và Chromium/WebKit; tiếp tục P0/P1/P3 độc lập.
