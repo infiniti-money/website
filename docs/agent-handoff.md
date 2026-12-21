@@ -73,5 +73,6 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 
 ### P6 parent update — 21/12/2026
 
-- Parent branch P6 vừa thêm lazy-load `PostCards` theo IntersectionObserver và `WalletPayment` theo nhu cầu để giảm JS ban đầu; commit parent `4a7ccdf2061b1319c0b875f4c58b98092efb8c6f`.
-- PR dependency được chạy lại trên merge-base mới để xác nhận Zod 4, Next/React patches và lazy chunks không gây regression ở TypeScript, build, checkout, admin hoặc local integration.
+- Parent branch P6 đã thử lazy-load `PostCards`/`WalletPayment` tại `4a7ccdf2061b1319c0b875f4c58b98092efb8c6f`; Lighthouse giảm từ 0.53 xuống 0.48, LCP 6.0s, TBT 1150ms.
+- Thử nghiệm lazy-load đã được revert ở parent bằng `37fabf6ed7eb1ac9549a803464d557c329d6ac8e`; giữ tối ưu WebP responsive và bỏ Framer Motion.
+- PR dependency được chạy lại trên merge-base mới sau revert để xác nhận Zod 4, Next/React patches và storefront build/checkout/admin không regression.
