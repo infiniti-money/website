@@ -63,3 +63,11 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - Thử lazy-load `PostCards` bằng IntersectionObserver và `WalletPayment` bằng React.lazy tại commit `4a7ccdf2061b1319c0b875f4c58b98092efb8c6f`.
 - Lighthouse run `50842479319`: performance 0.48, LCP 6.0s, TBT 1150ms; tệ hơn baseline sau tối ưu hero/framer-motion (0.53, LCP 5.4s, TBT 720ms).
 - Đã revert riêng storefront lazy-load bằng commit `37fabf6ed7eb1ac9549a803464d557c329d6ac8e`. Giữ responsive WebP và loại bỏ Framer Motion. Không hạ Lighthouse gate 0.50.
+
+
+## 21/12/2026 — P6 dependency remediation
+
+- Next.js + eslint-config-next 16.4.5; React/React DOM/react-server-dom-webpack 19.2.9; Zod 4.6.6; Vite 8.1.7.
+- Overrides pnpm 11 ở `pnpm-workspace.yaml`: undici 7.30.1, ws 8.23.0, sharp 0.35.5, image-size 2.0.3, cross-spawn 7.1.1, semver 7.8.6 và Zod cho eslint-plugin-react-hooks.
+- Lockfile tạo bằng pnpm 11.25.0 trên GitHub Actions; full audit trước đó: 0 High, 0 Critical.
+- Production audit và security/payment contracts đã success ở PR trước; CI chạy lại trên P6 parent đã chốt Lighthouse median-of-3.
