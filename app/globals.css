@@ -5032,3 +5032,38 @@ body,.article-site,.admin-main,.admin-shell { background:var(--glass-soft); colo
   .admin-search { flex: 1 1 100%; width: 100%; max-width: none; min-width: 0; }
   .admin-toolbar > .btn { flex: 1 1 auto; }
 }
+
+/* P2: chế độ tương phản cưỡng bức và giảm chuyển động áp dụng nhất quán toàn giao diện. */
+@media (forced-colors: active) {
+  :is(.glass-panel, .glass-card, .catalog-filter-strip, .admin-report-filter, .chat-pop, .quick-panel, .dialog, .order-card, .cart-item) {
+    color: CanvasText;
+    background: Canvas;
+    border: 1px solid CanvasText;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  :is(a, button, input, select, textarea, [role="button"]):focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 3px;
+  }
+  :is(button, .btn, [role="button"]):disabled {
+    color: GrayText;
+    border-color: GrayText;
+  }
+  :is(.status, .product-badge, .hero-product-tag) {
+    color: CanvasText;
+    background: Canvas;
+    border: 1px solid CanvasText;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+}
