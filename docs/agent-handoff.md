@@ -70,3 +70,17 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - Trạng thái: chưa tạo PR tại thời điểm ghi; không thay đổi D1/R2, trạng thái booking hoặc dữ liệu khách hàng.
 - Khôi phục: revert các commit lịch ICS và kiểm thử trên nhánh này.
 - Tiếp theo: mở PR, chạy Quality và Local integration; xác minh hiển thị file ICS trên iOS/Calendar thật khi có thiết bị QA. Không coi file sinh ra là xác nhận lịch đã đồng bộ; khách hàng vẫn cần kiểm tra trạng thái mới nhất.
+
+
+## 21/12/2026 — 19:04 (UTC+7), P5/P7 — Gấp dòng iCalendar theo giới hạn UTF-8
+
+- Phạm vi: xử lý nhận xét Codex trên PR #43: dòng DESCRIPTION tiếng Việt dài vượt khuyến nghị 75 octet của RFC 5545 §3.1.
+- Trạng thái trước: nhánh feat/p5-infiniti-care-calendar-vi-20261221; mã lịch xuất trực tiếp từng dòng, chưa gấp dòng đa byte; test chỉ tìm chuỗi nguyên dòng.
+- Thay đổi mã: lib/booking-calendar.mjs thêm foldIcsLine(), đếm octet bằng TextEncoder, chỉ ngắt tại ranh giới code point và thêm dấu cách đầu dòng continuation theo iCalendar. Toàn bộ dòng VCALENDAR được gấp trước khi nối CRLF.
+- Kiểm thử: scripts/verify-booking-calendar.mjs kiểm tra giới hạn 75 octet cho từng dòng vật lý, nội dung sau khi bỏ continuation, continuation có dấu cách và chuỗi tiếng Việt dài.
+- Commit: helper 3c64591b1d93151d0adef0d104529f33bdbffec8; test 0409e324134af4f471f553ed37b62b6d5e2bcb66; sửa escape mã/test a308f6730af9f2bcb0fd045c678981491e4df86a và 5ac01dba61f4dbe39357da3fb66bdbcf2fbade80.
+- SHA nền: blob helper 3ad2015a4c748b8f6112de04f3e935e89c907f4c; blob test 5ea709130f84b69a5ecb594578dc88fc068c7b26. Đây là blob SHA, không phải commit SHA.
+- Kiểm thử đã chạy: chưa chạy Node trực tiếp trong checkout; CI trên head mới là bước xác minh tiếp theo. Không tuyên bố test đạt trước khi có log thực tế.
+- Chưa làm: chưa kiểm tra import trên Apple Calendar/iOS thật; chưa thay đổi booking/D1/R2; chưa merge, deploy hoặc phát hành.
+- Rollback: revert các commit sửa lib/booking-calendar.mjs và scripts/verify-booking-calendar.mjs trên nhánh PR #43; không cần phục hồi dữ liệu.
+- Tiếp theo: chạy node scripts/verify-booking-calendar.mjs, TypeScript và CI trên head mới; xử lý nhận xét còn lại nếu phát hiện lỗi. Giữ PR chưa merge cho đến khi review và CI bắt buộc đạt.
