@@ -2,6 +2,7 @@
 import { useEffect, useState, useRef } from "react";
 import { summarizeOrders, reportCsv, dailyPaidTrend, lowStockProducts } from "@/lib/admin-metrics.mjs";
 import { isValidAdminPage } from "@/lib/admin-list-contract.mjs";
+import { isValidAdminReport } from "@/lib/admin-report-contract.mjs";
 import { templateXlsx, exportXlsx, productRows, importXlsx } from "@/lib/product-excel";
 import {
   LayoutDashboard,
@@ -300,18 +301,9 @@ export default function Admin({
     fetch("/api/admin/report?days="+reportDays,{signal:controller.signal,cache:"no-store"}).then(async r=>{
       if(!r.ok)throw Error("report");
       const value=await r.json() as NonNullable<typeof remoteReport>;
-      if(value.days!==reportDays||!value.report||!Array.isArray(value.trend))throw Error("report");
-      // Không hiển thị hoặc xuất số liệu sai hợp đồng báo cáo.
+      if (!isValidAdminReport(value, reportDays)) throw Error("report");
+      // Kiểm tra thêm hợp đồng CSV trước khi cho phép hiển thị hoặc xuất báo cáo.
       reportCsv(value.report, reportDays);
-      if(value.trend.length>366||!value.trend.every(p=>p&&typeof p.day==="string"&&Number.isSafeInteger(p.total)&&p.total>=0))throw Error("report");
-      // Không chấp nhận ngày trùng hoặc tổng biểu đồ vượt doanh thu báo cáo.
-      const trendDays = new Set<string>();
-      let trendTotal = 0;
-      for (const point of value.trend) {
-        if (trendDays.has(point.day) || point.total > value.report.collected - trendTotal) throw Error("report");
-        trendDays.add(point.day);
-        trendTotal += point.total;
-      }
       if(!controller.signal.aborted)setRemoteReport(value);
     }).catch(()=>{if(!controller.signal.aborted)setReportError(true);});
     return ()=>controller.abort();
