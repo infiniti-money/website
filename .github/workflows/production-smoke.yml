@@ -27,7 +27,7 @@ jobs:
         run: |
           set -o pipefail
           echo "Smoke script commit: $GITHUB_SHA" | tee production-smoke.log
-          node scripts/smoke-production.mjs https://infiniti-seller.supertulip11.chatgpt.site/ | tee -a production-smoke.log
+          EXPECTED_DEPLOYMENT_SHA="$GITHUB_SHA" node scripts/smoke-production.mjs https://infiniti-seller.supertulip11.chatgpt.site/ | tee -a production-smoke.log
       - name: Store evidence
         if: always()
         uses: actions/upload-artifact@v4
