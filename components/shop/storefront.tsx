@@ -532,14 +532,7 @@ export default function Storefront({
           </div>
           <div className="product-grid">
             {visibleProducts.map((p, i) => (
-              <motion.article
-                className="product-card"
-                key={p.id}
-                initial={{ opacity: 1, y: 12 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "80px" }}
-                transition={{ duration: 0.3, delay: (i % 4) * 0.04 }}
-              >
+              <article className="product-card" key={p.id}>
                 <div className="product-visual">
                   <span
                     className={`product-badge ${p.tag === "Giá tốt" ? "sale" : ""}`}
@@ -603,7 +596,7 @@ export default function Storefront({
                     </button>
                   </div>
                 </div>
-              </motion.article>
+              </article>
             ))}
           </div>
           {!catalogLoading && !catalogError && pageCount > 1 && (
