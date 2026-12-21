@@ -94,10 +94,13 @@ export default function Storefront({
     [ready, setReady] = useState(false),
     [page, setPage] = useState(1);
   const { items, favorites, add, favorite } = useCart();
+  const categoryMenuRef = useRef<HTMLButtonElement | null>(null);
   useEffect(() => {
     const shortcut = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
+      if (e.key === "Escape" && document.getElementById("shop-category-popover")) {
+        e.preventDefault();
         setMobile(false);
+        categoryMenuRef.current?.focus();
         return;
       }
       if ((e.metaKey || e.ctrlKey) && e.key === "k") {
@@ -315,9 +318,10 @@ export default function Storefront({
           <div className="container nav-inner">
             <button
               className="category-menu"
+              ref={categoryMenuRef}
               onClick={() => setMobile(!mobile)}
               aria-expanded={mobile}
-              aria-controls="shop-category-popover"
+              aria-controls={mobile ? "shop-category-popover" : undefined}
             >
               <Menu size={18} />
               Danh mục sản phẩm
