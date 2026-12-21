@@ -81,3 +81,18 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - CI theo head SHA của PR #45: Quality checks queued (run 50747486950); Local integration checks in_progress (run 50747486949). Chưa có kết luận pass/fail; không dùng kết quả CI của PR #39 thay thế.
 - Review PR #45: chưa có review ghi nhận tại thời điểm truy vấn.
 - Chưa merge/deploy/release; không có thao tác production, D1 hoặc R2. Rollback: đóng PR #45 hoặc revert các commit của nhánh nếu được tích hợp.
+
+
+## 21/12/2026 — 14:56 (UTC+7), P0/P7 — xử lý mảng status kỳ vọng thưa
+
+- Mục tiêu: tiếp tục sửa lỗi thực chất trong P0 diagnostics và bổ sung hồi quy, không chờ CI để phát triển.
+- Trạng thái trước: PR #45 đang mở dạng Draft; bộ xác thực dùng `Array.prototype.some`, bỏ qua các ô trống trong mảng thưa như `new Array(1)`, khiến cấu hình status không hợp lệ không bị từ chối ngay tại bước xác thực.
+- Trạng thái sau: trên nhánh `fix/p0-diagnostics-input-contract-20261221b`, thay bằng `Array.from(expected).some(...)` để kiểm tra cả ô trống; thêm ca hồi quy `new Array(1)` kỳ vọng `INVALID_EXPECTATION`.
+- SHA nền theo lịch sử PR: commit bàn giao trước lượt này `888464df` (viết tắt đã ghi ở phiên trước); SHA đầy đủ chưa được xác minh trong lượt này, không suy đoán.
+- Commit mã: `f1cc82c1f970d5d34216214125b54776960124be`; commit kiểm thử: `6b53538727c5d27c9823e5e2025c29943c679c63`. PR #45: https://github.com/infiniti-money/website/pull/45.
+- Tệp thay đổi: `scripts/production-diagnostics.mjs`, `scripts/verify-production-diagnostics.mjs`, `docs/agent-handoff.md`.
+- Kiểm thử: chưa chạy Node trực tiếp trên checkout repository trong lượt này; chưa có kết quả CI cho head mới. Ca hồi quy đã được thêm vào bộ kiểm thử, không tuyên bố đã đạt.
+- Chưa làm: TypeScript, build, E2E/Chromium, production smoke, backup/restore, xác minh SHA production và deploy. Không thay đổi D1/R2 hoặc production.
+- Lỗi/blocker: chưa có checkout runtime để chạy test repo; trạng thái workflow cho SHA mới chưa truy xuất. PR #45 vẫn Draft, chưa merge.
+- Khôi phục: revert riêng hai commit mã và test trên nhánh PR; không ảnh hưởng dữ liệu. Không sửa main hoặc bỏ qua branch protection.
+- Việc tiếp theo: chạy `node scripts/verify-production-diagnostics.mjs` trên checkout đúng head; kiểm tra CI theo head SHA mới; tiếp tục xử lý P0 production smoke và một hạng mục P3 độc lập.
