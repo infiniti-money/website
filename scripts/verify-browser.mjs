@@ -18,6 +18,14 @@ try{
     const tag=String(viewport.width);
     try{
       await page.goto(base+"/",{waitUntil:"domcontentloaded"});
+      // Xác minh skip link là điểm dừng bàn phím đầu tiên và Enter chuyển focus tới main.
+      const skipLink=page.getByRole("link",{name:"Bỏ qua điều hướng và đến nội dung chính"});
+      await page.keyboard.press("Tab");
+      assert(await skipLink.evaluate(el=>el===document.activeElement),"skip link phải nhận focus đầu tiên");
+      assert(await skipLink.isVisible(),"skip link phải hiển thị khi nhận focus");
+      await page.keyboard.press("Enter");
+      await page.waitForFunction(()=>document.activeElement?.id==="main-content");
+      assert.equal(await page.locator("#main-content").getAttribute("tabindex"),"-1");
       const control=page.getByRole("button",{name:/Giao diện:/});
       await control.waitFor();
       await page.waitForFunction(()=>{const b=document.querySelector("button.theme-switch");return b&&!b.disabled;});
