@@ -1,5 +1,5 @@
 "use client";
-import { lazy, Suspense, useEffect, useState, useRef, useMemo } from "react";
+import { useEffect, useState, useRef, useMemo } from "react";
 import { generateDemoProducts } from "@/lib/demo-products";
 import {
   Search,
@@ -51,45 +51,14 @@ import Dialog from "./dialog";
 import { api, statusLabels } from "@/lib/client";
 import BrandText from "./brand";
 import ZaloWidget from "./zalo-widget";
-import type { PostSummary } from "./article-shell";
+import { PostCards, type PostSummary } from "./article-shell";
 import {
   walletIds,
   walletProviders,
   isWalletId,
   paymentMethodName,
 } from "@/lib/payment-links";
-const LazyPostCards = lazy(() => import("./article-shell").then(module => ({ default: module.PostCards })));
-const LazyWalletPayment = lazy(() => import("./wallet-payment"));
-
-function DeferredPostCards({ posts }: { posts: PostSummary[] }) {
-  const sentinel = useRef<HTMLDivElement | null>(null);
-  const [visible, setVisible] = useState(false);
-  useEffect(() => {
-    const element = sentinel.current;
-    if (!element) return;
-    if (!("IntersectionObserver" in window)) {
-      setVisible(true);
-      return;
-    }
-    const observer = new IntersectionObserver(entries => {
-      if (entries.some(entry => entry.isIntersecting)) {
-        setVisible(true);
-        observer.disconnect();
-      }
-    }, { rootMargin: "320px 0px" });
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
-  return (
-    <div ref={sentinel} className="post-cards-deferred" aria-busy={!visible}>
-      {visible ? (
-        <Suspense fallback={<div className="post-cards-placeholder" role="status">Đang tải bài viết…</div>}>
-          <LazyPostCards posts={posts} />
-        </Suspense>
-      ) : <div className="post-cards-placeholder" aria-hidden="true" />}
-    </div>
-  );
-}
+import WalletPayment from "./wallet-payment";
 const categoryIcons = [Monitor, Laptop, Monitor, Phone, Headphones, Printer, Printer, Cpu, Headphones, Printer, Printer, Camera, Wifi];
 const serviceIcons = [Laptop, Printer, Camera, Wifi];
 export default function Storefront({
@@ -675,7 +644,7 @@ export default function Storefront({
                 Tất cả bài viết <ArrowUpRight size={15} />
               </a>
             </div>
-            <DeferredPostCards posts={posts} />
+            <PostCards posts={posts} />
           </section>
         )}
         <section className="services-section" id="dich-vu">
@@ -1382,9 +1351,7 @@ function OrdersDialog({ close }: { close: () => void }) {
             </span>
             <strong>{money(o.total)}</strong>
           </footer>
-          <Suspense fallback={<div className="wallet-payment-loading" role="status">Đang tải thông tin thanh toán…</div>}>
-            <LazyWalletPayment order={o} />
-          </Suspense>
+          <WalletPayment order={o} />
           {o.method === "payos" &&
             o.payment_url &&
             o.payment_status !== "paid" &&
