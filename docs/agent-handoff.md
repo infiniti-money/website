@@ -70,3 +70,15 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - Chưa làm: kiểm tra focus thực tế bằng bàn phím/VoiceOver/NVDA; chưa merge, deploy hoặc release. Không thay đổi D1/R2, secrets hay dữ liệu production.
 - Khôi phục: revert commit của nhánh PR này hoặc đóng PR chưa merge; chỉ hoàn tác một tệp giao diện, không cần migration/backup dữ liệu.
 - Tiếp theo: chạy Quality/Local Integration trên head mới; kiểm tra Tab/Enter, focus đích, viewport 390/1440 và xác nhận không che nội dung khi zoom.
+
+## 22/12/2026 — 00:59 (UTC+7), P2/P7 — Kiểm thử skip link bằng bàn phím
+
+- Trạng thái trước: PR #56 mở Draft; head `dc13431bd138846b909e329c17dfd422194d6340`; main nền `10c86b256e2f28ad98be77a15981dc419a3b0ff9`.
+- Nhánh: `feat/p2-skip-link-accessibility-20261222`.
+- Tệp thay đổi: `scripts/verify-browser.mjs`, `docs/agent-handoff.md`.
+- Mã thực tế: bổ sung kịch bản Chromium ở viewport 390px và 1440px: nhấn Tab đầu tiên phải focus skip link, liên kết phải hiển thị khi focus, nhấn Enter phải chuyển focus tới `#main-content`, và đích có `tabIndex="-1"`.
+- Lý do: kiểm tra hành vi bàn phím thực tế, thay vì chỉ dựa vào rà soát JSX/CSS; test chạy trong preview loopback và không gọi production.
+- Kiểm tra CI quan sát được trên SHA trước khi thêm test: Quality checks #340 thành công; Local integration #278 thất bại ở bước `Install isolated Chromium test runner`, trước khi chạy integration. Build thành công; nguyên nhân lỗi cài runner chưa được xác minh từ log trong lượt này.
+- Chưa chạy: test mới chưa có CI trên SHA cập nhật; chưa chạy TypeScript/lint/WebKit hoặc kiểm tra VoiceOver/NVDA. Chưa merge, deploy hoặc release.
+- Khôi phục: revert commit cập nhật `scripts/verify-browser.mjs` và mục nhật ký này trên nhánh PR #56; không tác động mã ứng dụng, D1/R2 hoặc production.
+- Tiếp theo: xác minh CI đúng head mới; điều tra riêng bước cài Chromium runner nếu lỗi tái diễn; giữ P0 production smoke và PR #39 làm blocker ưu tiên, không suy diễn deployed SHA.
