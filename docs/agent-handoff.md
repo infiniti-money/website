@@ -81,3 +81,15 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - Local integration checks [run 50739697287](https://github.com/infiniti-money/website/actions/runs/50739697287): success; build, commerce, D1/R2 local, SEO và Chromium hoàn tất.
 - Không thực hiện upload R2 thật hoặc migration D1 staging/production; CI sử dụng môi trường local/fixture.
 - PR hiện mergeable=true; giữ Draft đến khi mô tả và phạm vi Cloudinary cleanup được review. Không merge/deploy do P0 production đang chặn.
+
+
+## 21/12/2026 — 17:03 (UTC+7), P4/P7 — Bổ sung định danh object khi rollback R2 lỗi
+
+- **Mục tiêu:** xử lý nhận xét rà soát trên PR #44: nếu D1 INSERT thất bại và `BUCKET.delete(id)` cũng thất bại, log phải có khóa object để có thể truy vết và dọn thủ công.
+- **Trạng thái trước:** nhánh `fix/p4-r2-d1-asset-compensation-20261221`, head nền `9b136f5c097fd1ed39ca66917ef8accd6c5d726b`; callback chỉ ghi Error, không ghi object ID.
+- **Thay đổi:** `app/api/[...path]/route.ts` đổi log sang `console.error("R2 cleanup failed after asset upload", { id, error })`; chỉ ghi UUID object do hệ thống sinh và lỗi kỹ thuật, không ghi tên tệp, URL khách hàng, cookie hoặc bí mật.
+- **Lý do:** cho phép vận hành xác định chính xác object mồ côi khi thao tác xóa bù trừ thất bại; giữ nguyên lỗi D1 gốc do helper đã bảo toàn lỗi này.
+- **Kiểm thử:** chưa chạy trực tiếp trong checkout; cần chạy `node scripts/verify-r2-asset-commit.mjs`, TypeScript và CI trên head mới. Test helper hiện kiểm tra callback nhận lỗi rollback; chưa có test tích hợp route để kiểm tra cấu trúc log.
+- **Chưa làm:** chưa mở rộng Cloudinary compensation; chưa chạy upload R2 thật, D1 staging/production, migration hoặc deploy. P0 hosting smoke vẫn là blocker phát hành.
+- **Khôi phục:** revert commit sửa log trên nhánh PR #44; không cần khôi phục dữ liệu.
+- **Tiếp theo:** xác minh CI đúng SHA mới, bổ sung kiểm tra log nếu có harness route phù hợp; xử lý Cloudinary rollback thành phạm vi độc lập sau khi rà soát API delete/signature và kiểm thử giả lập.
