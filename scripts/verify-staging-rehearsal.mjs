@@ -114,7 +114,7 @@ if (process.argv.includes("--self-test")) {
   let sourceObjectCreated = false;
   let restoreObjectCreated = false;
   let primaryError;
-  const summary = { environment: "staging", d1Backup: false, d1Restore: false, r2Backup: false, r2Restore: false, rollbackCleanup: false };
+  const summary = { environment: "staging", d1Backup: false, d1Restore: false, d1Rollback: false, r2Backup: false, r2Restore: false, rollbackCleanup: false };
 
   writeFileSync(configPath, JSON.stringify({
     name: "website-staging-rehearsal",
@@ -150,6 +150,16 @@ if (process.argv.includes("--self-test")) {
       "SELECT name FROM sqlite_schema WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name").map(row => row.name).sort();
     assert.deepEqual(restoredTables, sourceTables, "D1 restore table inventory differs from source.");
     summary.d1Restore = true;
+    runWrangler([
+      "d1", "execute", resources.restoreDb, "--remote",
+      "--command",
+      "DROP TABLE IF EXISTS __qa_rollback_probe; CREATE TABLE __qa_rollback_probe (id TEXT PRIMARY KEY); INSERT INTO __qa_rollback_probe (id) VALUES ('staging-rehearsal'); DROP TABLE __qa_rollback_probe;",
+      "--yes", "--config", configPath,
+    ]);
+    const rollbackProbe = queryRows(resources.restoreDb, configPath,
+      "SELECT name FROM sqlite_schema WHERE type='table' AND name='__qa_rollback_probe'");
+    assert.equal(rollbackProbe.length, 0, "D1 staging rollback probe was not removed.");
+    summary.d1Rollback = true;
     summary.d1TableCount = sourceTables.length;
     summary.d1BackupBytes = readFileSync(dumpPath).length;
 
@@ -184,7 +194,7 @@ if (process.argv.includes("--self-test")) {
 
   if (primaryError) throw primaryError;
   if (cleanupErrors.length) throw new Error("R2 temporary object cleanup failed; inspect staging prefix qa/rehearsal.");
-  assert(summary.d1Backup && summary.d1Restore && summary.r2Backup && summary.r2Restore && summary.rollbackCleanup,
+  assert(summary.d1Backup && summary.d1Restore && summary.d1Rollback && summary.r2Backup && summary.r2Restore && summary.rollbackCleanup,
     "Staging backup/restore rehearsal did not complete.");
   console.log("Staging backup/restore rehearsal completed: " + JSON.stringify(summary));
 }
