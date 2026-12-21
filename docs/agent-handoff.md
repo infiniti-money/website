@@ -128,3 +128,15 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - Blocker/việc chưa làm: xác minh CI head mới; kiểm tra 320/390px, zoom 200–400%, forced-colors và WebKit; điều tra Local Integration #284 theo artifact; tiếp tục P0 deployed SHA/production smoke và P1 Checkout #39 ở phạm vi riêng.
 - Khôi phục: revert commit thay đổi `components/shop/storefront.tsx` trên nhánh PR #56; không thay đổi API, D1/R2, secrets hoặc dữ liệu.
 - Tiếp theo: chạy kiểm thử trình duyệt trên head mới, sửa lỗi cụ thể; tiếp tục các hạng mục P0/P1/P3 độc lập, không merge/deploy khi thiếu gate.
+
+
+## 22/12/2026 — 05:03 (UTC+7), P2/P7 — Điều khiển menu danh mục bằng bàn phím và công nghệ trợ năng
+
+- Trạng thái trước: PR #56 trên nhánh `feat/p2-skip-link-accessibility-20261222`, head đã xác minh trước lượt `1960f3fca4d90459322c41584d4db6b80390ed95`; Quality checks #349 và Local integration #287 đều success trên SHA này.
+- Thay đổi: `components/shop/storefront.tsx` bổ sung `aria-controls="shop-category-popover"` cho nút mở danh mục; gắn ID ổn định, `role="group"` và nhãn tiếng Việt cho vùng danh mục; phím Escape đóng popover, không ảnh hưởng phím tắt Ctrl/Cmd+K.
+- Lý do: liên kết điều khiển giữa nút và vùng nội dung giúp công nghệ trợ năng xác định vùng được mở; Escape cung cấp cách đóng menu bằng bàn phím.
+- Kiểm thử: đã kiểm tra nội dung nguồn và xác nhận mỗi thay thế khớp đúng một lần trước khi ghi GitHub. Chưa chạy TypeScript, lint, build, Chromium, WebKit hoặc kiểm thử screen reader trên SHA mới.
+- CI: hai workflow trước đó đạt trên SHA cũ; kết quả CI của commit mới chưa được xác minh.
+- Việc chưa làm/blocker: xác minh CI head mới; kiểm tra hành vi Escape, aria-controls, focus và responsive bằng Chromium/WebKit; tiếp tục điều tra P0 deployed SHA/404/401 và Checkout PR #39. Không merge/release/deploy.
+- Khôi phục: revert commit thay đổi `components/shop/storefront.tsx` trên nhánh PR #56; không thay đổi API, D1/R2, secrets hoặc dữ liệu.
+- Tiếp theo: chạy Quality và Local Integration đúng SHA mới; xử lý lỗi cụ thể nếu có; phát triển độc lập P0/P1/P3 trong các nhánh/phạm vi không xung đột.
