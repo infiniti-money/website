@@ -154,3 +154,13 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - ProductOS không liệt kê project trong phạm vi được cấp. Cloudflare dashboard không có phiên đăng nhập; đây chưa phải bằng chứng Cloudflare là nền tảng deploy của Site.
 - Đã khởi tạo quy trình kết nối phiên ChatGPT để đọc đúng project Sites và lịch sử triển khai; cần người dùng hoàn tất đăng nhập và lưu phiên trong thẻ hiển thị. Chưa truy cập dashboard hoặc thay đổi gì.
 - Kết luận hiện tại: **chưa xác định nguyên nhân gốc**. Hai giả thuyết còn mở: quyền riêng tư/route policy của Site và deployed artifact/edge routing lệch so với main. Không sửa route hay đổi quyền trước khi có deployed SHA và cấu hình privacy.
+
+
+## 21/12/2026 — 12:59 (UTC+7), P0/P7 — Xác minh CI và smoke lặp lại
+
+- PR #42 head `b22ecf74699054ee37a2145a9c8ad72fc746f8b8`.
+- Quality checks [run 50740215930](https://github.com/infiniti-money/website/actions/runs/50740215930): success — TypeScript, các test liên quan và build.
+- Local integration checks [run 50740215917](https://github.com/infiniti-money/website/actions/runs/50740215917): success — build, HTTP commerce, D1/R2 local, SEO và Chromium.
+- Production smoke [run 50740215925](https://github.com/infiniti-money/website/actions/runs/50740215925): failure theo hợp đồng **4/17 đạt**; lặp lại cùng 7 route 404 và 6 API 401 thiếu Cache-Control. Không nới tiêu chí và không coi smoke thất bại là lỗi của bộ test.
+- Kết luận chưa đổi: README ghi Site xuất bản riêng tư; chưa đọc được project Sites/privacy config hoặc deployed SHA. Cần phiên ChatGPT đã kết nối để xác minh quyền truy cập và deployment history.
+- Không merge/deploy, không thay đổi D1/R2 hoặc dữ liệu production. Rollback: revert các commit diagnostics/smoke/workflow của PR #42; không tác động dữ liệu.
