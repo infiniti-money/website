@@ -124,4 +124,26 @@ try{
       throw error;
     }finally{await context.close();}
   }
+  // Chế độ màu tương phản cao phải giữ skip link có nền, viền và focus outline rõ ràng.
+  const contrastContext=await browser.newContext({viewport:{width:390,height:844},forcedColors:"active",serviceWorkers:"block"});
+  await contrastContext.route("**/*",route=>{
+    const url=new URL(route.request().url());
+    return url.origin===base?route.continue():route.abort();
+  });
+  try{
+    const contrastPage=await contrastContext.newPage();
+    await contrastPage.goto(base+"/",{waitUntil:"domcontentloaded"});
+    const contrastSkip=contrastPage.getByRole("link",{name:"Bỏ qua điều hướng và đến nội dung chính"});
+    await contrastPage.keyboard.press("Tab");
+    assert(await contrastSkip.isVisible(),"skip link phải hiển thị trong forced-colors khi nhận focus");
+    const contrastStyle=await contrastSkip.evaluate(el=>({
+      forcedColorAdjust:getComputedStyle(el).forcedColorAdjust,
+      borderStyle:getComputedStyle(el).borderTopStyle,
+      outlineStyle:getComputedStyle(el).outlineStyle,
+    }));
+    assert.equal(contrastStyle.forcedColorAdjust,"none");
+    assert.equal(contrastStyle.borderStyle,"solid");
+    assert.equal(contrastStyle.outlineStyle,"solid");
+    console.log("PASS Chromium forced-colors skip link");
+  }finally{await contrastContext.close();}
 }finally{await browser.close();}
