@@ -115,12 +115,12 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - Việc tiếp theo: xác minh CI đúng head; cần project access hoặc phiên trình duyệt đã kết nối để lấy deployed SHA, deployment events và runtime routing. Không merge khi chưa biết cập nhật main có kích hoạt production hay không.
 
 
-## 21/12/2026 — 13:0x (UTC+7), P0 — Đọc log gốc production smoke
+## 21/12/2026 — 12:58 (UTC+7), P0 — Đọc log gốc production smoke
 
 - Nhánh: `fix/p0-diagnostics-input-contract-20261221`; PR #42; SHA nền PR theo GitHub trước lượt cập nhật: `477e7810755291660a30b6ed153592a92e7bf2b2`.
 - Đọc trực tiếp job log của workflow run `47157626371`, job `144435902007`, bước `Check production without credentials`.
 - Bằng chứng chính xác: runner checkout SHA `d6c814cda54390ee262a8c0de7bb1990723a59d4` (merge PR #32), sau đó chạy `node scripts/smoke-production.mjs https://infiniti-seller.supertulip11.chatgpt.site/`.
-- Kết quả ghi trong log: 4/17 đạt; 7 route 404 gồm `/san-pham`, `/dich-vu`, `/lich-ky-thuat`, `/manifest.webmanifest`, `/service-worker.js`, `/api/catalog/page?page=1`, `/api/bookings`; 7 route riêng tư trả 401 và bị phân loại `CACHE_POLICY` do thiếu hợp đồng `private, no-store` (các dòng API gồm `/api/orders`, `/api/admin/report`, `/api/admin/orders/page`, `/api/admin/bookings/page`, `/api/admin/products/page`, `/api/admin/customers/page`; route thứ bảy là `/api/bookings` nhưng trả 404 và được phân loại `ROUTE_NOT_FOUND`).
+- Kết quả ghi trong log: 4/17 đạt; 7 route 404 gồm `/san-pham`, `/dich-vu`, `/lich-ky-thuat`, `/manifest.webmanifest`, `/service-worker.js`, `/api/catalog/page?page=1`, `/api/bookings`; 6 route riêng tư trả 401 và bị phân loại `CACHE_POLICY` do thiếu hợp đồng `private, no-store` (các dòng API gồm `/api/orders`, `/api/admin/report`, `/api/admin/orders/page`, `/api/admin/bookings/page`, `/api/admin/products/page`, `/api/admin/customers/page`; route thứ bảy là `/api/bookings` nhưng trả 404 và được phân loại `ROUTE_NOT_FOUND`).
 - Phân biệt quan trọng: SHA checkout của workflow là SHA mã chạy smoke, không phải bằng chứng SHA hiện đang được host phục vụ. Log cũng ghi rõ kết quả HTTP read-only không chứng minh deployed SHA, backup hoặc truy cập xác thực.
 - Không thể từ log này xác định duy nhất lỗi nằm ở hosting artifact, route mapping, reverse proxy hay request chưa tới Worker. Main có catch-all API và wrapper cache riêng tư; 401 thiếu cache là dấu hiệu cần truy nguyên runtime/route thực tế, không phải căn cứ sửa hợp đồng nguồn theo phỏng đoán.
 - Công cụ hosting hiện có không trả về project được cấp quyền cho website; do đó chưa đọc được deployment events, deployed revision hoặc runtime logs. Không có thao tác deploy, D1/R2 hay dữ liệu production.
