@@ -85,6 +85,8 @@ jobs:
 
       - name: Test deployment fingerprint contract
         run: node scripts/verify-deployment-fingerprint.mjs
+      - name: Test deployment fingerprint response
+        run: node scripts/verify-deployment-fingerprint-response.mjs
 
       - name: Build application
         run: pnpm build
