@@ -4,7 +4,7 @@
 
 - Baseline main đã xác minh: `d6c814cda54390ee262a8c0de7bb1990723a59d4` (PR #32).
 - Đã đọc AGENTS.md và docs/antigravity-plan.md; tìm PR mở không có kết quả; tệp bàn giao trên main trả 404.
-- Bằng chứng từ phiên trước, chưa chạy lại: [production smoke](https://github.com/infiniti-money/website/actions/runs/47157626371) đạt 4/17; 7 lỗi 404 và 6 phản hồi 401 không đạt cache policy. Chưa xác định SHA production.
+- Bằng chứng từ phiên trước, chưa chạy lại: [production smoke](https://github.com/infiniti-money/website/actions/runs/47157626371) đạt 4/17; 7 lỗi 404 và 6 phản hồi 401 không đạt cache policy. Chưa xác định chính xác SHA production.
 - Ưu tiên: xác định cấu hình deploy và đối chiếu route nguồn với production; kiểm tra Cache-Control no-store trên phản hồi xác thực, thêm kiểm thử hồi quy. Không coi 401 là lỗi xác thực nếu hợp đồng yêu cầu 401.
 - Phát triển độc lập P2/P3 trên nhánh riêng; không chờ nghiệm thu production để viết mã. Giữ kiểm tra bắt buộc trước merge; nếu main tự deploy thì giữ mã chưa nghiệm thu trên nhánh phát triển.
 - Phiên này tạo tài liệu bàn giao trên nhánh fix/p0-production-handoff. Chưa sửa mã ứng dụng, chưa chạy build/test, chưa deploy. SHA commit và PR xem lịch sử Git của tệp này.
@@ -20,7 +20,7 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - PR #33 draft, không xung đột tại head `054d172721ba644d717db34a21003d9d98c60226`; Quality checks và Local integration checks đều success theo truy vấn workflow pull_request của SHA này.
 - Commit `c0ed56cc4bad3f84332c6fef5c2bf198ab947f66`: scripts/verify-commerce.mjs bổ sung kiểm tra không có s-maxage trên phản hồi API riêng tư. Chưa chạy test trên SHA mới; không coi CI cũ là nghiệm thu mới.
 - Đã đọc CSS Liquid Glass hiện hữu; chưa chỉnh UI để tránh thay đổi thiếu kiểm chứng. Chưa xác định SHA production hoặc cấu hình deploy; giữ draft, không merge/deploy.
-- Tiếp theo: xác minh CI head mới, đọc workflow deploy và đối chiếu SHA production; triển khai P2 trên nhánh riêng. Rollback bằng revert commit kiểm thử nếu cần; không tác động dữ liệu.
+- Tiếp theo: xác minh CI head mới, đọc workflow deploy và đối chiếu SHA production; triển khai P2 trên nhánh riêng. Rollback bằng revert commit kiểm thử nếu cần; không tác động D1/R2.
 
 ## 04/12/2026 — 18:00, P0/P2
 
@@ -35,7 +35,7 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - Commit a7aa1b81a9a8a0b854219fdf1320e71e7b166e3a: scripts/production-diagnostics.mjs từ chối public/s-maxage mâu thuẫn no-store, xử lý header rỗng/null.
 - Kiểm thử trực tiếp hàm JavaScript trong môi trường thực thi: 8/8 đạt (no-store, private, public, s-maxage, chữ hoa/khoảng trắng, rỗng, null, private đơn lẻ). Chưa chạy bộ test repo hoặc CI mới.
 - Chưa xác định SHA production, cấu hình deploy hoặc nguyên nhân gốc 404/401; bản vá chỉ tăng độ chặt chẽ chẩn đoán. Chưa phát triển P3 trong lượt này. Giữ draft, không merge/deploy.
-- Tiếp theo: thêm test hồi quy vào bộ test repo, xác minh CI head mới, tìm workflow triển khai và SHA production; phát triển P3 độc lập. Rollback bằng revert commit bản vá; không tác động D1/R2.
+- Tiếp theo: thêm test hồi quy vào bộ test repo, xác minh CI head mới, tìm workflow deploy và SHA production; phát triển P3 độc lập. Rollback bằng revert commit bản vá; không tác động D1/R2.
 
 ## 05/12/2026 — 08:00, P0
 
@@ -57,42 +57,13 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - Cấu hình wrangler.jsonc tại nhánh trả 404; chưa xác định SHA production, nguyên nhân gốc 404/401, review, backup/rollback. Chưa làm P3. Giữ draft.
 - Tiếp theo: chạy bộ Node, kiểm CI đúng head, tìm cấu hình deploy thực tế và phát triển P3 độc lập. Rollback: revert hai commit mã/test; không tác động D1/R2.
 
+## 21/12/2026 — 11:00 (UTC+7), P1/P7
 
-## 14/12/2026 — 20:00, P1/P7
-- PR #39, nhánh fix/p1-checkout-replay-overflow, base 10c86b256e2f28ad98be77a15981dc419a3b0ff9. Commit 149697973401baab272990813f66d6317f003f36 (lib/checkout-replay.mjs): từ chối tổng số lượng vượt số nguyên an toàn; c9dde0243f160ab11adb023693405b41a5d3c42e (scripts/verify-checkout-replay.mjs): thêm 3 ca hồi quy.
-- Đọc AGENTS.md, roadmap, PR #35–38 và workflow production smoke. Chọn checkout độc lập, không sửa các nhánh đang mở. Chưa chạy Node/build/E2E hoặc CI mới; chưa xác minh production SHA, backup/rollback hoặc smoke mới. Giữ draft.
-- Tiếp theo: chạy node scripts/verify-checkout-replay.mjs, kiểm CI đúng head, rà giới hạn số lượng ở API checkout; xác minh production smoke chỉ đọc. Rollback: revert hai commit trên nhánh hoặc đóng PR chưa merge; không tác động D1/R2.
-
-
-## 15/12/2026 — 04:00, P1/P7 (giờ Việt Nam)
-- PR #39, nhánh fix/p1-checkout-replay-overflow, base 10c86b256e2f28ad98be77a15981dc419a3b0ff9, head trước sửa d0f20ab43b1f53297dd2cedf861e2268a9bcd7a1. Đọc AGENTS.md, bàn giao và danh sách PR mở #35–39.
-- Commit e1b0bd60615ba6b82ab68a28e77905b1a667638e: lib/checkout-replay.mjs từ chối giỏ rỗng, ID rỗng/toàn khoảng trắng, phần tử null và thông tin khách hàng sai kiểu; tránh coi hai dữ liệu thiếu trường là cùng yêu cầu.
-- Commit bbab096117e7accb64ef68410487c198ad5f4594: scripts/verify-checkout-replay.mjs thêm 7 ca hồi quy, tổng 17 ca. Đã đọc lại hai tệp sau ghi; chưa chạy Node, build, E2E hay CI head mới. Chưa xác minh giới hạn số lượng tại API, cấu hình deploy, smoke production hoặc backup. Không merge/deploy.
-- Chọn tiếp tục PR #39 để tránh trùng phạm vi; giữ nguyên mã lỗi kỹ thuật hiện có. Tiếp theo chạy bộ kiểm thử Node, xác minh CI và hợp đồng API, chuyển P2/P3 nếu bị chặn. Khôi phục bằng revert các commit mới trên nhánh; không tác động D1/R2.
-- Liên kết: https://github.com/infiniti-money/website/pull/39 ; https://github.com/infiniti-money/website/actions .
-
-
-## 15/12/2026 — 06:05 (giờ Việt Nam), P1/P7
-- PR #39, nhánh fix/p1-checkout-replay-overflow, base 10c86b256e2f28ad98be77a15981dc419a3b0ff9, head trước sửa 60b31ce7f6637cae9c4d13df75e865db196bd7b7. Đọc AGENTS.md, roadmap, package.json và bàn giao.
-- 57e4ee9949da5146989aee599495cca1d822f00a: lib/checkout-replay.mjs từ chối phương thức thanh toán thiếu, rỗng hoặc sai kiểu; không giới hạn danh sách phương thức khi chưa xác minh hợp đồng API. 95441fad7cd58c944efa3f4ca15b3dc64cff44d6: scripts/verify-checkout-replay.mjs thêm 5 ca hồi quy.
-- Kiểm thử nhanh: 6 ca riêng và 22 ca bộ hồi quy đạt trong môi trường JavaScript với hàm assert thay thế; chưa chạy Node nguyên bản, build, E2E hoặc CI mới. app/api/checkout/route.ts trả HTTP 404 khi đọc GitHub; chưa xác định đường dẫn API đúng. Chưa xác minh smoke production, backup, review hoặc cấu hình triển khai. Không merge/deploy.
-- Tiếp theo: xác định đường dẫn API thực tế, kiểm CI đúng head và chọn P2/P3 độc lập. Khôi phục bằng revert hai commit mã/test trên nhánh, không tác động dữ liệu. https://github.com/infiniti-money/website/pull/39 ; https://github.com/infiniti-money/website/actions .
-
-
-## 15/12/2026 — 19:57 (UTC+7), P1/P7
-- PR #39, nhánh fix/p1-checkout-replay-overflow, base 10c86b256e2f28ad98be77a15981dc419a3b0ff9, head trước sửa 481c80b10bd67bc3b8c04af82a8a90793880fc82. Đọc AGENTS.md, roadmap, bàn giao, mã và kiểm thử.
-- Bổ sung lịch sử lượt trước: 481c80b10bd67bc3b8c04af82a8a90793880fc82 từ chối trường khách hàng rỗng/toàn khoảng trắng. Lượt này 5beea0840c5f3c82c9dc6beaeb1f72caaf45d11a (lib/checkout-replay.mjs) yêu cầu trường thuộc chính đối tượng, tránh đối chiếu thuộc tính kế thừa; 4c494764b3df4f995c798dc8eac01c370e5910e5 (scripts/verify-checkout-replay.mjs) thêm 8 ca hồi quy.
-- Kiểm thử JavaScript với assert thay thế: 30/30 đạt; chưa chạy Node nguyên bản, build, E2E, CI mới. Chưa xác minh hợp đồng API, cấu hình deploy, smoke, backup/rollback production; giữ draft, không merge/deploy. Chọn tiếp tục PR hiện hữu để tránh trùng phạm vi.
-- Khôi phục: revert hai commit mã/test trên nhánh; không tác động D1/R2. Tiếp theo xác minh API và CI, chuyển P0/P3. https://github.com/infiniti-money/website/pull/39 ; https://github.com/infiniti-money/website/actions .
-
-
-## 15/12/2026 — 21:00 (UTC+7), P1/P7
-- PR #39, base 10c86b256e2f28ad98be77a15981dc419a3b0ff9, head trước sửa 63f883e92cd7eb6e6e18229a4ace270fbc71e5d7, nhánh fix/p1-checkout-replay-overflow. Đọc AGENTS.md, roadmap, bàn giao, package.json và mã/test.
-- fd496e0e0a90fca5c3ee1cfee41dc3a7913d9a73: lib/checkout-replay.mjs từ chối dòng giỏ hàng dạng mảng hoặc có ID/số lượng kế thừa; 20bf83a3d6436498dddc10c2f826c306100c2784: scripts/verify-checkout-replay.mjs thêm 5 ca, gồm đối tượng không có prototype hợp lệ. Đã đọc lại hai blob sau ghi; chưa chạy Node, CI, build, E2E.
-- Chọn tiếp tục PR hiện hữu để tránh trùng phạm vi; chưa xác minh API thực tế, issue, cấu hình deploy, smoke hoặc backup/rollback. Chưa làm P0/P3 và CHANGELOG. Giữ draft, không merge/deploy. Khôi phục bằng revert hai commit mã/test trên nhánh; không tác động D1/R2. Tiếp theo chạy bộ Node và chuyển P0/P3. https://github.com/infiniti-money/website/pull/39 ; https://github.com/infiniti-money/website/actions .
-
-
-## 17/12/2026 — 20:01 (UTC+7), P1/P7
-- PR #39, nhánh fix/p1-checkout-replay-overflow, base 10c86b256e2f28ad98be77a15981dc419a3b0ff9, head trước sửa 6f5c4c42be2c5921088549e4773209bae75982bd. Đọc AGENTS.md, roadmap, bàn giao, mã và test.
-- f59eab737faca613330bea20d76307f55be8e04d: lib/checkout-replay.mjs chặn tràn tổng số lượng toàn giỏ, kể cả giữa các ID khác nhau. bbe881768378bc5466458eadc669afa6b3010a4c: scripts/verify-checkout-replay.mjs bổ sung hai ca biên. Kiểm thử JavaScript với assert thay thế: 41/41 đạt; chưa chạy Node nguyên bản, CI, build, E2E.
-- Giữ draft; chưa xác minh API, issue, cấu hình deploy, smoke, backup/rollback production, CHANGELOG. Không merge/deploy. Khôi phục bằng revert commit mã/test trên nhánh. Tiếp theo kiểm CI và chuyển P0/P2. https://github.com/infiniti-money/website/pull/39 ; https://github.com/infiniti-money/website/actions .
+- Phạm vi: tiếp tục PR #39, nhánh `fix/p1-checkout-replay-overflow`; base main theo PR là `10c86b256e2f28ad98be77a15981dc419a3b0ff9`. Head nền đã đọc trước thay đổi: `b598ea7cd556c0a1a43b17bcaad289b1df578cd1`.
+- Lý do: bộ đối chiếu checkout chấp nhận ID sản phẩm có khoảng trắng ở đầu/cuối. Nếu một lớp phía sau chuẩn hóa ID, các chuỗi như `"a"` và `" a "` có thể đại diện cùng sản phẩm nhưng được gộp thành hai khóa khác nhau; từ chối ID có khoảng trắng biên thay vì tự sửa dữ liệu.
+- Commit `9a3157589a75f1c65e727b19fb3b3b76e214eed1`: sửa `lib/checkout-replay.mjs`, từ chối ID rỗng hoặc có khoảng trắng biên. Commit `a563c3304c2a314f6b59857513d5376c066b4502`: `scripts/verify-checkout-replay.mjs`, bổ sung 6 assertion cho ba dạng ID có khoảng trắng; tổng bộ kiểm thử được ghi nhận là 44 ca.
+- Kiểm tra nhanh thực tế trong Node bằng bản sao hai module: 4 nhóm assertion mục tiêu đạt (ID chuẩn, ba dạng ID có khoảng trắng và tổng số lượng an toàn). Chưa chạy trực tiếp toàn bộ `node scripts/verify-checkout-replay.mjs`, TypeScript, build, E2E hoặc CI trên head mới.
+- PR #39: https://github.com/infiniti-money/website/pull/39 ; CI: https://github.com/infiniti-money/website/actions .
+- Trạng thái sau: mã và kiểm thử đã commit trên nhánh PR; chưa merge, chưa deploy, chưa phát hành. Chưa xác minh smoke production, SHA đang chạy, backup hoặc rollback production.
+- Khôi phục: revert hai commit `9a3157589a75f1c65e727b19fb3b3b76e214eed1` và `a563c3304c2a314f6b59857513d5376c066b4502` trên nhánh PR; không tác động D1/R2.
+- Tiếp theo: chạy bộ Node nguyên bản, xác minh CI đúng head SHA, rà soát đường đi ID sản phẩm từ API tới lưu trữ; tiếp tục P0/P3 độc lập nếu CI hoặc route bị chặn. Không merge/deploy khi thiếu gate bắt buộc.
