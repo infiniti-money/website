@@ -56,3 +56,17 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - Kiểm tra 6/6 ca bằng hàm JS tương đương trong môi trường thực thi; chưa chạy trực tiếp bộ Node 28 ca hoặc CI SHA mới. Không coi đây là nghiệm thu production.
 - Cấu hình wrangler.jsonc tại nhánh trả 404; chưa xác định SHA production, nguyên nhân gốc 404/401, review, backup/rollback. Chưa làm P3. Giữ draft.
 - Tiếp theo: chạy bộ Node, kiểm CI đúng head, tìm cấu hình deploy thực tế và phát triển P3 độc lập. Rollback: revert hai commit mã/test; không tác động D1/R2.
+
+
+## 22/12/2026 — 00:01 (UTC+7), P2/P7 — Bổ sung liên kết bỏ qua điều hướng cho cửa hàng
+
+- Mục tiêu: giúp người dùng bàn phím và công nghệ hỗ trợ bỏ qua cụm điều hướng/tiện ích đầu trang để chuyển thẳng tới nội dung cửa hàng.
+- Trạng thái trước: main `10c86b256e2f28ad98be77a15981dc419a3b0ff9`; trang cửa hàng chưa có skip link và đích focus ổn định cho liên kết này.
+- Nhánh: `feat/p2-skip-link-accessibility-20261222`, tạo trực tiếp từ main tại SHA nền nêu trên.
+- Tệp thay đổi: `components/shop/storefront.tsx`.
+- Thực hiện: thêm liên kết “Bỏ qua điều hướng và đến nội dung chính”, chỉ hiện khi nhận focus bàn phím; gắn `id="main-content"` và `tabIndex={-1}` vào landmark `main` để trình duyệt có thể chuyển focus tới nội dung.
+- Lý do: giảm thao tác lặp qua menu/tiện ích đầu trang, không thay đổi luồng bán hàng, dữ liệu, API hoặc CSS toàn cục đang được PR #46 chỉnh sửa.
+- Kiểm tra trong lượt: xác minh tệp và điểm chèn từ nội dung main; rà soát patch theo cấu trúc JSX. Chưa chạy Node, TypeScript, lint, build, Chromium/WebKit hoặc CI trên commit mới.
+- Chưa làm: kiểm tra focus thực tế bằng bàn phím/VoiceOver/NVDA; chưa merge, deploy hoặc release. Không thay đổi D1/R2, secrets hay dữ liệu production.
+- Khôi phục: revert commit của nhánh PR này hoặc đóng PR chưa merge; chỉ hoàn tác một tệp giao diện, không cần migration/backup dữ liệu.
+- Tiếp theo: chạy Quality/Local Integration trên head mới; kiểm tra Tab/Enter, focus đích, viewport 390/1440 và xác nhận không che nội dung khi zoom.
