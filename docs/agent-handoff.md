@@ -69,3 +69,17 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - **Chưa làm:** chưa nghiệm thu ảnh trên thiết bị thật; không sửa P0 production smoke, Checkout PR #39, D1/R2 hoặc dữ liệu production trong nhánh này.
 - **Rollback:** revert commit CSS trên nhánh này hoặc đóng PR chưa merge; không cần migration hay khôi phục dữ liệu.
 - **Tiếp theo:** chạy Quality/Local integration trên head mới; kiểm tra prefers-reduced-motion trong Chromium 390/1440px, sáng/tối và xác minh không ảnh hưởng menu, dialog, carousel hoặc trạng thái tải.
+
+
+## 21/12/2026 — 20:01 (UTC+7), P2/P7 — Loại bỏ độ trễ animation khi giảm chuyển động
+
+- **Mục tiêu:** hoàn thiện hỗ trợ `prefers-reduced-motion`, tránh animation vẫn chờ thời gian `animation-delay` dù thời lượng đã được rút ngắn.
+- **Trạng thái trước:** PR #46 có quy tắc giảm `animation-duration`, `animation-iteration-count`, `transition-duration`, `transition-delay` và cuộn mượt; chưa đặt lại `animation-delay`.
+- **Nhánh:** `feat/p2-reduced-motion-accessibility-20261221`; SHA nền của lượt: `0e5c0d794133cf505d3f097f05be1ed2fd1c988d` là commit vừa bổ sung CSS; nhánh kế thừa PR #46 từ `306304cb89d0065e2ef6eb6fc95343f4db7b915a`.
+- **Tệp:** `app/globals.css`, `docs/agent-handoff.md`.
+- **Thay đổi:** đặt `animation-delay: 0ms !important` trong media query giảm chuyển động để animation không bị trì hoãn ngoài ý muốn.
+- **Kiểm thử:** chưa chạy trình duyệt, build, lint hoặc kiểm thử tự động; cần CI và kiểm tra Chromium/WebKit sau cập nhật.
+- **Chưa làm:** chưa kiểm chứng menu, dialog, carousel, skeleton và chuyển trang trên thiết bị thật; không sửa P0/P1 trong lượt này.
+- **Lỗi cụ thể:** chưa ghi nhận lỗi runtime mới; rủi ro được xử lý là độ trễ animation còn hiệu lực trong chế độ giảm chuyển động.
+- **Rollback:** revert commit CSS mới trên nhánh PR #46 hoặc đóng PR nếu chưa merge; không cần migration/khôi phục dữ liệu.
+- **Tiếp theo:** chạy Quality/Local integration trên head mới, kiểm tra prefers-reduced-motion ở 390/1440px, sáng/tối; tiếp tục P0 production smoke và Checkout PR #39.
