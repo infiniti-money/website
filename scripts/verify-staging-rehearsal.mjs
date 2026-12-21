@@ -145,6 +145,7 @@ if (process.argv.includes("--self-test")) {
     runWrangler(["d1", "execute", resources.restoreDb, "--remote", "--file", dumpPath, "--yes", "--config", configPath]);
     const sourceTables = queryRows(resources.sourceDb, configPath,
       "SELECT name FROM sqlite_schema WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name").map(row => row.name).sort();
+    assert(sourceTables.length > 0, "Source staging D1 has no application tables; refusing an empty rehearsal.");
     const restoredTables = queryRows(resources.restoreDb, configPath,
       "SELECT name FROM sqlite_schema WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name").map(row => row.name).sort();
     assert.deepEqual(restoredTables, sourceTables, "D1 restore table inventory differs from source.");
