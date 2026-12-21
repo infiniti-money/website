@@ -97,3 +97,20 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - **Lỗi cụ thể được chặn:** chuỗi chứa CRLF hoặc LF có thể làm phát sinh dòng thuộc tính ICS mới nếu đi vào hàm gấp dòng. Bản vá từ chối đầu vào thay vì cố sửa/escape ngầm.
 - **Rollback:** revert hai commit mã và kiểm thử trên nhánh PR #43; không cần migration/backup dữ liệu vì chỉ thay đổi hàm tạo nội dung.
 - **Việc tiếp theo P0–P8:** P0 xác định workflow deploy thực tế và deployed SHA; P1 xác minh Checkout PR #39; P2 kiểm tra responsive/accessibility; P3 đối chiếu dashboard; P4 kiểm tra staging D1/R2; P5 hoàn thiện vòng đời lịch hẹn; P6 rà soát SEO/bảo mật; P7 chạy E2E/Chromium/WebKit; P8 backup/rollback và gate phát hành.
+
+## 21/12/2026 — 22:00, P5 · Gia cố đầu vào lịch iCalendar
+
+- Mục tiêu: tiếp tục PR #43, củng cố hợp đồng đầu vào cho xuất lịch Infiniti Care; không chờ nghiệm thu tổng thể mới phát triển.
+- Trạng thái trước: PR #43 mở, base main tại SHA 10c86b256e2f28ad98be77a15981dc419a3b0ff9; head trước lượt này 8845209c6d4185ab02495ada64945524cba965e2. GitHub trả mergeable=false ở lần truy vấn cuối; chưa xác định nguyên nhân xung đột. Không merge.
+- Thay đổi mã:
+  - lib/booking-calendar.mjs: từ chối booking dạng mảng và yêu cầu id/date/slot/status là thuộc tính sở hữu trực tiếp; không chấp nhận dữ liệu giả dạng chỉ kế thừa prototype.
+  - scripts/verify-booking-calendar.mjs: thêm 2 hồi quy cho booking kế thừa thuộc tính và mảng giả dạng booking; đồng bộ thông báo số lượng thành 19.
+- Commit lượt này:
+  - Mã: https://github.com/infiniti-money/website/commit/ccb647d3986a71c156fcfdf4cd00c9603c50da41
+  - Kiểm thử: https://github.com/infiniti-money/website/commit/8845209c6d4185ab02495ada64945524cba965e2
+  - Đồng bộ số lượng test: https://github.com/infiniti-money/website/commit/ff9da0c722ca02d06890db91bf985565ec69101f
+- Kiểm thử: lượt trước đã chạy 17 kiểm tra ICS trên bản sao chính xác hai tệp và đạt. Hai assertion mới chưa được chạy trong lượt này; chưa chạy build, TypeScript, lint, Chromium/WebKit, CI mới hoặc Apple Calendar/iOS thật. Không lấy kết quả cũ làm bằng chứng cho head mới.
+- Trạng thái sau: PR #43 vẫn mở; head mã/test gần nhất trước cập nhật nhật ký là ff9da0c722ca02d06890db91bf985565ec69101f. Chưa merge, release hoặc deploy. Không thay đổi D1/R2, dữ liệu lịch thật, thanh toán hoặc production.
+- Blocker: GitHub báo mergeable=false; cần đồng bộ với main và xử lý conflict trên nhánh phát triển trước khi xem xét merge. CI trên head mới chưa có bằng chứng.
+- Khôi phục: revert lần lượt các commit ff9da0c, 8845209, ccb647d trên nhánh PR #43; không tác động dữ liệu.
+- Việc tiếp theo: kiểm tra diff/conflict với main, chạy node scripts/verify-booking-calendar.mjs trên checkout đầy đủ, xử lý CI head mới; tiếp tục P1 Checkout PR #39 hoặc P3 quản trị ở nhánh độc lập nếu P5 bị chặn.
