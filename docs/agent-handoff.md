@@ -143,3 +143,14 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - Bằng chứng smoke được lưu ở artifact `production-smoke` của run 50739757125 (retention 7 ngày); log có status, content-type, cache-control, server và CF-Ray cho từng route.
 - Trạng thái: PR #42 giữ Draft; production smoke thất bại đúng như hợp đồng và tiếp tục chặn phát hành. Không sửa smoke để bỏ qua lỗi; không merge/deploy.
 - Việc tiếp theo: cần phiên Cloudflare dashboard đăng nhập lại để đọc deployment SHA/events và xác minh origin/edge route. Sau khi có SHA, so sánh với main `10c86b256e2f28ad98be77a15981dc419a3b0ff9`; kiểm tra host routing và cache rewrite. Rollback vẫn là revert diagnostics/smoke trên nhánh PR #42, không tác động dữ liệu.
+
+
+## 21/12/2026 — 12:59 (UTC+7), P0 — Phân biệt private Site với sai lệch deployment
+
+- Đọc lại `README.md`: dự án ghi rõ Site hiện được xuất bản riêng tư; webhook thanh toán bên ngoài không gọi được endpoint riêng tư cho đến khi có domain/truy cập công khai phù hợp.
+- Vì vậy smoke không xác thực 4/17 không đủ để kết luận mọi 404/401 là artifact cũ. Nó chứng minh host hiện không đáp ứng hợp đồng truy cập công khai mà smoke đang kỳ vọng; cần xác minh cấu hình privacy/access của Site và chạy smoke trong đúng ngữ cảnh truy cập trước khi gán lỗi cho deployment.
+- Dù vậy, sai khác vẫn đáng điều tra: root và `/bai-viet` trả 200; `/san-pham`, `/dich-vu`, `/lich-ky-thuat`, manifest, service worker, catalog API và bookings API trả 404; 6 API riêng tư trả 401 nhưng header `Cache-Control` rỗng. Source main có đủ route/tệp và local integration kiểm tra 401 + no-store.
+- `.openai/hosting.json` xác nhận project id `appgprj_6ae1ed8dd04081919346974aa17bd904`, D1 binding `DB`, R2 binding `BUCKET`; không có deployed SHA trong tệp này.
+- ProductOS không liệt kê project trong phạm vi được cấp. Cloudflare dashboard không có phiên đăng nhập; đây chưa phải bằng chứng Cloudflare là nền tảng deploy của Site.
+- Đã khởi tạo quy trình kết nối phiên ChatGPT để đọc đúng project Sites và lịch sử triển khai; cần người dùng hoàn tất đăng nhập và lưu phiên trong thẻ hiển thị. Chưa truy cập dashboard hoặc thay đổi gì.
+- Kết luận hiện tại: **chưa xác định nguyên nhân gốc**. Hai giả thuyết còn mở: quyền riêng tư/route policy của Site và deployed artifact/edge routing lệch so với main. Không sửa route hay đổi quyền trước khi có deployed SHA và cấu hình privacy.
