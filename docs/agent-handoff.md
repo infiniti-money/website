@@ -56,3 +56,43 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - Kiểm tra 6/6 ca bằng hàm JS tương đương trong môi trường thực thi; chưa chạy trực tiếp bộ Node 28 ca hoặc CI SHA mới. Không coi đây là nghiệm thu production.
 - Cấu hình wrangler.jsonc tại nhánh trả 404; chưa xác định SHA production, nguyên nhân gốc 404/401, review, backup/rollback. Chưa làm P3. Giữ draft.
 - Tiếp theo: chạy bộ Node, kiểm CI đúng head, tìm cấu hình deploy thực tế và phát triển P3 độc lập. Rollback: revert hai commit mã/test; không tác động D1/R2.
+
+
+## 21/12/2026 — 14:00 (UTC+7), P0/P7 — kiểm tra hợp đồng đầu vào Diagnostics
+
+- Mục tiêu: chặn đầu vào HTTP/status và danh sách status kỳ vọng sai kiểu hoặc ngoài miền hợp lệ trước khi chẩn đoán production smoke; không thay đổi hợp đồng cho status hợp lệ.
+- Trạng thái trước: hàm diagnose gọi trực tiếp expected.includes(status) và không xác thực miền status. Dữ liệu cấu hình sai có thể gây lỗi runtime hoặc phân loại sai.
+- Trạng thái sau: mã và bộ hồi quy được cập nhật trên nhánh fix/p0-diagnostics-input-contract-20261221b; chưa merge, chưa deploy, chưa phát hành.
+- SHA nền: nhánh được tạo từ ref main qua GitHub; chưa truy xuất được SHA main trong lượt này. Không ghi SHA nền suy đoán.
+- Tệp: scripts/production-diagnostics.mjs, scripts/verify-production-diagnostics.mjs, docs/agent-handoff.md.
+- Thay đổi: status phải là số nguyên 100–599; expected phải là mảng không rỗng chỉ gồm status nguyên 100–599. Trả mã INVALID_STATUS hoặc INVALID_EXPECTATION khi sai. Bảo toàn phân loại redirect, 304, 404 và các điều kiện MIME/cache/catalog hiện có.
+- Kiểm thử dự kiến: node scripts/verify-production-diagnostics.mjs (18 assertion Diagnostics + 18 ca Cache-Control = 36 ca). Chưa chạy trong checkout repo ở thời điểm ghi mục này.
+- Chưa chạy: TypeScript, build, Chromium/E2E, CI mới, production smoke 17 endpoint, backup/restore hoặc rollback production.
+- Lỗi cụ thể/blocker: .github/workflows không thể liệt kê qua connector (UNKNOWN: Action failed); đường dẫn scripts/production-smoke.mjs không tồn tại ở main; chưa xác định workflow deploy, SHA đang chạy production, nguyên nhân các 404/401 hoặc quyền backup/rollback. PR #39 head d5056136f548b8e53e8c369bf8b7ce9cc50bd246 có Quality checks và Local integration checks success, Codex review không có findings; đây là CI của PR #39, không phải CI của nhánh P0 mới.
+- Khôi phục: đóng PR/nhánh nếu chưa merge; nếu đã tích hợp thì revert riêng các commit trên nhánh này. Không thay đổi D1/R2 hoặc dữ liệu production.
+- Việc tiếp theo: chạy test Node trên đúng nhánh; truy vấn CI theo head SHA mới; xác định workflow và nguồn route smoke; tiếp tục đối chiếu P0. Chỉ merge khi mọi gate nhánh đích đạt và không kích hoạt production chưa nghiệm thu.
+
+
+## 21/12/2026 — 14:08 (UTC+7), cập nhật P0/P7 PR #45
+
+- Commit mã: e847d74845d746878e55894b28c01c39ec049548; commit kiểm thử: 7274d53b1d8a9357384c9bbb540b19a0dc7e367b; commit bàn giao ban đầu: 050fb0741551cb332e53bab5ab00484146e5924c.
+- PR #45: https://github.com/infiniti-money/website/pull/45 — nhánh fix/p0-diagnostics-input-contract-20261221b → main; draft, chưa merge. Head SHA hiện tại tại lúc mở PR: 050fb0741551cb332e53bab5ab00484146e5924c.
+- Kiểm thử thực tế: chạy Node v22 có sẵn trong container trên bản sao đúng nội dung đã ghi vào hai tệp mã; lệnh node /tmp/website-p0-check/verify-production-diagnostics.mjs; kết quả: 36 kiểm tra hợp đồng Diagnostics đạt. Đây không phải chạy pnpm trong checkout repository.
+- CI theo head SHA của PR #45: Quality checks queued (run 50747486950); Local integration checks in_progress (run 50747486949). Chưa có kết luận pass/fail; không dùng kết quả CI của PR #39 thay thế.
+- Review PR #45: chưa có review ghi nhận tại thời điểm truy vấn.
+- Chưa merge/deploy/release; không có thao tác production, D1 hoặc R2. Rollback: đóng PR #45 hoặc revert các commit của nhánh nếu được tích hợp.
+
+
+## 21/12/2026 — 14:56 (UTC+7), P0/P7 — xử lý mảng status kỳ vọng thưa
+
+- Mục tiêu: tiếp tục sửa lỗi thực chất trong P0 diagnostics và bổ sung hồi quy, không chờ CI để phát triển.
+- Trạng thái trước: PR #45 đang mở dạng Draft; bộ xác thực dùng `Array.prototype.some`, bỏ qua các ô trống trong mảng thưa như `new Array(1)`, khiến cấu hình status không hợp lệ không bị từ chối ngay tại bước xác thực.
+- Trạng thái sau: trên nhánh `fix/p0-diagnostics-input-contract-20261221b`, thay bằng `Array.from(expected).some(...)` để kiểm tra cả ô trống; thêm ca hồi quy `new Array(1)` kỳ vọng `INVALID_EXPECTATION`.
+- SHA nền theo lịch sử PR: commit bàn giao trước lượt này `888464df` (viết tắt đã ghi ở phiên trước); SHA đầy đủ chưa được xác minh trong lượt này, không suy đoán.
+- Commit mã: `f1cc82c1f970d5d34216214125b54776960124be`; commit kiểm thử: `6b53538727c5d27c9823e5e2025c29943c679c63`. PR #45: https://github.com/infiniti-money/website/pull/45.
+- Tệp thay đổi: `scripts/production-diagnostics.mjs`, `scripts/verify-production-diagnostics.mjs`, `docs/agent-handoff.md`.
+- Kiểm thử: chưa chạy Node trực tiếp trên checkout repository trong lượt này; chưa có kết quả CI cho head mới. Ca hồi quy đã được thêm vào bộ kiểm thử, không tuyên bố đã đạt.
+- Chưa làm: TypeScript, build, E2E/Chromium, production smoke, backup/restore, xác minh SHA production và deploy. Không thay đổi D1/R2 hoặc production.
+- Lỗi/blocker: chưa có checkout runtime để chạy test repo; trạng thái workflow cho SHA mới chưa truy xuất. PR #45 vẫn Draft, chưa merge.
+- Khôi phục: revert riêng hai commit mã và test trên nhánh PR; không ảnh hưởng dữ liệu. Không sửa main hoặc bỏ qua branch protection.
+- Việc tiếp theo: chạy `node scripts/verify-production-diagnostics.mjs` trên checkout đúng head; kiểm tra CI theo head SHA mới; tiếp tục xử lý P0 production smoke và một hạng mục P3 độc lập.
