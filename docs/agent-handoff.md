@@ -127,3 +127,19 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - Kiểm thử trong lượt: chỉ đọc log GitHub Actions lịch sử; không chạy lại smoke production.
 - Rollback: chỉ thêm tài liệu trên nhánh PR #42; revert commit tài liệu nếu cần, không ảnh hưởng runtime.
 - Việc tiếp theo: lấy quyền đọc đúng hosting project/Cloudflare Pages tương ứng (không thay đổi quyền từ agent); đối chiếu deployed SHA, deployment event, build artifact và route mapping; chỉ sau đó sửa đúng tầng và chạy smoke read-only lại.
+
+
+## 21/12/2026 — 12:59 (UTC+7), P0 — Smoke production có header thật và định vị lỗi
+
+- Production smoke run mới trên PR #42: [run 50739757125](https://github.com/infiniti-money/website/actions/runs/50739757125), job `156571973268`, head `c188e2dbc48679da695450e976299dbbb6496096`. Đây là GET chỉ đọc, không xác thực và không theo redirect.
+- Kết quả **4/17 đạt**, 13 lỗi:
+  - 404: `/san-pham`, `/dich-vu`, `/lich-ky-thuat`, `/manifest.webmanifest`, `/service-worker.js`, `/api/catalog/page?page=1`, `/api/bookings`.
+  - 401 nhưng `Cache-Control` rỗng: `/api/orders`, `/api/admin/report`, `/api/admin/orders/page`, `/api/admin/bookings/page`, `/api/admin/products/page`, `/api/admin/customers/page`.
+  - 200: `/`, `/bai-viet`, `/robots.txt`, `/sitemap.xml`.
+- Metadata lỗi: tất cả response lỗi đều có `server: cloudflare`; mỗi request có `cf-ray` riêng trong log job. Các 404 trang trả `text/html`; API 404 trả `application/json`; 401 trả `application/json` nhưng không có cache policy.
+- Đối chiếu source main: các route trang `san-pham`, `dich-vu`, `lich-ky-thuat` tồn tại; API catch-all có `catalog/page`, `bookings`; wrapper private-aware đặt `private, no-store`; `public/manifest.webmanifest` và `public/service-worker.js` đều tồn tại.
+- Nhận định mạnh hơn: production runtime/edge đang phục vụ route manifest hoặc artifact không tương thích với main, hoặc lớp edge đang loại bỏ header riêng tư. Cả route 404 lẫn 401 thiếu cache đều không phù hợp hợp đồng source. Chưa có deployed SHA nên chưa thể xác định chính xác commit hoặc phân biệt origin artifact với edge rewrite.
+- Cloudflare dashboard automation run `1c106497-6bf8-43cf-b776-188aefc2d720` trả `auth_required`: phiên đăng nhập dashboard hết hạn; không đọc được deployment records/runtime routing. Không có hành động ghi nào.
+- Bằng chứng smoke được lưu ở artifact `production-smoke` của run 50739757125 (retention 7 ngày); log có status, content-type, cache-control, server và CF-Ray cho từng route.
+- Trạng thái: PR #42 giữ Draft; production smoke thất bại đúng như hợp đồng và tiếp tục chặn phát hành. Không sửa smoke để bỏ qua lỗi; không merge/deploy.
+- Việc tiếp theo: cần phiên Cloudflare dashboard đăng nhập lại để đọc deployment SHA/events và xác minh origin/edge route. Sau khi có SHA, so sánh với main `10c86b256e2f28ad98be77a15981dc419a3b0ff9`; kiểm tra host routing và cache rewrite. Rollback vẫn là revert diagnostics/smoke trên nhánh PR #42, không tác động dữ liệu.
