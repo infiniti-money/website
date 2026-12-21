@@ -133,3 +133,31 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - Rà soát lại fixture vừa thêm: bản đầu so sánh phương thức đã trim ở order với chuỗi có khoảng trắng ở request, nên phép so sánh cũ cũng từ chối và chưa chứng minh được điều kiện trim mới.
 - Đã sửa fixture để cả `order.method` và `request.method` cùng chứa chính chuỗi có khoảng trắng biên; kiểm thử sẽ xác nhận trực tiếp quy tắc từ chối mới. Đây là sửa chất lượng kiểm thử, không thay đổi thêm mã nghiệp vụ.
 - Commit kiểm thử sửa fixture: `c7895e960766e7fe2c80f4bfa01ae7d48ee26c13`. Chưa chạy Node nguyên bản trong môi trường repo; cần chạy bộ 49 ca và CI trên head mới.
+
+
+## 21/12/2026 — 22:55 (UTC+7), P0–P8 — Xác minh production và mở rộng kiểm thử checkout
+
+- Phạm vi: P0 deployed SHA/production smoke; P1 checkout replay; lập trạng thái P2–P8 theo bằng chứng repo. Không merge, release hoặc thay đổi production.
+- P0 — PR #32:
+  - PR #32 đã merge vào main tại commit `d6c814cda54390ee262a8c0de7bb1990723a59d4`.
+  - [Production smoke run 47157626371](https://github.com/infiniti-money/website/actions/runs/47157626371), chạy đúng commit merge #32, thất bại **4/17**. Bảy route trả 404; các API private trả 401 nhưng thiếu Cache-Control phù hợp; `/api/bookings` cũng 404. Log đã xác minh các route: `/san-pham`, `/dich-vu`, `/lich-ky-thuat`, `/manifest.webmanifest`, `/service-worker.js`, `/api/catalog/page?page=1`, `/api/bookings`.
+  - [Smoke run 50740539709](https://github.com/infiniti-money/website/actions/runs/50740539709), chạy 21/12 trên nhánh P0 diagnostics, vẫn thất bại **4/17**; các route lỗi và Cache Policy không thay đổi. Log ghi `server=cloudflare`, phản hồi 401 không có `Cache-Control`; không được sửa smoke để hợp thức hóa.
+  - Workflow `.github/workflows/production-smoke.yml` gọi `scripts/smoke-production.mjs` với origin `https://infiniti-seller.supertulip11.chatgpt.site/`; smoke là GET chỉ đọc, không đăng nhập và không chứng minh deployed SHA.
+  - Metadata GitHub PR #32 xác nhận merge SHA trên. GitHub Deployments API trả mảng rỗng; ProductOS `list_projects` trả “There are no projects you can open in the granted organization(s).” Vì vậy **chưa thể xác minh deployed SHA hoặc lấy deployment events từ nhà cung cấp**. Không suy diễn SHA production bằng SHA merge PR #32.
+  - Bằng chứng fetch public: trang chủ, `/bai-viet`, robots và sitemap đọc được; một số endpoint bị bot block khi truy vấn ngoài runner. Không coi bot-block là bằng chứng HTTP lỗi. Bằng chứng status chính thức dùng log workflow smoke nêu trên.
+- P1 — PR #39:
+  - Nhánh `fix/p1-checkout-replay-overflow`, SHA nền `9505b7c3d7f7d83466a6ca586e153813248e3774`, main base `10c86b256e2f28ad98be77a15981dc419a3b0ff9`; nhánh ahead 31, behind 0 trước commit lượt này.
+  - [Quality checks #285](https://github.com/infiniti-money/website/actions/runs/50816857533): success; log xác nhận 49 ca replay đạt, TypeScript và build.
+  - [Local integration #223](https://github.com/infiniti-money/website/actions/runs/50816857549): success; 18 ca commerce, 12 linked payment/content, SEO và Chromium 390/1440; checkout cùng request key chỉ tạo một đơn, cạnh tranh tồn kho không bán vượt và không hoàn tồn trùng.
+  - Commit mới `add5d55c2fd2210b51ff20039aceaf86848533fe`: mở rộng `scripts/verify-checkout-replay.mjs` từ 49 lên 58 ca, thêm số lượng 0/âm/phân số/ngoài MAX_SAFE_INTEGER/Infinity/NaN, exponent JSON `1e309`, và dữ liệu items không phải mảng. Chỉ thay đổi kiểm thử, không thay đổi nghiệp vụ hay dữ liệu.
+  - Chưa có CI trả về cho SHA mới `add5d55`; chưa chạy Node nguyên bản vì container không phân giải được `github.com` (`Could not resolve host: github.com`). Chờ CI của GitHub làm bằng chứng trên commit mới.
+- P2: CSS Liquid Glass và test Chromium 390/1440 đã có coverage local integration; còn rà soát trực quan, keyboard, contrast, forced-colors, reduced-motion và WebKit.
+- P3: workflow Quality có kiểm thử full dataset report, admin pagination, customer pagination; local integration có scoped admin dashboard và pagination. Còn đối chiếu số liệu với bộ dữ liệu staging và rà soát thao tác quản trị toàn luồng.
+- P4: D1/R2 chỉ có test local/staged query plan, fixture và upload/retrieval trong CI. Chưa có bằng chứng backup/restore hoặc kiểm thử staging D1/R2 có môi trường độc lập; không chạy DDL production.
+- P5: PR #43 đang mở; CI #291 và #229 đạt trên mã đã kiểm tra, 19/19 ICS. Chưa kiểm import Apple Calendar/iOS thật.
+- P6: có các kiểm thử payment security, no-store, SEO, sitemap, robots, structured data; còn audit bảo mật và hiệu năng thực tế/Lighthouse.
+- P7: Chromium local 390/1440 đạt trong CI #223; WebKit/Safari chưa có bằng chứng. Không khẳng định E2E WebKit đạt.
+- P8: Quality chạy `verify-backup-restore.mjs` và báo 5 rehearsal checks đạt với fixture SQLite; đây không phải backup/restore production D1/R2. Chưa chứng minh rollback production.
+- Tệp thay đổi lượt này: `scripts/verify-checkout-replay.mjs`, `docs/agent-handoff.md`.
+- Khôi phục: revert commit `add5d55c2fd2210b51ff20039aceaf86848533fe` trên nhánh PR #39; không cần migration, không thay đổi dữ liệu.
+- Việc tiếp theo: lấy CI cho SHA mới, cập nhật PR #39 nếu 58 ca đạt; tiếp tục P0 truy tìm quyền read-only deployment provider hoặc xác minh thủ công dashboard đã được cấp quyền; xử lý các route production 404 và Cache-Control bằng code đúng contract trên nhánh riêng. Tiếp tục P2/P3/P4/P5/P6/P7/P8 độc lập, không merge/deploy production trước khi smoke, deployed SHA, backup/restore và rollback có bằng chứng.
