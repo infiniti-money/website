@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
+    branches: [main, feat/p6-security-lighthouse-20261221]
   workflow_dispatch:
 
 permissions:
