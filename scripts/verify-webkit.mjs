@@ -29,6 +29,7 @@ try {
       const focus = await page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle);
       assert.notEqual(focus, "none", "keyboard focus must remain visible");
       await page.getByRole("button", { name: /Giao diện:/ }).click();
+      await page.getByRole("button", { name: /Giao diện:/ }).click();
       await page.waitForFunction(() => document.documentElement.dataset.infinitiTheme === "dark");
       await page.waitForFunction(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
       const services = await page.goto(base + "/dich-vu", { waitUntil: "domcontentloaded" });
