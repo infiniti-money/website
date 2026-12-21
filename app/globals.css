@@ -4892,3 +4892,15 @@ body,.article-site,.admin-main,.admin-shell { background:var(--glass-soft); colo
   .theme-switch { border: 1px solid ButtonText; }
   .shop-header, .admin-header, .article-header { backdrop-filter: none; -webkit-backdrop-filter: none; }
 }
+
+/* P2: Giữ liên kết bỏ qua điều hướng dễ nhận biết trong chế độ màu tương phản cao. */
+@media (forced-colors: active) {
+  .shop-skip-link:focus-visible {
+    forced-color-adjust: none;
+    color: CanvasText;
+    background: Canvas;
+    border: 2px solid LinkText;
+    outline: 3px solid Highlight;
+    outline-offset: 3px;
+  }
+}
