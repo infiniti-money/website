@@ -161,3 +161,12 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - Tệp thay đổi lượt này: `scripts/verify-checkout-replay.mjs`, `docs/agent-handoff.md`.
 - Khôi phục: revert commit `add5d55c2fd2210b51ff20039aceaf86848533fe` trên nhánh PR #39; không cần migration, không thay đổi dữ liệu.
 - Việc tiếp theo: lấy CI cho SHA mới, cập nhật PR #39 nếu 58 ca đạt; tiếp tục P0 truy tìm quyền read-only deployment provider hoặc xác minh thủ công dashboard đã được cấp quyền; xử lý các route production 404 và Cache-Control bằng code đúng contract trên nhánh riêng. Tiếp tục P2/P3/P4/P5/P6/P7/P8 độc lập, không merge/deploy production trước khi smoke, deployed SHA, backup/restore và rollback có bằng chứng.
+
+
+### Bổ sung kết quả CI P1 — 21/12/2026 (UTC+7)
+
+- Sau commit kiểm thử `add5d55c2fd2210b51ff20039aceaf86848533fe` và commit bàn giao `9c12ae535e09e7fb57887446d8f7ee4f70d7a702`, GitHub chạy lại hai workflow:
+  - [Quality checks #294](https://github.com/infiniti-money/website/actions/runs/50836020125): **success**. Log ghi `58 ca kiểm thử đối chiếu checkout đạt`; TypeScript và `pnpm build` đạt.
+  - [Local integration #232](https://github.com/infiniti-money/website/actions/runs/50836020057): **success**. 18 commerce checks, 12 linked-payment/content checks, 7 service article checks, 8 regional SEO checks; Chromium checkout/admin/dashboard ở 390px và 1440px đạt.
+- Chạy test trực tiếp trong checkout bằng container không thành công do lỗi mạng: `Could not resolve host: github.com`. Dùng CI GitHub đúng SHA làm bằng chứng thay thế; không tuyên bố đã chạy local.
+- PR #39 vẫn mở, không merge/deploy. Production smoke và deployed SHA vẫn là blocker P0 độc lập.
