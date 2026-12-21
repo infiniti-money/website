@@ -20,7 +20,16 @@ assert.deepEqual(summarizeOrders(orders,1,new Date("2026-12-02T03:00:00Z")),{cou
 assert.deepEqual(summarizeOrders([order,{...order,id:"bad",total:-5}],0),{count:2,paid:2,pending:0,collected:100});
 const csv = reportCsv({count:3,paid:1,pending:1,collected:100},7);
 assert(csv.startsWith("\uFEFF"));
-assert(csv.includes("7 ngày,3,1,1,100\r\n"));
+assert(csv.includes("7 ngày,3,1,1,100\\r\\n"));
+const detailedCsv = reportCsv({count:3,paid:1,pending:1,collected:100},7,[
+  {day:"2026-12-01",total:100},
+  {day:"=HYPERLINK(\"x\")",total:999},
+  {day:"2026-12-02",total:NaN},
+]);
+assert(detailedCsv.includes("Chi tiết ngày (giờ Việt Nam),Giá trị đơn đã thanh toán (VND)"));
+assert(detailedCsv.includes("2026-12-01,100"));
+assert(detailedCsv.includes("2026-12-02,0"));
+assert(!detailedCsv.includes("HYPERLINK"));
 assert(reportCsv({count:NaN,paid:-1,pending:1,collected:Infinity},0).includes("Tất cả,0,0,1,0"));
 console.log("12 catalog and admin regression assertions passed");
 
