@@ -72,3 +72,12 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - Chưa chạy DDL, không upload object vào R2 staging/production, không thay đổi D1 hoặc dữ liệu khách hàng. D1 index staged vẫn chỉ được đo bằng fixture SQLite 12.000 dòng và query plan rehearsal đã có trong CI.
 - Khôi phục: revert các commit helper/route/test/workflow trên nhánh PR #44; không cần khôi phục dữ liệu vì chưa có thao tác storage thật.
 - Tiếp theo: tạo PR, chạy Quality + Local integration; xác nhận TypeScript, test helper, build và kiểm thử D1/R2 local trước khi review. Cloudinary cleanup khi D1 lỗi chưa được xử lý trong thay đổi này.
+
+
+## 21/12/2026 — 12:59 (UTC+7), P4/P7 — Kết quả CI cho bù trừ R2/D1
+
+- PR #44 head `79fa445aa0c9a3e4f44d9d0e035d1f64ad8e8f7e`.
+- Quality checks [run 50739697296](https://github.com/infiniti-money/website/actions/runs/50739697296): success; bước `Test R2 asset compensation` success; TypeScript và production build success.
+- Local integration checks [run 50739697287](https://github.com/infiniti-money/website/actions/runs/50739697287): success; build, commerce, D1/R2 local, SEO và Chromium hoàn tất.
+- Không thực hiện upload R2 thật hoặc migration D1 staging/production; CI sử dụng môi trường local/fixture.
+- PR hiện mergeable=true; giữ Draft đến khi mô tả và phạm vi Cloudinary cleanup được review. Không merge/deploy do P0 production đang chặn.
