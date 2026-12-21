@@ -33,5 +33,5 @@ export function hasNoStore(value) {
   }
   if (quoted || escaped) return false;
   directives.push(value.slice(start).trim().toLowerCase());
-  return directives.includes("no-store") && !directives.some(v => /^(public|s-maxage)\\s*(?:=|$)/.test(v));
+  return directives.includes("no-store") && !directives.some(v => /^(public|s-maxage)\s*(?:=|$)/.test(v));
 }
