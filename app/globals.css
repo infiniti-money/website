@@ -2209,8 +2209,13 @@ td > select {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 20px;
   margin-bottom: 20px;
+}
+.admin-search {
+  flex: 1 1 240px;
+  min-width: min(100%, 220px);
 }
 .admin-search {
   display: flex;
@@ -5018,4 +5023,12 @@ body,.article-site,.admin-main,.admin-shell { background:var(--glass-soft); colo
     overflow-y: auto;
     overflow-wrap: anywhere;
   }
+}
+
+
+/* P2: giữ ô tìm kiếm quản trị hiển thị khi các nút thao tác xuống dòng trên điện thoại. */
+@media (max-width: 520px) {
+  .admin-toolbar { align-items: stretch; gap: 10px; }
+  .admin-search { flex: 1 1 100%; width: 100%; max-width: none; min-width: 0; }
+  .admin-toolbar > .btn { flex: 1 1 auto; }
 }
