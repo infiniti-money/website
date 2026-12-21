@@ -127,3 +127,9 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - Chưa chạy TypeScript, lint, build, E2E; chưa xác minh production smoke, deployed SHA, backup/rollback production. Không merge, release hoặc deploy; không thay đổi D1/R2 production.
 - Khôi phục: revert hai commit mới nhất của lượt này trên nhánh PR #39; không tác động dữ liệu.
 - Tiếp theo: chạy `node scripts/verify-checkout-replay.mjs`, kiểm tra Quality/Local integration trên head mới, rà hợp đồng phương thức thanh toán tại route checkout; tiếp tục P0 smoke độc lập khi có bằng chứng về cấu hình deploy.
+
+
+### Đính chính kiểm thử phương thức thanh toán — 21/12/2026 (UTC+7)
+- Rà soát lại fixture vừa thêm: bản đầu so sánh phương thức đã trim ở order với chuỗi có khoảng trắng ở request, nên phép so sánh cũ cũng từ chối và chưa chứng minh được điều kiện trim mới.
+- Đã sửa fixture để cả `order.method` và `request.method` cùng chứa chính chuỗi có khoảng trắng biên; kiểm thử sẽ xác nhận trực tiếp quy tắc từ chối mới. Đây là sửa chất lượng kiểm thử, không thay đổi thêm mã nghiệp vụ.
+- Commit kiểm thử sửa fixture: `c7895e960766e7fe2c80f4bfa01ae7d48ee26c13`. Chưa chạy Node nguyên bản trong môi trường repo; cần chạy bộ 49 ca và CI trên head mới.
