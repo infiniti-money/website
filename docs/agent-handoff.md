@@ -94,3 +94,21 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - lib/admin-metrics.mjs: biểu đồ hỗ trợ kỳ 1–366 ngày; kỳ 0 hoặc ngoài giới hạn trả mảng rỗng thay vì ngầm dùng 7 ngày. Giới hạn nhằm bảo vệ bộ nhớ; chưa xác minh giao diện xử lý kỳ tất cả.
 - Chưa chạy Node, build, E2E, CI; chưa xác minh HEAD main, issue, cấu hình triển khai và CHANGELOG. CI: https://github.com/infiniti-money/website/actions . Không merge/deploy.
 - Tiếp theo: kiểm thử hồi quy kỳ 14/90/366/367, xử lý kỳ tất cả tại Dashboard và chuyển P0/P1. Khôi phục: revert commit mã trên nhánh phát triển; không tác động D1/R2.
+
+
+## 21/12/2026 — 12:27 (UTC+7), P3/P7 — Biểu đồ doanh thu toàn kỳ
+
+- Tiếp tục PR #36, nhánh `fix/p3-admin-trend-main-sync`; base theo PR: `10c86b256e2f28ad98be77a15981dc419a3b0ff9`; head nền đã xác minh trước lượt: `4988b49250fba4c55b6ce7b4d3e4d8920f7574ca`.
+- Trạng thái trước: Dashboard cho phép chọn kỳ “Tất cả” (`days=0`) nhưng `dailyPaidTrend()` chỉ nhận 1–366 ngày, khiến biểu đồ rỗng trong khi báo cáo tổng hợp có dữ liệu.
+- Thay đổi mã:
+  - `lib/admin-metrics.mjs`: kỳ 0 gom doanh thu đã thanh toán theo tháng Việt Nam (`Asia/Ho_Chi_Minh`), khử trùng mã đơn, bỏ ngày không hợp lệ, loại đơn hủy và kiểm tra tràn số nguyên an toàn cả toàn kỳ lẫn từng tháng.
+  - `components/shop/admin.tsx`: đổi tiêu đề, chú giải và nhãn bảng thành “theo tháng” khi chọn “Tất cả”; các kỳ hữu hạn vẫn hiển thị theo ngày.
+  - `scripts/verify-catalog-admin.mjs`: thêm kiểm thử ba tháng, múi giờ Việt Nam, đơn hủy, ngày lỗi và kỳ âm/NaN.
+- Commit thực tế trên nhánh: `2c4fbeb3d310569f676b498de876c061bc844cba` (metrics), `46dfba849ed671b6fd6035e7bb131cdef33f770d` (test), `39df78197442cd807dc4de48321eda50d54ee6b0` (điều chỉnh mốc timezone), `4ea637e5b193ed0dd5913401612568051eea0854` (UI), `f5f9a2eca1ee7448877c3d45fe36608082763f99` (sửa biểu thức kiểm tra timezone).
+- Kiểm tra thực tế trong Node v22.16.0 trên đoạn thuật toán tháng trích từ bản vá: 2/2 kiểm tra đạt (gom đúng ba tháng theo giờ Việt Nam; từ chối tổng vượt `Number.MAX_SAFE_INTEGER`). Chưa chạy trực tiếp `node scripts/verify-catalog-admin.mjs`, TypeScript, lint, build, E2E hoặc CI trên head mới.
+- P0: PR #32 đã merge (`d6c814cda54390ee262a8c0de7bb1990723a59d4`), nhưng bằng chứng smoke cũ 4/17 (7 lỗi 404, 6 phản hồi 401 không đạt cache policy) chưa đủ xác định SHA production hoặc nguyên nhân gốc. Các đường dẫn cấu hình từng dò như `wrangler.jsonc` và `wrangler.toml` không tồn tại ở vị trí đã hỏi; không suy diễn cấu hình deploy.
+- P1: PR #39 vẫn Draft, head `d5056136f548b8e53e8c369bf8b7ce9cc50bd246`; chưa chạy CI mới trên head.
+- P2: PR #40 mở, head `71e0fc8803c07b0967f9124b1eb5a778bf1e1dc3`; chưa nghiệm thu Chromium/WebKit.
+- Trạng thái sau: phát triển P3 đã có commit, chưa merge/deploy/release. D1/R2 và Infiniti Care chưa thay đổi trong lượt này.
+- Rollback: revert các commit mã/test/UI của lượt này trên nhánh PR #36; không sửa dữ liệu D1/R2. Không revert các commit lịch sử trước lượt.
+- Việc tiếp theo: chạy bộ kiểm thử Node nguyên bản trong checkout, kiểm tra CI đúng head #36; tiếp tục phân trang quản trị và báo cáo. P0 cần lấy danh sách workflow/route/config triển khai thực tế và log smoke có request path/status/cache policy đã loại PII; không truy cập hoặc ghi bí mật.
