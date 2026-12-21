@@ -229,7 +229,7 @@ export default function Storefront({
   }
   return (
     <>
-      <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-xl focus:bg-white focus:px-4 focus:py-3 focus:font-semibold focus:text-slate-950 focus:shadow-xl focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-blue-600">Bỏ qua điều hướng và đến nội dung chính</a>
+      <a href="#main-content" className="shop-skip-link sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-xl focus:bg-white focus:px-4 focus:py-3 focus:font-semibold focus:text-slate-950 focus:shadow-xl focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-blue-600">Bỏ qua điều hướng và đến nội dung chính</a>
       <ZaloWidget oaId={shop.zaloOa} />
       <Toaster position="bottom-center" richColors />
       <div className="announcement">
