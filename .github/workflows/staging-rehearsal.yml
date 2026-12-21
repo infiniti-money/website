@@ -1,0 +1,51 @@
+name: Staging D1 R2 backup restore rehearsal
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-rehearsal
+  cancel-in-progress: false
+
+jobs:
+  rehearsal:
+    name: D1 and R2 staging-only rehearsal
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    environment: staging
+    env:
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      STAGING_D1_DATABASE_NAME: ${{ vars.STAGING_D1_DATABASE_NAME }}
+      STAGING_D1_DATABASE_ID: ${{ vars.STAGING_D1_DATABASE_ID }}
+      STAGING_RESTORE_D1_DATABASE_NAME: ${{ vars.STAGING_RESTORE_D1_DATABASE_NAME }}
+      STAGING_RESTORE_D1_DATABASE_ID: ${{ vars.STAGING_RESTORE_D1_DATABASE_ID }}
+      STAGING_R2_BUCKET: ${{ vars.STAGING_R2_BUCKET }}
+      STAGING_RESTORE_R2_BUCKET: ${{ vars.STAGING_RESTORE_R2_BUCKET }}
+      STAGING_REHEARSAL_CONFIRMATION: ${{ vars.STAGING_REHEARSAL_CONFIRMATION }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.25.0
+          run_install: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Validate staging guards without remote access
+        run: node scripts/verify-staging-rehearsal.mjs --self-test
+      - name: Run staging backup and restore rehearsal
+        run: node scripts/verify-staging-rehearsal.mjs
+      - name: Upload sanitized rehearsal summary
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: staging-backup-restore-summary
+          path: .sites-runtime/staging-rehearsal-summary.json
+          if-no-files-found: ignore
+          retention-days: 7
