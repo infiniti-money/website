@@ -26,6 +26,7 @@ try{
       await page.keyboard.press("Enter");
       await page.waitForFunction(()=>document.activeElement?.id==="main-content");
       assert.equal(await page.locator("#main-content").getAttribute("tabindex"),"-1");
+      assert(await page.locator("#main-content").evaluate(el=>getComputedStyle(el).outlineStyle!=="none"&&parseFloat(getComputedStyle(el).outlineWidth)>0),"landmark phải có focus indicator nhìn thấy được sau khi bỏ qua điều hướng");
       const control=page.getByRole("button",{name:/Giao diện:/});
       await control.waitFor();
       await page.waitForFunction(()=>{const b=document.querySelector("button.theme-switch");return b&&!b.disabled;});
