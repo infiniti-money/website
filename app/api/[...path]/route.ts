@@ -681,7 +681,7 @@ async function handler(req: Request, ctx: Ctx) {
             put: putR2,
             persist: persistMetadata,
             rollback: deleteR2,
-            onRollbackError: error => console.error("R2 cleanup failed after asset upload", error),
+            onRollbackError: error => console.error("R2 cleanup failed after asset upload", { id, error }),
           });
         } else {
           await persistMetadata();
