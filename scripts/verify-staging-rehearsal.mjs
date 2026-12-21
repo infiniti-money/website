@@ -134,7 +134,7 @@ if (process.argv.includes("--self-test")) {
     runWrangler(["d1", "execute", resources.sourceDb, "--remote", "--command", "SELECT 1 AS ok", "--json", "--config", configPath]);
     const restoreCount = queryScalar(
       resources.restoreDb, configPath,
-      "SELECT COUNT(*) AS table_count FROM sqlite_schema WHERE type='table' AND name NOT LIKE 'sqlite_%'",
+      "SELECT COUNT(*) AS table_count FROM sqlite_schema WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%'",
       "table_count",
     );
     if (restoreCount !== 0) throw new Error("Restore D1 must be empty; refusing to overwrite it.");
@@ -144,10 +144,10 @@ if (process.argv.includes("--self-test")) {
     summary.d1Backup = true;
     runWrangler(["d1", "execute", resources.restoreDb, "--remote", "--file", dumpPath, "--yes", "--config", configPath]);
     const sourceTables = queryRows(resources.sourceDb, configPath,
-      "SELECT name FROM sqlite_schema WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name").map(row => row.name).sort();
+      "SELECT name FROM sqlite_schema WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%' ORDER BY name").map(row => row.name).sort();
     assert(sourceTables.length > 0, "Source staging D1 has no application tables; refusing an empty rehearsal.");
     const restoredTables = queryRows(resources.restoreDb, configPath,
-      "SELECT name FROM sqlite_schema WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name").map(row => row.name).sort();
+      "SELECT name FROM sqlite_schema WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%' ORDER BY name").map(row => row.name).sort();
     assert.deepEqual(restoredTables, sourceTables, "D1 restore table inventory differs from source.");
     summary.d1Restore = true;
     runWrangler([
