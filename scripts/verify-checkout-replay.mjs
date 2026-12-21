@@ -53,6 +53,6 @@ for(const id of [" a","a "," a "]){
 
  // Phương thức thanh toán có khoảng trắng biên không được tự chuẩn hóa khi đối chiếu replay.
 for(const method of [" cod","cod "," cod "," payos","payos "]){
-  assert(!matchesCheckout({...order,method:method.trim()},{...request,method}));
+  assert(!matchesCheckout({...order,method},{...request,method}));
 }
 console.log("49 ca kiểm thử đối chiếu checkout đạt");
