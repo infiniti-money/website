@@ -105,3 +105,15 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - P6/P7/P8: chưa xác minh backup/restore, rollback, security, SEO/PWA và gate production đầy đủ. Không merge/deploy/release.
 - Khôi phục: revert commit `164a1bd5fb7526cbea143cc40d07d9bbedb83b12` trên nhánh PR #40; không ảnh hưởng dữ liệu.
 - Việc tiếp theo: xác minh CI trên head mới; mở rộng kiểm thử thực tế 390/1440 và WebKit; truy cập hosting/deployment logs qua quyền được cấp để xác định deployed SHA và route 404/401; tiếp tục luồng Checkout và phân trang trên các PR riêng.
+
+
+## 21/12/2026 — 12:59 (UTC+7), P2/P7 — Bổ sung kiểm thử accessibility và WebKit
+
+- PR #40, nhánh `fix/p2-glass-accessibility`, mở rộng kiểm thử tại hai viewport 390×844 và 1440×900.
+- `scripts/verify-browser.mjs`: xác minh `prefers-reduced-motion`, scroll behavior và thời lượng transition; bật `forced-colors: active`, điều hướng bàn phím và xác nhận focus outline hiển thị; lưu ảnh forced-colors.
+- `scripts/verify-webkit.mjs`: thêm luồng WebKit riêng cho viewport 390/1440, không tràn ngang, theme sáng/tối, mở dialog đặt lịch và route lịch riêng tư; chỉ gọi loopback, không dùng cookie production.
+- `.github/workflows/integration.yml`: cài Chromium + WebKit trên runner tạm; `scripts/verify-local-integration.sh` chạy WebKit sau Chromium.
+- Commit: `7d2d36b801833b1f16dcdd19e7328388120e5711`, `ec730363588f7e89c25f6c90d9d3363d18af2ad2`, `0dab1bf00093b86ef214148e038fa8af29911e39`, `4459c16e054943db71022c90a31d532b445c5c2f`.
+- Chưa có CI head mới tại thời điểm ghi; chưa xác nhận WebKit/forced-colors chạy thành công. Không thay đổi dữ liệu hoặc hosting.
+- Rollback: revert các commit test/workflow trên nhánh PR #40; không ảnh hưởng mã runtime production.
+- Việc tiếp theo: kiểm CI head mới; sửa lỗi thực tế nếu WebKit phát hiện tràn ngang hoặc khác biệt dialog; giữ PR chưa merge cho đến khi CI đạt.
