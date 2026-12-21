@@ -56,3 +56,21 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - Kiểm tra 6/6 ca bằng hàm JS tương đương trong môi trường thực thi; chưa chạy trực tiếp bộ Node 28 ca hoặc CI SHA mới. Không coi đây là nghiệm thu production.
 - Cấu hình wrangler.jsonc tại nhánh trả 404; chưa xác định SHA production, nguyên nhân gốc 404/401, review, backup/rollback. Chưa làm P3. Giữ draft.
 - Tiếp theo: chạy bộ Node, kiểm CI đúng head, tìm cấu hình deploy thực tế và phát triển P3 độc lập. Rollback: revert hai commit mã/test; không tác động D1/R2.
+
+
+## 21/12/2026 — 12:04 (UTC+7), P0/P7
+
+- **Mục tiêu:** làm bộ chẩn đoán production smoke chịu lỗi tốt hơn khi đầu vào HTTP hoặc cấu hình kỳ vọng sai; bổ sung hồi quy mà không che lỗi route, MIME, cache hay catalog.
+- **Trạng thái trước:** main `10c86b256e2f28ad98be77a15981dc419a3b0ff9`; helper `diagnose()` gọi `expected.includes()` trực tiếp và không kiểm tra miền status hoặc kiểu các cờ chẩn đoán.
+- **Trạng thái sau:** nhánh `fix/p0-diagnostics-input-contract-20261221`; commit cuối đã ghi `396f9a4015d62a0af022625cd3f170e9164d0660`. PR chưa tạo tại thời điểm ghi mục này.
+- **Tệp thay đổi:**
+  - `scripts/production-diagnostics.mjs`: trả về `INVALID_STATUS`, `INVALID_EXPECTATION`, `INVALID_DIAGNOSTIC_INPUT` khi đầu vào không đúng hợp đồng; giữ nguyên phân loại HTTP hợp lệ và logic Cache-Control.
+  - `scripts/verify-production-diagnostics.mjs`: thêm 11 ca cho status ngoài miền, status dạng chuỗi, cấu hình rỗng/sai và cờ không phải boolean; tổng 39 assertion.
+  - `docs/agent-handoff.md`: nối nhật ký phiên này, không xóa lịch sử trước.
+- **Lý do:** tránh smoke dừng bằng exception khi cấu hình/giá trị đầu vào lỗi; giữ kết quả chẩn đoán có cấu trúc để người vận hành phân biệt lỗi dữ liệu đầu vào với lỗi dịch vụ.
+- **Kiểm thử thực tế:** thực thi trực tiếp nội dung hai tệp đã fetch từ nhánh trong môi trường JavaScript cô lập; **39/39 assertion đạt**. Đây không thay thế lệnh Node trong repository, TypeScript, build, CI hay smoke production.
+- **Chưa chạy:** `pnpm test`/lệnh Node của repo, TypeScript, lint, build, E2E, CI; chưa xác minh SHA production, backup/restore và rollback production.
+- **Lỗi cụ thể trong lượt:** lần chạy harness đầu tiên dừng tại `ReferenceError: console is not defined` sau khi chạy bộ assertion; chạy lại với dòng thông báo console loại khỏi harness, kết quả 39/39 đạt. Không phải lỗi ứng dụng.
+- **Blocker:** chưa có bằng chứng mới về nguyên nhân 404/401 production hoặc SHA đang chạy; không phát hành, merge hay deploy.
+- **Khôi phục:** revert commit mã và test của nhánh này; không có thay đổi D1/R2 hoặc dữ liệu production.
+- **Việc tiếp theo:** mở PR nháp, chạy CI trên đúng head; tiếp tục truy nguyên workflow/route production smoke độc lập. Chỉ merge khi CI bắt buộc đạt, không xung đột và đáp ứng gate; nghiệm thu toàn diện trước deploy production.
