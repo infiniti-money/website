@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import {diagnose,hasNoStore} from "./production-diagnostics.mjs";
+import {diagnose,hasNoStore,safeResponseHeaders} from "./production-diagnostics.mjs";
 for (const [args,want] of [
  [[302,[200],false,false],"BLOCKED_REDIRECT"],
  [[304,[200],false,false],"STATUS_MISMATCH"],
@@ -29,3 +29,17 @@ for (const [args,want] of [
  [[200,[200],true,true,null],"INVALID_DIAGNOSTIC_INPUT"]
 ]) assert.equal(diagnose(...args),want);
 console.log("39 kiểm tra hợp đồng Diagnostics đạt");
+
+const safeHeaders=safeResponseHeaders(new Headers({
+  "content-type":"application/json",
+  "cache-control":"private, no-store",
+  "server":"cloudflare",
+  "cf-ray":"trace-123",
+  "set-cookie":"session=must-not-appear",
+  "authorization":"Bearer must-not-appear"
+}));
+assert.deepEqual(safeHeaders,{contentType:"application/json",cacheControl:"private, no-store",server:"cloudflare",cfRay:"trace-123"});
+assert(!JSON.stringify(safeHeaders).includes("must-not-appear"));
+assert.deepEqual(safeResponseHeaders(null),{contentType:"",cacheControl:"",server:"",cfRay:""});
+assert.equal(safeResponseHeaders(new Headers({"content-type":"x".repeat(300)})).contentType.length,256);
+console.log("4 kiểm tra metadata phản hồi an toàn đạt");
