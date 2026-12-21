@@ -103,3 +103,16 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - Lỗi cụ thể: chưa phát sinh lỗi thực thi mới; chưa chạy kiểm thử nên chưa có kết quả pass/fail.
 - Khôi phục: revert commit `828c4a0456e7e22fca9f555106e17f4b2d0f1c58` và `2eac28548ce7bc6e22eb29a17910c17a765d6c8a` trên nhánh PR #56; chỉ thay đổi giao diện/kiểm thử, không cần migration hoặc backup dữ liệu.
 - Tiếp theo: chạy Quality và Local Integration đúng head; sửa lỗi CI cụ thể. Sau đó tiếp tục P0 xác minh deployment fingerprint, đồng thời xử lý P1 Checkout #39 và P3 quản trị trên nhánh độc lập.
+
+
+## 22/12/2026 — 03:01 (UTC+7), P2/P7 — Tăng tương phản skip link trong forced colors
+
+- Trạng thái trước: PR #56 mở Draft, nhánh `feat/p2-skip-link-accessibility-20261222`, head `fbd4cb8cf1665af0ee28897774eaf274f834ad55`; main nền `10c86b256e2f28ad98be77a15981dc419a3b0ff9`. Trạng thái sau: bổ sung kiểu riêng cho skip link và kiểm thử Chromium mô phỏng forced-colors.
+- Mã thực tế: `components/shop/storefront.tsx` gắn class `shop-skip-link`; `app/globals.css` cung cấp nền Canvas, chữ CanvasText, viền LinkText và outline Highlight khi `forced-colors: active`; `scripts/verify-browser.mjs` kiểm tra liên kết hiển thị, `forced-color-adjust`, border và outline sau Tab.
+- Lý do: Tailwind utilities có thể bị hệ điều hành ép màu; kiểu riêng giữ skip link có nền và ranh giới dễ nhận biết trong chế độ tương phản cao.
+- Commit mã: `aca8547b510e3c301f5506cc1dc8bf4644b19bbf`; commit CSS: `34e04958125ca41362a0241c2aea66fecbfba83b`; commit kiểm thử: `6cd088d1b54ac50cc75f47e47c8b286d8bc703cf`. PR: [#56](https://github.com/infiniti-money/website/pull/56).
+- Kiểm thử thực tế: chưa chạy Playwright, Chromium, TypeScript, lint hoặc build trong lượt này. Kịch bản mới chỉ được thêm vào test runner, chưa có kết quả pass.
+- CI quan sát được trên head trước thay đổi `fbd4cb8cf1665af0ee28897774eaf274f834ad55`: [Quality #346](https://github.com/infiniti-money/website/actions/runs/50874773515) success; [Local integration #284](https://github.com/infiniti-money/website/actions/runs/50874773505) failure. Job đã cài thành công Chromium runner và build thành công; bước `Run isolated integration tests` thất bại. Chưa trích xuất được lỗi assertion gốc từ artifact/log trong lượt này; không quy kết cho skip link hoặc sửa test để che lỗi.
+- Việc chưa làm/blocker: chạy CI trên head mới; đọc log/artifact của Local integration #284 để xác định assertion; xác minh WebKit/VoiceOver/NVDA. P0 production smoke và P1 Checkout PR #39 vẫn là công việc độc lập; deployed SHA production chưa xác minh. Chưa merge, release hoặc deploy.
+- Khôi phục: revert các commit `aca8547b510e3c301f5506cc1dc8bf4644b19bbf`, `34e04958125ca41362a0241c2aea66fecbfba83b` và commit test `6cd088d1b54ac50cc75f47e47c8b286d8bc703cf` trên nhánh PR #56; không cần migration hoặc backup dữ liệu.
+- Tiếp theo: kiểm tra log Local integration #284, chạy Quality/Local Integration trên head mới; sửa assertion thực tế nếu lỗi; tiếp tục P0 xác minh deployed SHA và Checkout PR #39. Không merge/deploy trước gate.
