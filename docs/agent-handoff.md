@@ -93,3 +93,16 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - **Chưa làm:** chưa mở rộng Cloudinary compensation; chưa chạy upload R2 thật, D1 staging/production, migration hoặc deploy. P0 hosting smoke vẫn là blocker phát hành.
 - **Khôi phục:** revert commit sửa log trên nhánh PR #44; không cần khôi phục dữ liệu.
 - **Tiếp theo:** xác minh CI đúng SHA mới, bổ sung kiểm tra log nếu có harness route phù hợp; xử lý Cloudinary rollback thành phạm vi độc lập sau khi rà soát API delete/signature và kiểm thử giả lập.
+
+
+## 21/12/2026 — 23:04 (UTC+7), P4/P7 — Bổ sung hồi quy lỗi logger khi bù trừ R2
+
+- **Mục tiêu:** kiểm tra trường hợp logger báo lỗi dọn object R2 cũng ném exception, bảo đảm không che lỗi gốc khi ghi metadata D1 thất bại.
+- **Trạng thái trước:** PR #44, nhánh `fix/p4-r2-d1-asset-compensation-20261221`, head đã xác minh trước lượt này `f69c9fa9402986af4f37b9dc19bebc9ae5c61713`; PR đang mở, không draft. Main baseline được PR ghi nhận là `10c86b256e2f28ad98be77a15981dc419a3b0ff9`.
+- **Thay đổi mã:** `scripts/verify-r2-asset-commit.mjs` bổ sung ca thứ sáu: D1 lỗi, rollback R2 lỗi, callback logger tiếp tục lỗi; assertion xác nhận exception cuối cùng vẫn chính là lỗi D1 ban đầu. Không thay đổi hành vi runtime.
+- **Lý do:** helper `commitStoredAsset` đã chủ động nuốt lỗi phát sinh trong callback ghi log để bảo toàn lỗi gốc; ca hồi quy mới khóa chặt hợp đồng này, tránh regression khi thay logger.
+- **Commit:** [a3b1aab0fa82cc3c11d9866cf46d2f0e40c31df0](https://github.com/infiniti-money/website/commit/a3b1aab0fa82cc3c11d9866cf46d2f0e40c31df0). Tệp mã/test: `scripts/verify-r2-asset-commit.mjs`.
+- **Kiểm thử:** đã thêm assertion vào bộ kiểm tra Node; chưa thể chạy trực tiếp trong môi trường checkout của lượt này. Chờ Quality/Local Integration trên head mới; không lấy CI của SHA cũ làm bằng chứng.
+- **Chưa làm:** chưa kiểm thử upload R2 thật, D1 staging/production, migration, Cloudinary cleanup, backup/restore hay deploy. P0 xác minh SHA production và smoke vẫn là blocker trước phát hành.
+- **Khôi phục:** revert commit test trên nhánh PR #44; không cần migration hoặc khôi phục dữ liệu.
+- **Việc tiếp theo:** xác minh CI trên head mới; tiếp tục nghiên cứu bù trừ Cloudinary trong phạm vi riêng sau khi xác nhận API delete và có harness kiểm thử phù hợp. Không merge/deploy production khi chưa đạt gate P0/P8.
