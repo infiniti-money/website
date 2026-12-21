@@ -1,6 +1,6 @@
 // GET chỉ đọc; không đăng nhập, không theo redirect, không xuất nội dung riêng tư.
 import assert from "node:assert/strict";
-import {diagnose,hasNoStore} from "./production-diagnostics.mjs";
+import {diagnose,hasNoStore,safeResponseHeaders} from "./production-diagnostics.mjs";
 const input=process.argv[2];assert(input,"Provide production origin explicitly");
 const origin=new URL(input);assert(origin.protocol==="https:"&&!origin.username&&!origin.password&&origin.pathname==="/"&&!origin.search&&!origin.hash,"HTTPS origin only");
 const checks=[
@@ -29,10 +29,11 @@ for(const [path,status,type] of checks){
     }else await r.body?.cancel();
     const reason=diagnose(r.status,expected,mimeOk,cacheOk,catalogOk);
     if(reason!=="PASS")failures++;
-    results.push({path,status:r.status,reason});
+    const responseHeaders=safeResponseHeaders(r.headers);
+    results.push({path,status:r.status,reason,...responseHeaders});
     const redirect=r.status>=300&&r.status<400;
     if(redirect)redirects++;
-    console.log(reason,path,r.status);
+    console.log(reason,path,r.status,JSON.stringify(responseHeaders));
   }catch(error){failures++;results.push({path,reason:"REQUEST_ERROR"});console.log("FAIL",path,error instanceof Error?error.name:"request error");}
 }
 console.log("Smoke: "+(checks.length-failures)+"/"+checks.length+"; redirects not followed: "+redirects);
