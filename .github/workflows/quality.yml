@@ -77,6 +77,9 @@ jobs:
       - name: Rehearse D1 indexes and query plans
         run: node scripts/verify-d1-query-plans.mjs
 
+      - name: Test R2 asset compensation
+        run: node scripts/verify-r2-asset-commit.mjs
+
       - name: Test checkout replay identity
         run: node scripts/verify-checkout-replay.mjs
 
