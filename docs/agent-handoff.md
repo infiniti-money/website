@@ -56,3 +56,10 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - Kiểm tra 6/6 ca bằng hàm JS tương đương trong môi trường thực thi; chưa chạy trực tiếp bộ Node 28 ca hoặc CI SHA mới. Không coi đây là nghiệm thu production.
 - Cấu hình wrangler.jsonc tại nhánh trả 404; chưa xác định SHA production, nguyên nhân gốc 404/401, review, backup/rollback. Chưa làm P3. Giữ draft.
 - Tiếp theo: chạy bộ Node, kiểm CI đúng head, tìm cấu hình deploy thực tế và phát triển P3 độc lập. Rollback: revert hai commit mã/test; không tác động D1/R2.
+
+
+### P6 performance experiment — 21/12/2026
+
+- Thử lazy-load `PostCards` bằng IntersectionObserver và `WalletPayment` bằng React.lazy tại commit `4a7ccdf2061b1319c0b875f4c58b98092efb8c6f`.
+- Lighthouse run `50842479319`: performance 0.48, LCP 6.0s, TBT 1150ms; tệ hơn baseline sau tối ưu hero/framer-motion (0.53, LCP 5.4s, TBT 720ms).
+- Đã revert riêng storefront lazy-load bằng commit `37fabf6ed7eb1ac9549a803464d557c329d6ac8e`. Giữ responsive WebP và loại bỏ Framer Motion. Không hạ Lighthouse gate 0.50.
