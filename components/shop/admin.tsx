@@ -499,15 +499,15 @@ export default function Admin({
                   </div>
                   <div className="admin-analytics-grid">
                     <section className="admin-panel">
-                      <h3>Giá trị đơn đã thanh toán theo ngày tạo</h3>
-                      <p className="analytics-note">Giờ Việt Nam · {trend.length} ngày · Không phải dòng tiền thực nhận.</p>
+                      <h3>Giá trị đơn đã thanh toán {reportDays===0?"theo tháng":"theo ngày"} tạo đơn</h3>
+                      <p className="analytics-note">Giờ Việt Nam · {reportDays===0?"Toàn bộ thời gian · "+trend.length+" tháng":" "+trend.length+" ngày"} · Không phải dòng tiền thực nhận.</p>
                       {(!reportReady||trend.length===0)&&<p role="status">{reportReady?"Không có biểu đồ cho kỳ báo cáo này.":"Chưa có số liệu biểu đồ."}</p>}
                       <div className="analytics-bars" role="img" aria-label="Biểu đồ giá trị đơn đã thanh toán">
                         {trend.map(p=><div className="analytics-bar-column" key={p.day} title={p.day+": "+money(p.total)}>
                           <span className="analytics-bar" style={{height:(p.total/peak*100)+"%"}} />
                         </div>)}
                       </div>
-                      <details><summary>Xem số liệu theo ngày</summary><table className="analytics-table"><thead><tr><th>Ngày</th><th>Giá trị</th></tr></thead><tbody>{trend.map(p=><tr key={p.day}><td>{p.day}</td><td>{money(p.total)}</td></tr>)}</tbody></table></details>
+                      <details><summary>Xem số liệu {reportDays===0?"theo tháng":"theo ngày"}</summary><table className="analytics-table"><thead><tr><th>{reportDays===0?"Tháng":"Ngày"}</th><th>Giá trị</th></tr></thead><tbody>{trend.map(p=><tr key={p.day}><td>{p.day}</td><td>{money(p.total)}</td></tr>)}</tbody></table></details>
                     </section>
                     <section className="admin-panel">
                       <h3>Cảnh báo tồn kho ({lowStockCount})</h3>
