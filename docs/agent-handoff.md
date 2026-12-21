@@ -88,3 +88,18 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - Đã đọc log job `156955139687` của Local integration #278: bước `Install isolated Chromium test runner` bị timeout sau 10 phút trong lúc cài các gói hệ thống qua APT; không phải lỗi assertion của ứng dụng. Dòng lỗi nguyên văn: `The action 'Install isolated Chromium test runner' has timed out after 10 minutes.`
 - Build trong job đó đã thành công; bước chạy integration bị skip do bước cài runner timeout. Không có ảnh hoặc log preview được tạo.
 - Hướng xử lý: không sửa test để né lỗi; giữ nguyên bằng chứng, chạy lại trên head mới nếu CI có thể thực hiện. Nếu timeout lặp lại, tối ưu cache/cài đặt runner ở workflow riêng, không tăng chi phí hoặc thêm dịch vụ.
+
+
+## 22/12/2026 — 01:55 (UTC+7), P2/P7
+
+- Mục tiêu: hoàn thiện khả năng tiếp cận của liên kết bỏ qua điều hướng; khi Enter chuyển focus tới `#main-content`, landmark phải có focus indicator nhìn thấy được. Không thay đổi nghiệp vụ hoặc dữ liệu.
+- Trạng thái trước: PR #56 mở dạng draft; head đã ghi nhận trước lượt này `579926a6264a82c92a15892a0b3cf50f1fc61b7e`. Trạng thái sau: bổ sung style focus rõ ràng cho landmark và assertion kiểm thử Chromium.
+- Nhánh: `feat/p2-skip-link-accessibility-20261222`. SHA nền của phần chỉnh sửa: `579926a6264a82c92a15892a0b3cf50f1fc61b7e`. Commit mã: [`828c4a0`](https://github.com/infiniti-money/website/commit/828c4a0456e7e22fca9f555106e17f4b2d0f1c58). Commit kiểm thử: [`2eac285`](https://github.com/infiniti-money/website/commit/2eac28548ce7bc6e22eb29a17910c17a765d6c8a). PR: [#56](https://github.com/infiniti-money/website/pull/56).
+- Tệp: `components/shop/storefront.tsx` (thêm focus outline 2px/offset 4px/blue-600 cho main); `scripts/verify-browser.mjs` (xác minh computed outline sau khi skip link chuyển focus); `docs/agent-handoff.md` (mục lịch sử này).
+- Lý do: focus chương trình tới landmark không được để người dùng bàn phím mất dấu vị trí hiện tại; kiểm thử cần xác minh cả điều hướng lẫn chỉ báo thị giác.
+- Kiểm thử thực tế trong lượt: chưa chạy Playwright/Chromium, TypeScript, lint hoặc build. Đã kiểm tra patch bằng đối chiếu đoạn nguồn và kiểm tra điểm thay thế tồn tại trước khi ghi.
+- CI: chưa có kết quả CI cho SHA mới tại thời điểm ghi nhật ký. Không sử dụng kết quả CI của SHA cũ làm bằng chứng.
+- Việc chưa làm/blocker: xác minh CI trên head mới; nghiệm thu Chromium 390/1440, WebKit, VoiceOver/NVDA. Production smoke và deployed SHA vẫn là blocker độc lập của P0; chưa merge/deploy/release.
+- Lỗi cụ thể: chưa phát sinh lỗi thực thi mới; chưa chạy kiểm thử nên chưa có kết quả pass/fail.
+- Khôi phục: revert commit `828c4a0456e7e22fca9f555106e17f4b2d0f1c58` và `2eac28548ce7bc6e22eb29a17910c17a765d6c8a` trên nhánh PR #56; chỉ thay đổi giao diện/kiểm thử, không cần migration hoặc backup dữ liệu.
+- Tiếp theo: chạy Quality và Local Integration đúng head; sửa lỗi CI cụ thể. Sau đó tiếp tục P0 xác minh deployment fingerprint, đồng thời xử lý P1 Checkout #39 và P3 quản trị trên nhánh độc lập.
