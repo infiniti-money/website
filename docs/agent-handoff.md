@@ -56,3 +56,18 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - Kiểm tra 6/6 ca bằng hàm JS tương đương trong môi trường thực thi; chưa chạy trực tiếp bộ Node 28 ca hoặc CI SHA mới. Không coi đây là nghiệm thu production.
 - Cấu hình wrangler.jsonc tại nhánh trả 404; chưa xác định SHA production, nguyên nhân gốc 404/401, review, backup/rollback. Chưa làm P3. Giữ draft.
 - Tiếp theo: chạy bộ Node, kiểm CI đúng head, tìm cấu hình deploy thực tế và phát triển P3 độc lập. Rollback: revert hai commit mã/test; không tác động D1/R2.
+
+
+## 21/12/2026 — 14:00 (UTC+7), P0/P7 — kiểm tra hợp đồng đầu vào Diagnostics
+
+- Mục tiêu: chặn đầu vào HTTP/status và danh sách status kỳ vọng sai kiểu hoặc ngoài miền hợp lệ trước khi chẩn đoán production smoke; không thay đổi hợp đồng cho status hợp lệ.
+- Trạng thái trước: hàm diagnose gọi trực tiếp expected.includes(status) và không xác thực miền status. Dữ liệu cấu hình sai có thể gây lỗi runtime hoặc phân loại sai.
+- Trạng thái sau: mã và bộ hồi quy được cập nhật trên nhánh fix/p0-diagnostics-input-contract-20261221b; chưa merge, chưa deploy, chưa phát hành.
+- SHA nền: nhánh được tạo từ ref main qua GitHub; chưa truy xuất được SHA main trong lượt này. Không ghi SHA nền suy đoán.
+- Tệp: scripts/production-diagnostics.mjs, scripts/verify-production-diagnostics.mjs, docs/agent-handoff.md.
+- Thay đổi: status phải là số nguyên 100–599; expected phải là mảng không rỗng chỉ gồm status nguyên 100–599. Trả mã INVALID_STATUS hoặc INVALID_EXPECTATION khi sai. Bảo toàn phân loại redirect, 304, 404 và các điều kiện MIME/cache/catalog hiện có.
+- Kiểm thử dự kiến: node scripts/verify-production-diagnostics.mjs (18 assertion Diagnostics + 18 ca Cache-Control = 36 ca). Chưa chạy trong checkout repo ở thời điểm ghi mục này.
+- Chưa chạy: TypeScript, build, Chromium/E2E, CI mới, production smoke 17 endpoint, backup/restore hoặc rollback production.
+- Lỗi cụ thể/blocker: .github/workflows không thể liệt kê qua connector (UNKNOWN: Action failed); đường dẫn scripts/production-smoke.mjs không tồn tại ở main; chưa xác định workflow deploy, SHA đang chạy production, nguyên nhân các 404/401 hoặc quyền backup/rollback. PR #39 head d5056136f548b8e53e8c369bf8b7ce9cc50bd246 có Quality checks và Local integration checks success, Codex review không có findings; đây là CI của PR #39, không phải CI của nhánh P0 mới.
+- Khôi phục: đóng PR/nhánh nếu chưa merge; nếu đã tích hợp thì revert riêng các commit trên nhánh này. Không thay đổi D1/R2 hoặc dữ liệu production.
+- Việc tiếp theo: chạy test Node trên đúng nhánh; truy vấn CI theo head SHA mới; xác định workflow và nguồn route smoke; tiếp tục đối chiếu P0. Chỉ merge khi mọi gate nhánh đích đạt và không kích hoạt production chưa nghiệm thu.
