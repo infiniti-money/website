@@ -37,7 +37,7 @@ try {
     scores,
     audits: Object.fromEntries(
       Object.entries(result.lhr.audits)
-        .filter(([key]) => ["largest-contentful-paint", "cumulative-layout-shift", "total-blocking-time", "color-contrast", "document-title", "meta-description", "http-status-code"].includes(key))
+        .filter(([key]) => ["largest-contentful-paint", "largest-contentful-paint-element", "cumulative-layout-shift", "total-blocking-time", "bootup-time", "mainthread-work-breakdown", "render-blocking-resources", "unused-javascript", "server-response-time", "image-delivery-insight", "resource-summary", "third-party-summary", "color-contrast", "document-title", "meta-description", "http-status-code"].includes(key))
         .map(([key, audit]) => [key, { score: audit.score, displayValue: audit.displayValue, explanation: audit.explanation }]),
     ),
   }, null, 2));
