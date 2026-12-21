@@ -21,6 +21,8 @@ assert.throws(()=>foldIcsLine("SUMMARY:ok\nBEGIN:VEVENT"),TypeError,"Không cho 
 assert.throws(()=>foldIcsLine(null),TypeError,"Chỉ nhận chuỗi đơn");
 assert.equal(bookingCalendar(row,new Date(NaN)),null);
 assert.equal(bookingCalendar(null,now),null);
+assert.equal(bookingCalendar(Object.assign(Object.create(row),{}),now),null,"Không nhận dữ liệu lịch hẹn kế thừa thuộc tính");
+assert.equal(bookingCalendar(Object.assign([],row),now),null,"Không nhận mảng giả dạng lịch hẹn");
 for(const bad of [{status:"new"},{status:"cancelled"},{date:"2026-02-30"},{slot:"00:00–01:00"},{id:"a\r\nSUMMARY:injected"}])assert.equal(bookingCalendar({...row,...bad},now),null);
 assert.equal(bookingCalendar({...row,slot:"15:00–17:00"},now).includes("DTEND:20261202T100000Z"),true);
 console.log("17 kiểm tra xuất lịch ICS đạt");
