@@ -43,9 +43,9 @@ jobs:
       - name: Install isolated Chromium test runner
         timeout-minutes: 10
         run: |
-          npm install --prefix "$RUNNER_TEMP/infiniti-browser" --no-save --package-lock=false --ignore-scripts playwright@1.56.1
+          npm install --prefix "$RUNNER_TEMP/infiniti-browser" --no-save --package-lock=false --ignore-scripts playwright@1.56.1 lighthouse@12.8.2
           node "$RUNNER_TEMP/infiniti-browser/node_modules/playwright/cli.js" install --with-deps chromium
-          echo "PLAYWRIGHT_MODULE=$RUNNER_TEMP/infiniti-browser/node_modules/playwright/index.mjs" >> "$GITHUB_ENV"
+          echo "PLAYWRIGHT_MODULE=$RUNNER_TEMP/infiniti-browser/node_modules/playwright/index.mjs" >> "$GITHUB_ENV"\n          echo "LIGHTHOUSE_MODULE=$RUNNER_TEMP/infiniti-browser/node_modules/lighthouse/core/index.js" >> "$GITHUB_ENV"
       - name: Run isolated integration tests
         run: bash scripts/verify-local-integration.sh
       - name: Upload preview logs
