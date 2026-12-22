@@ -423,13 +423,13 @@ export default function Admin({
                 <>
                   <div className="admin-report-filter">
                     <label htmlFor="report-period">Thống kê theo ngày tạo đơn (giờ Việt Nam)</label>
-                    <select id="report-period" value={reportDays} onChange={e => setReportDays(Number(e.target.value))}>
+                    <select id="report-period" aria-label="Khoảng thời gian báo cáo" value={reportDays} onChange={e => setReportDays(Number(e.target.value))}>
                       <option value={0}>Tất cả thời gian</option>
                       <option value={1}>Hôm nay</option>
                       <option value={7}>7 ngày gần nhất</option>
                       <option value={30}>30 ngày gần nhất</option>
                     </select>
-                    <span role="status">{reportError?"Không tải được báo cáo":reportReady?report.pending+" đơn chờ xử lý · "+report.paid+" đơn đã thanh toán":"Đang tải số liệu toàn bộ đơn hàng…"}</span>
+                    <span role="status" aria-live="polite">{reportError?"Không tải được báo cáo":reportReady?report.pending+" đơn chờ xử lý · "+report.paid+" đơn đã thanh toán":"Đang tải số liệu toàn bộ đơn hàng…"}</span>
                     {reportError&&<button type="button" onClick={()=>setReportRetry(v=>v+1)}>Thử lại báo cáo</button>}
                     <button type="button" className="btn btn-outline small report-export" disabled={!reportReady} onClick={downloadReport}><Download size={16} /> Xuất báo cáo CSV</button>
                   </div>
@@ -475,7 +475,7 @@ export default function Admin({
                       <h3>Giá trị đơn đã thanh toán theo ngày tạo</h3>
                       <p className="analytics-note">Giờ Việt Nam · {trend.length} ngày · Không phải dòng tiền thực nhận.</p>
                       {!reportReady&&<p role="status">Chưa có số liệu biểu đồ.</p>}
-                      <div className="analytics-bars" role="img" aria-label="Biểu đồ giá trị đơn đã thanh toán">
+                      <div className="analytics-bars" role="img" aria-label="Biểu đồ giá trị đơn đã thanh toán theo ngày tạo đơn, giờ Việt Nam">
                         {trend.map(p=><div className="analytics-bar-column" key={p.day} title={p.day+": "+money(p.total)}>
                           <span className="analytics-bar" style={{height:(p.total/peak*100)+"%"}} />
                         </div>)}
