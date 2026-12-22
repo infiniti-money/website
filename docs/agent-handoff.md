@@ -56,3 +56,26 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - Kiểm tra 6/6 ca bằng hàm JS tương đương trong môi trường thực thi; chưa chạy trực tiếp bộ Node 28 ca hoặc CI SHA mới. Không coi đây là nghiệm thu production.
 - Cấu hình wrangler.jsonc tại nhánh trả 404; chưa xác định SHA production, nguyên nhân gốc 404/401, review, backup/rollback. Chưa làm P3. Giữ draft.
 - Tiếp theo: chạy bộ Node, kiểm CI đúng head, tìm cấu hình deploy thực tế và phát triển P3 độc lập. Rollback: revert hai commit mã/test; không tác động D1/R2.
+
+
+## 22/12/2026 — 07:04 (UTC+7), P0/P1/P3/P5/P7
+
+- Baseline main theo PR #58: `10c86b256e2f28ad98be77a15981dc419a3b0ff9`. Nhánh: `feat/p3-admin-error-and-p5-calendar-vi-20261222`. SHA mã trước bàn giao: `8fb38dce87f61e64541a38e9f4aafe03ac6bb796`. PR #58: https://github.com/infiniti-money/website/pull/58.
+- P0 — đã đọc log đầy đủ job smoke #50740539709 (job 156574451895). Kết quả 4/17:
+  - 404: `/san-pham`, `/dich-vu`, `/lich-ky-thuat`, `/manifest.webmanifest`, `/service-worker.js`, `/api/catalog/page?page=1`, `/api/bookings`.
+  - 401 thiếu `Cache-Control`: `/api/orders`, `/api/admin/report`, `/api/admin/orders/page`, `/api/admin/bookings/page`, `/api/admin/products/page`, `/api/admin/customers/page`.
+  - Workflow smoke checkout SHA `e76c67152afb69561131cd27bbcb209cd195b725`, là SHA của workflow run/merge PR #42 được dùng để chạy smoke; script ghi rõ không chứng minh deployed SHA. Không coi đây là deployed SHA.
+  - Đối chiếu main: các page route tương ứng tồn tại; `public/manifest.webmanifest` và `public/service-worker.js` cũng tồn tại; catch-all API có route `catalog/page` và `bookings`; `privateAwareHandler` đặt `Cache-Control: private, no-store` cho admin/orders/bookings/checkout. Điều này cho thấy origin đang phục vụ build/runtime không đồng bộ với mã main hoặc trỏ sai ứng dụng; chưa kết luận nguyên nhân duy nhất.
+  - GitHub Deployments API trả lỗi 400 “GitHub Fetch URL is not an allowed public GitHub repository or search endpoint” qua công cụ được cấp. Chưa truy cập được dashboard hosting/provider, vì vậy deployed SHA và deployment event vẫn chưa xác minh. Không suy diễn từ smoke script SHA.
+  - [Log smoke](https://github.com/infiniti-money/website/actions/runs/50740539709).
+- P1 — PR #39 vẫn mở, head `8b3a1371a2dc8c38aa516fbebaef0282923ae517`; Quality #294 và Local Integration #232 đều success trên head này theo PR body. Chưa merge.
+- P3 — sửa `app/admin/page.tsx`: chỉ bắt `HttpError` 401/403 để hiển thị “Không có quyền quản trị”; lỗi D1/seedCatalog hoặc lỗi hệ thống khác được ném lên error boundary, tránh che lỗi vận hành thành lỗi phân quyền.
+- P5 — sửa `lib/booking-calendar.mjs`: Việt hóa tên/mô tả ICS, khai báo múi giờ `Asia/Ho_Chi_Minh`, trạng thái confirmed, từ chối booking null hoặc thời gian tạo tệp không hợp lệ. Sửa `scripts/verify-booking-calendar.mjs` bổ sung hồi quy cho nội dung, timezone và dữ liệu không hợp lệ.
+- Commit mã:
+  - `6c8c57b93ad8347b1c645bc33e4b1e9c02e986e6` — `app/admin/page.tsx`.
+  - `495016953b16a7481af32ca4ca5870c0a44d4aef` — `lib/booking-calendar.mjs`.
+  - `8fb38dce87f61e64541a38e9f4aafe03ac6bb796` — `scripts/verify-booking-calendar.mjs`.
+- Kiểm thử: chưa chạy Node, TypeScript, lint, build hoặc browser trên head mới; chờ Quality/Local Integration. PR #57 CI success trên SHA `62b8dcba81edee54bd7f19360c62f2b34cb40e9c`: [Quality #353](https://github.com/infiniti-money/website/actions/runs/50921049577), [Local Integration #291](https://github.com/infiniti-money/website/actions/runs/50921049661). Không dùng kết quả đó thay cho test PR #58.
+- Trạng thái sau: PR #58 draft, chưa merge/release/deploy; không thay đổi D1/R2, secrets, thanh toán hay dữ liệu production.
+- Rollback: revert ba commit mã/test trên nhánh PR #58 hoặc đóng PR trước merge; không cần migration dữ liệu.
+- Tiếp theo: xác minh hosting project/domain/deployment events từ dashboard/provider được cấp quyền để lấy deployed SHA; đối chiếu SHA đó với main/PR #32 và runtime. Giữ P0 blocker nếu chưa có quyền đọc. Tiếp tục Checkout #39 và dashboard/Infiniti Care độc lập; chỉ merge khi CI/review đúng head đạt, không xung đột và không kích hoạt deploy production trước nghiệm thu.
