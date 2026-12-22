@@ -79,3 +79,12 @@ Ghi thời điểm, mục tiêu, file, SHA/PR, lệnh và kết quả kiểm th�
 - Trạng thái sau: PR #58 draft, chưa merge/release/deploy; không thay đổi D1/R2, secrets, thanh toán hay dữ liệu production.
 - Rollback: revert ba commit mã/test trên nhánh PR #58 hoặc đóng PR trước merge; không cần migration dữ liệu.
 - Tiếp theo: xác minh hosting project/domain/deployment events từ dashboard/provider được cấp quyền để lấy deployed SHA; đối chiếu SHA đó với main/PR #32 và runtime. Giữ P0 blocker nếu chưa có quyền đọc. Tiếp tục Checkout #39 và dashboard/Infiniti Care độc lập; chỉ merge khi CI/review đúng head đạt, không xung đột và không kích hoạt deploy production trước nghiệm thu.
+
+
+### Bổ sung kiểm thử P5 — 22/12/2026 (UTC+7)
+
+- Sau khi tạo PR #58, chạy Node.js v22.16.0 trong thư mục tạm với bản sao nội dung đã đối chiếu từ `lib/booking-calendar.mjs` và `scripts/verify-booking-calendar.mjs` của patch.
+- Lệnh: `node /tmp/website-p5-check/scripts/verify-booking-calendar.mjs`.
+- Kết quả: `Service calendar export checks passed`. Đã kiểm tra thời gian UTC quy đổi từ GMT+7, X-WR-TIMEZONE, nội dung tiếng Việt, trạng thái/định dạng ICS, booking không hợp lệ và ID chống chèn dòng.
+- Đây là kiểm thử Node trên bản sao patch trong thư mục tạm; chưa phải chạy trực tiếp trong checkout repo và không thay thế CI. TypeScript, lint, build và browser vẫn chưa chạy trên PR #58.
+- CI trên SHA PR #58 chưa có workflow run được trả về. Giữ PR draft, chưa merge/deploy.
