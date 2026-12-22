@@ -3,6 +3,7 @@ import {useEffect,useState} from "react";
 import {services} from "@/lib/catalog";
 import {statusLabels} from "@/lib/client";
 import {bookingCalendar} from "@/lib/booking-calendar.mjs";
+import {isBookingRecord} from "@/lib/booking-validation.mjs";
 type Booking={id:string;service:string;date:string;slot:string;status:string;created_at:string};
 export default function BookingHistory(){
   const [rows,setRows]=useState<Booking[]|null>(null);
@@ -37,7 +38,7 @@ export default function BookingHistory(){
       if(r.status===401||r.status===403){if(!controller.signal.aborted)setSignedOut(true);return;}
       if(!r.ok)throw Error("Không tải được lịch kỹ thuật.");
       const data=await r.json() as {bookings?:unknown};
-      if(!data || !Array.isArray(data.bookings) || !data.bookings.every(b=>b && ["id","service","date","slot","status","created_at"].every(k=>typeof b[k]==="string"))) throw Error("Dữ liệu không hợp lệ.");
+      if(!data || !Array.isArray(data.bookings) || !data.bookings.every(isBookingRecord)) throw Error("Dữ liệu không hợp lệ.");
       if(!controller.signal.aborted)setRows(data.bookings as Booking[]);
     }).catch(()=>{if(!controller.signal.aborted)setError("Không tải được lịch kỹ thuật. Vui lòng thử lại.");});
     return ()=>controller.abort();
